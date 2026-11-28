@@ -1790,46 +1790,60 @@
           object-position:center !important;
         }
       </style>
-            <script>
+                  <script>
       /* Radial FAB bottom navigation (2026-11-29).
          Replaces the pill indicator script: the Profile FAB toggles the
          radial menu; tapping a ring item runs the existing bnNavigate()
          flow and the menu collapses; tapping the FAB while open goes to
          Profile and collapses; tapping outside (scrim) or Escape closes.
          Active state is also re-synced from the visible .page after any
-         click, so header/footer navigation keeps the FAB state correct. */
-      (function(){
+         click, so header/footer navigation keeps the FAB state correct.
+         NOTE: this script sits ABOVE the nav markup in the document, so
+         it must NOT look the elements up at parse time — the FAB handler
+         is defined immediately (lazy lookup per click) and the rest of
+         the wiring runs on DOMContentLoaded. */
+      window.ldRadialFabClick = function(e){
+        if(e) e.stopPropagation();
         var nav = document.getElementById('ldRadialNav');
         var fab = document.getElementById('ldRadialFab');
-        var scrim = document.getElementById('ldRadialScrim');
         if(!nav || !fab) return;
-        function ldRadialOpen(){
+        var scrim = document.getElementById('ldRadialScrim');
+        if(nav.classList.contains('open')){
+          nav.classList.remove('open');
+          fab.setAttribute('aria-expanded','false');
+          if(scrim) scrim.classList.remove('show');
+          if(typeof bnNavigate === 'function') bnNavigate('profile', fab);
+        } else {
           nav.classList.add('open');
           fab.setAttribute('aria-expanded','true');
           if(scrim) scrim.classList.add('show');
         }
-        function ldRadialClose(){
-          nav.classList.remove('open');
-          fab.setAttribute('aria-expanded','false');
-          if(scrim) scrim.classList.remove('show');
+      };
+      window.ldRadialClose = function(){
+        var nav = document.getElementById('ldRadialNav');
+        var fab = document.getElementById('ldRadialFab');
+        var scrim = document.getElementById('ldRadialScrim');
+        if(nav) nav.classList.remove('open');
+        if(fab) fab.setAttribute('aria-expanded','false');
+        if(scrim) scrim.classList.remove('show');
+      };
+      (function(){
+        function ldRadialInit(){
+          var nav = document.getElementById('ldRadialNav');
+          var fab = document.getElementById('ldRadialFab');
+          var scrim = document.getElementById('ldRadialScrim');
+          if(!nav || !fab) return;
+          /* Ring-item clicks bubble here after their inline bnNavigate()
+             runs; collapse the menu (FAB clicks never reach here — the
+             FAB handler stops propagation). */
+          nav.addEventListener('click', function(){ setTimeout(function(){ window.ldRadialClose(); }, 30); });
+          if(scrim) scrim.addEventListener('click', function(){ window.ldRadialClose(); });
+          document.addEventListener('keydown', function(e){ if(e.key === 'Escape') window.ldRadialClose(); });
+          ldRadialSync();
         }
-        window.ldRadialFabClick = function(e){
-          if(e) e.stopPropagation();
-          if(nav.classList.contains('open')){
-            ldRadialClose();
-            if(typeof bnNavigate === 'function') bnNavigate('profile', fab);
-          } else {
-            ldRadialOpen();
-          }
-        };
-        window.ldRadialClose = ldRadialClose;
-        /* Ring-item clicks bubble here after their inline bnNavigate()
-           runs; collapse the menu (FAB clicks never reach here — the
-           FAB handler stops propagation). */
-        nav.addEventListener('click', function(){ setTimeout(ldRadialClose, 30); });
-        if(scrim) scrim.addEventListener('click', ldRadialClose);
-        document.addEventListener('keydown', function(e){ if(e.key === 'Escape') ldRadialClose(); });
         function ldRadialSync(){
+          var nav = document.getElementById('ldRadialNav');
+          if(!nav) return;
           var page = document.querySelector('.page.active');
           if(!page) return;
           var id = (page.id || '').replace(/^page-/, '');
@@ -1840,12 +1854,13 @@
         }
         document.addEventListener('click', function(){ setTimeout(ldRadialSync, 80); });
         if(document.readyState === 'loading'){
-          document.addEventListener('DOMContentLoaded', ldRadialSync);
+          document.addEventListener('DOMContentLoaded', ldRadialInit);
         } else {
-          ldRadialSync();
+          ldRadialInit();
         }
       })();
       </script>
+
 
 
 
