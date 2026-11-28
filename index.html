@@ -1709,105 +1709,45 @@
           .home-feature-section{display:none !important;}
         }
       </style>
-      <style id="ld-mobilenav-pill-v1">
-        /* Mobile bottom navigation — floating royal-blue pill with a moving
-           white dome + blue circle on the active icon (2026-11-13).
-           Matches the Figma reference the user sent: pill bar, icon-only
-           buttons, and a white dome that slides to whichever button is
-           active. Colour is the website brand cyan #3BB4EC (the Figma
-           reference used royal blue #2E3BFF). Mobile only (max-width 768px).
-           The 5 destinations (Home, Shop, Orders, Wishlist, Profile) and
-           bnNavigate() behaviour are unchanged; only the look changes.
-           Emoji icons are replaced with clean SVG icons. */
-        .bottom-navbar.ld-pill{display:none;}
+            <style id="ld-radial-nav-v1">
+        /* Radial FAB bottom navigation (2026-11-29).
+           Replaces the 5-icon pill bar (ld-mobilenav-pill-v1): by default
+           only one circular Profile floating button shows at bottom-right.
+           Tapping it spins the other four destinations out in a fan arc
+           around it (spinner-like circular animation, staggered).
+           Brand #3BB4EC, premium 3D/glass effect. The 5 destinations
+           (Home, Shop, Orders, Wishlist, Profile) and bnNavigate()
+           behaviour are unchanged; only the look changes. Visible on
+           mobile AND desktop. */
+        .ld-radial-scrim{position:fixed;inset:0;z-index:998;background:rgba(10,20,30,0);pointer-events:none;transition:background .3s ease;}
+        .ld-radial-scrim.show{background:rgba(10,20,30,.20);pointer-events:auto;}
+        .bottom-navbar.ld-radial{display:block;position:fixed;left:auto;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:60px;height:60px;background:transparent;border:0;box-shadow:none;padding-bottom:0;z-index:999;}
+        .ld-radial-fab{position:absolute;right:0;bottom:0;width:60px;height:60px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:linear-gradient(145deg,#5cc8f5,#1588c4);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font:inherit;box-shadow:0 10px 26px rgba(21,136,196,.45),0 2px 8px rgba(15,23,42,.18),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .25s ease,box-shadow .25s ease,background .25s ease,color .25s ease;z-index:3;}
+        .ld-radial-fab .bn-icon{display:flex;align-items:center;justify-content:center;line-height:1;}
+        .ld-radial-fab .bn-icon svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+        .ld-radial-fab:active{transform:scale(.93);}
+        .ld-radial-fab.active{background:#ffffff;color:#1588c4;border-color:#ffffff;}
+        .ld-radial-fab::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px dashed rgba(59,180,236,.8);opacity:0;transition:opacity .3s ease;animation:ldRadialSpin 7s linear infinite;pointer-events:none;}
+        .bottom-navbar.ld-radial.open .ld-radial-fab::after{opacity:1;}
+        .bottom-navbar.ld-radial.open .ld-radial-fab{box-shadow:0 12px 32px rgba(21,136,196,.55),0 2px 8px rgba(15,23,42,.18),inset 0 1px 0 rgba(255,255,255,.45);}
+        @keyframes ldRadialSpin{to{transform:rotate(360deg);}}
+        .ld-radial-item{position:absolute;right:4px;bottom:4px;width:52px;height:52px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);background:linear-gradient(145deg,rgba(92,200,245,.96),rgba(21,136,196,.96));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font:inherit;box-shadow:0 8px 20px rgba(21,136,196,.4),inset 0 1px 0 rgba(255,255,255,.4);opacity:0;pointer-events:none;transform:translate(0,0) scale(.35) rotate(-180deg);transition:transform .45s cubic-bezier(.34,1.4,.64,1),opacity .3s ease;z-index:2;}
+        .bottom-navbar.ld-radial.open .ld-radial-item{opacity:1;pointer-events:auto;transform:translate(var(--tx),var(--ty)) scale(1) rotate(0deg);transition-delay:var(--d);}
+        .ld-radial-item .bn-icon{display:flex;align-items:center;justify-content:center;line-height:1;}
+        .ld-radial-item .bn-icon svg{width:23px;height:23px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+        .ld-radial-item:active{transform:translate(var(--tx),var(--ty)) scale(.9);}
+        .ld-radial-item.active{background:#ffffff;color:#1588c4;border-color:#ffffff;}
+        .ld-radial-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translate(calc(var(--tx)*.38),calc(var(--ty)*.38));background:rgba(20,23,42,.92);color:#fff;font-size:12px;font-weight:600;padding:6px 11px;border-radius:20px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s ease;transition-delay:var(--d);}
+        .bottom-navbar.ld-radial.open .ld-radial-label{opacity:1;}
         @media (max-width:768px){
-          .bottom-navbar.ld-pill{
-            display:flex;
-            position:fixed;
-            left:16px; right:16px;
-            bottom:calc(14px + env(safe-area-inset-bottom, 0px));
-            height:64px;
-            background:#3BB4EC;
-            border:none;
-            border-radius:999px;
-            box-shadow:0 10px 28px rgba(59,180,236,.35),0 2px 8px rgba(15,23,42,.12);
-            z-index:999;
-            align-items:center;
-            justify-content:space-around;
-            padding:0 6px;
-            animation:bnSlideUp .4s ease;
-          }
-          body{padding-bottom:calc(100px + env(safe-area-inset-bottom, 0px));}
-          .bottom-navbar.ld-pill .bn-item{
-            position:relative;
-            flex:1;
-            height:100%;
-            display:flex;
-            flex-direction:row;
-            align-items:center;
-            justify-content:center;
-            color:rgba(255,255,255,.78);
-            background:transparent;
-            font-size:0;
-            gap:0;
-            cursor:pointer;
-            z-index:1;
-            transition:color .25s ease;
-          }
-          .bottom-navbar.ld-pill .bn-item .bn-icon{
-            display:flex;align-items:center;justify-content:center;
-            font-size:0;line-height:1;
-            transform:none;
-          }
-          .bottom-navbar.ld-pill .bn-item .bn-icon svg{
-            width:24px;height:24px;display:block;
-            fill:none;stroke:currentColor;stroke-width:2;
-            stroke-linecap:round;stroke-linejoin:round;
-          }
-          .bottom-navbar.ld-pill .bn-item .bn-label{display:none;}
-          .bottom-navbar.ld-pill .bn-item::after{display:none;}
-          .bottom-navbar.ld-pill .bn-item:active{transform:scale(.92);}
-          .bottom-navbar.ld-pill .bn-item.active{color:rgba(255,255,255,.78);}
-          .bottom-navbar.ld-pill .bn-item.active .bn-icon{transform:none;}
-          /* Reset the old raised Orders circle — all 5 items are equal now. */
-          .bottom-navbar.ld-pill .bn-orders{
-            position:relative;top:0;background:transparent;
-            color:rgba(255,255,255,.78) !important;
-            width:auto;height:100%;border-radius:0;box-shadow:none;flex:1;
-            transform:none;
-          }
-          .bottom-navbar.ld-pill .bn-orders .bn-icon{font-size:0;}
-          .bottom-navbar.ld-pill .bn-orders.active{
-            background:transparent;color:rgba(255,255,255,.78) !important;
-            transform:none;box-shadow:none;
-          }
-          .bottom-navbar.ld-pill .bn-orders:active{transform:scale(.92);}
-          /* The moving white dome + blue circle (active indicator). */
-          .bottom-navbar.ld-pill .bn-indicator{
-            position:absolute;
-            top:-20px;left:0;
-            width:60px;height:60px;
-            border-radius:50%;
-            background:#ffffff;
-            z-index:2;
-            display:flex;align-items:center;justify-content:center;
-            box-shadow:0 6px 16px rgba(15,23,42,.20);
-            pointer-events:none;
-            transition:left .38s cubic-bezier(.34,1.3,.64,1);
-          }
-          .bottom-navbar.ld-pill .bn-indicator .bn-indicator-dot{
-            width:46px;height:46px;border-radius:50%;
-            background:#3BB4EC;
-            display:flex;align-items:center;justify-content:center;
-            color:#ffffff;
-          }
-          .bottom-navbar.ld-pill .bn-indicator .bn-indicator-dot svg{
-            width:24px;height:24px;display:block;
-            fill:none;stroke:currentColor;stroke-width:2;
-            stroke-linecap:round;stroke-linejoin:round;
-          }
+          body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px));}
+        }
+        @media (prefers-reduced-motion:reduce){
+          .ld-radial-item{transition-duration:.01s;}
+          .ld-radial-fab::after{animation:none;}
         }
       </style>
+
       <style id="ld-header-icons-v1">
         /* Desktop header icons — clean outline SVGs (2026-11-13).
            Replaces the emoji (Profile 👤, Orders 📦, Wishlist ❤️) with the
@@ -1850,52 +1790,78 @@
           object-position:center !important;
         }
       </style>
-      <script>
-      /* Mobile pill nav indicator (2026-11-13): slides the white dome + blue
-         circle to the active bottom-nav button and shows that button's icon
-         (white) inside it. Hooks into the existing bnNavigate() flow via a
-         bubbled click listener (bnNavigate runs first, then this re-positions). */
-      (function(){
-        var firstRun = true;
-        function ldMovePillIndicator(){
-          var bar = document.querySelector('.bottom-navbar.ld-pill');
-          if(!bar) return;
-          var active = bar.querySelector('.bn-item.active') || bar.querySelector('.bn-item');
-          var ind = bar.querySelector('.bn-indicator');
-          if(!active || !ind) return;
-          var cx = active.offsetLeft + active.offsetWidth / 2;
-          var left = cx - 30; /* half of the 60px white circle */
-          if(firstRun){
-            ind.style.transition = 'none';
-            ind.style.left = left + 'px';
-            void ind.offsetWidth; /* force reflow so the jump is instant */
-            ind.style.transition = '';
-            firstRun = false;
-          } else {
-            ind.style.left = left + 'px';
-          }
-          var dot = ind.querySelector('.bn-indicator-dot');
-          var svg = active.querySelector('.bn-icon svg');
-          if(dot && svg){
-            dot.innerHTML = '';
-            dot.appendChild(svg.cloneNode(true));
-          }
-        }
-        function ldInitPill(){
-          var bar = document.querySelector('.bottom-navbar.ld-pill');
-          if(!bar) return;
-          ldMovePillIndicator();
-          bar.addEventListener('click', function(){ setTimeout(ldMovePillIndicator, 30); });
-          window.addEventListener('resize', ldMovePillIndicator);
-          setTimeout(ldMovePillIndicator, 300);
-        }
-        if(document.readyState === 'loading'){
-          document.addEventListener('DOMContentLoaded', ldInitPill);
+                  <script>
+      /* Radial FAB bottom navigation (2026-11-29).
+         Replaces the pill indicator script: the Profile FAB toggles the
+         radial menu; tapping a ring item runs the existing bnNavigate()
+         flow and the menu collapses; tapping the FAB while open goes to
+         Profile and collapses; tapping outside (scrim) or Escape closes.
+         Active state is also re-synced from the visible .page after any
+         click, so header/footer navigation keeps the FAB state correct.
+         NOTE: this script sits ABOVE the nav markup in the document, so
+         it must NOT look the elements up at parse time — the FAB handler
+         is defined immediately (lazy lookup per click) and the rest of
+         the wiring runs on DOMContentLoaded. */
+      window.ldRadialFabClick = function(e){
+        if(e) e.stopPropagation();
+        var nav = document.getElementById('ldRadialNav');
+        var fab = document.getElementById('ldRadialFab');
+        if(!nav || !fab) return;
+        var scrim = document.getElementById('ldRadialScrim');
+        if(nav.classList.contains('open')){
+          nav.classList.remove('open');
+          fab.setAttribute('aria-expanded','false');
+          if(scrim) scrim.classList.remove('show');
+          if(typeof bnNavigate === 'function') bnNavigate('profile', fab);
         } else {
-          ldInitPill();
+          nav.classList.add('open');
+          fab.setAttribute('aria-expanded','true');
+          if(scrim) scrim.classList.add('show');
+        }
+      };
+      window.ldRadialClose = function(){
+        var nav = document.getElementById('ldRadialNav');
+        var fab = document.getElementById('ldRadialFab');
+        var scrim = document.getElementById('ldRadialScrim');
+        if(nav) nav.classList.remove('open');
+        if(fab) fab.setAttribute('aria-expanded','false');
+        if(scrim) scrim.classList.remove('show');
+      };
+      (function(){
+        function ldRadialInit(){
+          var nav = document.getElementById('ldRadialNav');
+          var fab = document.getElementById('ldRadialFab');
+          var scrim = document.getElementById('ldRadialScrim');
+          if(!nav || !fab) return;
+          /* Ring-item clicks bubble here after their inline bnNavigate()
+             runs; collapse the menu (FAB clicks never reach here — the
+             FAB handler stops propagation). */
+          nav.addEventListener('click', function(){ setTimeout(function(){ window.ldRadialClose(); }, 30); });
+          if(scrim) scrim.addEventListener('click', function(){ window.ldRadialClose(); });
+          document.addEventListener('keydown', function(e){ if(e.key === 'Escape') window.ldRadialClose(); });
+          ldRadialSync();
+        }
+        function ldRadialSync(){
+          var nav = document.getElementById('ldRadialNav');
+          if(!nav) return;
+          var page = document.querySelector('.page.active');
+          if(!page) return;
+          var id = (page.id || '').replace(/^page-/, '');
+          if(!id) return;
+          nav.querySelectorAll('.bn-item').forEach(function(it){
+            it.classList.toggle('active', it.getAttribute('data-page') === id);
+          });
+        }
+        document.addEventListener('click', function(){ setTimeout(ldRadialSync, 80); });
+        if(document.readyState === 'loading'){
+          document.addEventListener('DOMContentLoaded', ldRadialInit);
+        } else {
+          ldRadialInit();
         }
       })();
       </script>
+
+
 
 
 
@@ -3562,24 +3528,25 @@
   <!-- End Cart Sidebar -->
 
 
-  <div class="bottom-navbar ld-pill">
-    <div class="bn-item active" data-page="home" onclick="bnNavigate('home', this)">
-      <span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
-    </div>
-    <div class="bn-item" data-page="shop" onclick="bnNavigate('shop', this)">
-      <span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
-    </div>
-    <div class="bn-item bn-orders" data-page="orders" onclick="bnNavigate('orders', this)">
-      <span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span>
-    </div>
-    <div class="bn-item" data-page="wishlist" onclick="bnNavigate('wishlist', this)">
-      <span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
-    </div>
-    <div class="bn-item" data-page="profile" onclick="bnNavigate('profile', this)">
+    <div class="ld-radial-scrim" id="ldRadialScrim" aria-hidden="true"></div>
+  <div class="bottom-navbar ld-radial" id="ldRadialNav">
+    <button type="button" class="ld-radial-item bn-item active" data-page="home" style="--tx:0px;--ty:-104px;--d:.02s" onclick="bnNavigate('home', this)" aria-label="Home">
+      <span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="ld-radial-label">Home</span>
+    </button>
+    <button type="button" class="ld-radial-item bn-item" data-page="shop" style="--tx:-52px;--ty:-90px;--d:.07s" onclick="bnNavigate('shop', this)" aria-label="Shop">
+      <span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><span class="ld-radial-label">Shop</span>
+    </button>
+    <button type="button" class="ld-radial-item bn-item" data-page="orders" style="--tx:-90px;--ty:-52px;--d:.12s" onclick="bnNavigate('orders', this)" aria-label="Orders">
+      <span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span><span class="ld-radial-label">Orders</span>
+    </button>
+    <button type="button" class="ld-radial-item bn-item" data-page="wishlist" style="--tx:-104px;--ty:0px;--d:.17s" onclick="bnNavigate('wishlist', this)" aria-label="Wishlist">
+      <span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><span class="ld-radial-label">Wishlist</span>
+    </button>
+    <button type="button" class="ld-radial-fab bn-item" id="ldRadialFab" data-page="profile" onclick="ldRadialFabClick(event)" aria-label="Profile menu" aria-expanded="false" aria-haspopup="true">
       <span class="bn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
-    </div>
-    <div class="bn-indicator" aria-hidden="true"><span class="bn-indicator-dot"></span></div>
+    </button>
   </div>
+
   <!-- =========================================
      LUMA DEALS — PROFILE PAGES
      ========================================= -->
