@@ -1717,11 +1717,11 @@
            around it (spinner-like circular animation, staggered).
            Brand #3BB4EC, premium 3D/glass effect. The 5 destinations
            (Home, Shop, Orders, Wishlist, Profile) and bnNavigate()
-           behaviour are unchanged; only the look changes. Visible on
-           mobile AND desktop. */
+           behaviour are unchanged; only the look changes. Mobile only
+           (hidden on desktop since 2026-11-29). */
         .ld-radial-scrim{position:fixed;inset:0;z-index:998;background:rgba(10,20,30,0);pointer-events:none;transition:background .3s ease;}
         .ld-radial-scrim.show{background:rgba(10,20,30,.20);pointer-events:auto;}
-        .bottom-navbar.ld-radial{display:block;position:fixed;left:auto;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:60px;height:60px;background:transparent;border:0;box-shadow:none;padding-bottom:0;z-index:999;}
+        .bottom-navbar.ld-radial{position:fixed;left:auto;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:60px;height:60px;background:transparent;border:0;box-shadow:none;padding-bottom:0;z-index:999;}
         .ld-radial-fab{position:absolute;right:0;bottom:0;width:60px;height:60px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:linear-gradient(145deg,#5cc8f5,#1588c4);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font:inherit;box-shadow:0 10px 26px rgba(21,136,196,.45),0 2px 8px rgba(15,23,42,.18),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .25s ease,box-shadow .25s ease,background .25s ease,color .25s ease;z-index:3;}
         .ld-radial-fab .bn-icon{display:flex;align-items:center;justify-content:center;line-height:1;}
         .ld-radial-fab .bn-icon svg{width:26px;height:26px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
@@ -1740,6 +1740,7 @@
         .ld-radial-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translate(calc(var(--tx)*.38),calc(var(--ty)*.38));background:rgba(20,23,42,.92);color:#fff;font-size:12px;font-weight:600;padding:6px 11px;border-radius:20px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s ease;transition-delay:var(--d);}
         .bottom-navbar.ld-radial.open .ld-radial-label{opacity:1;}
         @media (max-width:768px){
+          .bottom-navbar.ld-radial{display:block;}
           body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px));}
         }
         @media (prefers-reduced-motion:reduce){
