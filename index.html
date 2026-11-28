@@ -1737,8 +1737,8 @@
         .ld-radial-item .bn-icon svg{width:23px;height:23px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
         .ld-radial-item:active{transform:translate(var(--tx),var(--ty)) scale(.9);}
         .ld-radial-item.active{background:#ffffff;color:#1588c4;border-color:#ffffff;}
-        .ld-radial-label{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%) translateX(6px);background:rgba(20,23,42,.92);color:#fff;font-size:12px;font-weight:600;padding:6px 11px;border-radius:20px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;transition-delay:var(--d);}
-        .bottom-navbar.ld-radial.open .ld-radial-label{opacity:1;transform:translateY(-50%) translateX(0);}
+        .ld-radial-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translate(calc(var(--tx)*.38),calc(var(--ty)*.38));background:rgba(20,23,42,.92);color:#fff;font-size:12px;font-weight:600;padding:6px 11px;border-radius:20px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s ease;transition-delay:var(--d);}
+        .bottom-navbar.ld-radial.open .ld-radial-label{opacity:1;}
         @media (max-width:768px){
           body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px));}
         }
