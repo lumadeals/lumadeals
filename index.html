@@ -997,6 +997,13 @@
        and appearance are unchanged. -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+  <!-- LD REDESIGN STAGE 1: load Poppins — the base font stack already names it
+       first ('Poppins','Segoe UI',Arial), but no font link ever existed, so the
+       site rendered in Segoe UI/Arial. If the font fails to load, the fallback
+       stack is unchanged. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="./images/assets/favicon.png">
 
   <script type="application/ld+json">
@@ -1255,6 +1262,15 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
         <span data-translate="wishlist">Wishlist</span>
       </div>
+
+      <!-- LD REDESIGN STAGE 1: header Bag pill (reference header). Count is synced
+           by updateCart() alongside #floating-cart-count; hidden on mobile with
+           the rest of .nav-icons (mobile uses the radial nav + floating cart btn). -->
+      <button class="ld-header-bag" id="ld-header-bag" onclick="toggleCart()" aria-label="Shopping bag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span>Bag</span>
+        <span class="ld-header-bag-count" id="ld-header-bag-count">0</span>
+      </button>
 
     </div>
   </header>
@@ -4410,7 +4426,7 @@
           class="add-cart-btn"
           onclick="event.stopPropagation(); addToCart(${productId}, 1)" data-translate="addToCart"
         >
-          🛒 Add to Cart
+          + Add to bag
         </button>
 
       </div>
@@ -4549,6 +4565,18 @@
 
       if (floatingCartCount) {
         floatingCartCount.textContent = totalQuantity;
+      }
+
+      // LD REDESIGN STAGE 1: header Bag pill count (same value as the floating
+      // button). Null-guarded like the dead #cart-count / #bottom-cart-count
+      // writes above; the badge hides itself via .ld-has-items (CSS).
+      var ldHeaderBagCount = document.getElementById("ld-header-bag-count");
+      if (ldHeaderBagCount) {
+        ldHeaderBagCount.textContent = totalQuantity;
+      }
+      var ldHeaderBag = document.getElementById("ld-header-bag");
+      if (ldHeaderBag) {
+        ldHeaderBag.classList.toggle("ld-has-items", totalQuantity > 0);
       }
 
 
@@ -9301,7 +9329,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         login: "Login",
         logout: "Log Out",
         search: "Search",
-        addToCart: "Add to Cart",
+        addToCart: "+ Add to bag",
         buyNow: "Buy Now",
         checkout: "Checkout",
         price: "Price",
@@ -15095,6 +15123,200 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
   #page-wishlist .ld-wishlist-count-icon svg{width:20px;height:20px;}
   #page-wishlist .ld-wishlist-empty-heart svg{width:48px;height:48px;}
 }
+<style id="ld-design-tokens-v1">
+/* ================================================================
+   LUMA DEALS — DESIGN TOKENS v1 (full-redesign Stage 1)
+   Reference: the 2026-12-06 screenshots (off-white pages, white
+   soft-shadow cards, black-green pill buttons, huge bold charcoal
+   headings, small-caps labels, blue used only for links/accents).
+
+   HOW THIS BLOCK WINS (see inspection/css-architecture.md §6):
+   - It is the LAST <style> in the document (after block 47), so on
+     equal specificity it beats all 46 earlier blocks by placement.
+   - `!important` is used ONLY on declarations where the incumbent
+     also uses `!important` (later !important beats earlier
+     !important). Everything else is a plain override.
+   - Dark mode (block 33) still outranks these rules where its
+     selectors are more specific (e.g. body.dark-mode .product-card);
+     the "Dark-mode preservation" section at the end re-asserts the
+     CURRENT dark values for the few properties dark mode inherits
+     from light rules that Stage 1 changes. It preserves the status
+     quo — it does not invent a new dark theme.
+   - Nothing here changes layout/display/position except the product
+     card image area (padding 0, full-bleed — see the card section).
+     Header/footer/nav keep their existing geometry.
+   ================================================================ */
+
+/* ---------- Tokens ---------- */
+:root{
+  --ld-bg:#F5F7F3; --ld-card:#FFFFFF; --ld-btn:#111A15; --ld-text:#202A27;
+  --ld-muted:#858D88; --ld-border:#E6EBE5; --ld-accent:#36A9D6;
+  --ld-badge-bg:#E7F6EC; --ld-badge-text:#1E7A3C;
+  --ld-radius:16px; --ld-radius-pill:999px;
+  --ld-shadow:0 4px 16px rgba(32,42,39,.07);
+  --ld-shadow-lg:0 14px 34px rgba(32,42,39,.10);
+  --ld-font:'Poppins','Segoe UI',Arial,sans-serif;
+}
+
+/* ---------- Global: background + base type ---------- */
+/* html,body background has no !important in block 5 (line 1040); this later
+   equal-specificity rule wins by placement. Dark mode keeps its own
+   body.dark-mode !important background (block 33). */
+html,body{background:var(--ld-bg);}
+body{color:var(--ld-text);font-family:var(--ld-font);}
+/* Headings: charcoal + bold. h1/p font-SIZES stay as block 1 locks them
+   (!important); only colour/weight change here — sizes are per-component. */
+h1,h2,h3,h4{color:var(--ld-text);}
+/* The file has no global a{color} rule (links were per-context / browser
+   default). Accent blue, links only. More specific context rules
+   (footer !important links, .main-nav li a{color:inherit}) still win. */
+a{color:var(--ld-accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+/* ---------- Section headings (home) ---------- */
+/* .products-section h2 has no !important in block 1 (only a 5px #3BB4EC left
+   border + 22px size) — plain override wins. Mobile 20px !important lives in
+   block 22, so the mobile rule below carries !important too. */
+.products-section h2{margin-bottom:24px;color:var(--ld-text);font-size:28px;font-weight:800;letter-spacing:-.4px;border-left:none;padding-left:0;}
+.home-section-heading h2{color:var(--ld-text);font-size:28px;font-weight:800;letter-spacing:-.4px;}
+.home-section-heading span{color:var(--ld-muted);font-size:11px;font-weight:800;letter-spacing:1.7px;}
+.home-section-heading a,.home-section-heading button{color:var(--ld-accent);}
+
+/* ---------- Promo strip (topbar v6, block 44 — live winner) ---------- */
+/* v6 sets background #14171A !important and a cyan gradient ::after line
+   (!important). Ours is later + !important. Rotating messages, timing and
+   behaviour are untouched. */
+.promo-bar-neon{background:var(--ld-btn)!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.07)!important;}
+.promo-bar-neon::after{display:none!important;}
+.ld-topbar-dot{background:var(--ld-accent);box-shadow:0 0 8px rgba(54,169,214,.7);}
+
+/* ---------- Header ---------- */
+/* .navbar background/shadow have no !important in block 1 — plain wins.
+   Padding/gap/flex !important rules (both breakpoints) are deliberately
+   untouched: header geometry stays as it is. */
+.navbar{background:#fff;box-shadow:0 1px 0 var(--ld-border),0 4px 16px rgba(32,42,39,.05);}
+/* Search pill: input border was 2px #3BB4EC (block 1, no !important);
+   button background #3BB4EC (block 1, no !important). Mic icon fill is a
+   presentation attribute — any CSS fill beats it. */
+.search-box input{border:1.5px solid var(--ld-border);border-right:none;background:var(--ld-bg);color:var(--ld-text);}
+.search-box input::placeholder{color:var(--ld-muted);}
+.search-box button{background:var(--ld-btn);color:#fff;}
+#voice-search-btn svg path{fill:var(--ld-muted);}
+/* Header icons: charcoal, neutral hover (was a cyan morph blob). */
+.nav-icons .icon{color:var(--ld-text);}
+.nav-icons .icon span{color:var(--ld-muted);}
+.nav-icons .icon::before{background:rgba(32,42,39,.06);}
+/* Header Bag pill — NEW element (Stage 1), no incumbent rules exist. */
+.ld-header-bag{display:inline-flex;align-items:center;gap:8px;background:var(--ld-btn);color:#fff;border:none;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;font-family:var(--ld-font);cursor:pointer;white-space:nowrap;}
+.ld-header-bag svg{width:18px;height:18px;flex:0 0 18px;}
+.ld-header-bag:hover{background:#202A27;}
+.ld-header-bag-count{display:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--ld-accent);color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center;}
+.ld-header-bag.ld-has-items .ld-header-bag-count{display:inline-flex;}
+
+/* ---------- Main nav: the reference's light nav row ---------- */
+/* .main-nav rules (block 1) have no !important — plain overrides win.
+   Same links, same order, same behaviour; only the surface changes
+   (dark bar -> white row with a hairline border). */
+.main-nav{background:#fff;border-bottom:1px solid var(--ld-border);}
+.main-nav ul{padding:0 35px;}
+.main-nav li{color:var(--ld-text);font-size:13px;font-weight:600;}
+.main-nav li:hover{color:var(--ld-accent);}
+.desktop-ai-button{background:var(--ld-btn);border:none;color:#fff;box-shadow:none;}
+.desktop-ai-button:hover{border-color:transparent;box-shadow:0 4px 12px rgba(17,26,21,.18);transform:translateY(-1px);}
+
+/* ---------- Product cards (everywhere they render) ---------- */
+/* Card shell: block 5 sets background/border/radius/shadow with !important;
+   block 22's gradient has no !important. Ours is later + !important, so it
+   wins on both. Dark mode's body.dark-mode .product-card (0,2,1) still
+   outranks this (0,1,0), so dark cards keep their dark surface.
+   Padding 0 makes the image full-bleed at the top, like the reference;
+   the image-wrap below carries the top rounding. */
+.product-card{background:var(--ld-card)!important;border:1px solid var(--ld-border)!important;border-radius:var(--ld-radius)!important;box-shadow:var(--ld-shadow)!important;padding:0!important;}
+.product-card:hover{transform:translateY(-4px)!important;border-color:var(--ld-border)!important;box-shadow:var(--ld-shadow-lg)!important;}
+/* Image area: block 5 sets padding 12px + a radial cyan tint background, both
+   !important. Full-bleed, white, top corners rounded; the wrap clips the img. */
+.product-image-wrap{background:#fff!important;padding:0!important;margin:0!important;border-radius:var(--ld-radius) var(--ld-radius) 0 0!important;overflow:hidden!important;}
+.product-image-wrap img{height:200px!important;border-radius:0!important;background:#fff!important;}
+/* Text area: block 5 sets background #fff !important and padding 15px/16px
+   !important; h4 colour #14171A !important; .price colour #078fc8 !important
+   (block 22); .old-price #64748b !important (block 5). */
+.product-info{background:var(--ld-card)!important;padding:16px!important;}
+.product-info h4{color:var(--ld-text)!important;}
+/* Title link: the global a{color:var(--ld-accent)} above would otherwise turn
+   card titles blue — the reference titles are charcoal. (0,1,2) beats the
+   global a rule (0,0,1); no incumbent colour exists on h4 a. */
+.product-info h4 a{color:var(--ld-text);}
+.product-info .price{color:var(--ld-text)!important;font-size:18px!important;font-weight:800!important;}
+.product-info .old-price{color:var(--ld-muted)!important;font-size:12px!important;}
+/* Discount pill: block 29 sets a green gradient + !important on everything.
+   Keep the pale-green badge family, flatten it. */
+.product-card .discount-pill{background:var(--ld-badge-bg)!important;color:var(--ld-badge-text)!important;border:1px solid #BFE8C8!important;box-shadow:none!important;}
+/* Discount badge on the image: block 5 sets a red gradient !important.
+   Flat black pill, like the reference's top-left pill. Text (the % off)
+   is unchanged. */
+.product-card .product-discount-badge{background:var(--ld-btn)!important;box-shadow:0 4px 12px rgba(17,26,21,.25)!important;}
+/* Wishlist heart: white circle, neutral border. Active state stays red
+   (see the .active rules right below — they must come AFTER the base
+   rules, because the base .heart-icon stroke below carries !important). */
+.product-card .wishlist-btn{background:#fff!important;border:1px solid var(--ld-border)!important;box-shadow:var(--ld-shadow)!important;color:var(--ld-text)!important;}
+.product-card .wishlist-btn .heart-icon{stroke:var(--ld-text)!important;}
+.product-card .wishlist-btn.active{background:#fff1f2!important;border-color:#fecdd3!important;color:#ef4444!important;}
+.product-card .wishlist-btn.active .heart-icon{fill:#ef4444!important;stroke:#ef4444!important;}
+/* Add to bag/cart button: block 5 sets a gradient background !important,
+   block 28 sets a 3D box-shadow + transform !important. Flat black-green
+   pill; hover lifts slightly, no cyan anywhere. Padding/font-size/min-height
+   are untouched (they persist from the incumbents). */
+.add-cart-btn{background:var(--ld-btn)!important;color:#fff!important;border:none!important;border-radius:999px!important;box-shadow:0 4px 12px rgba(17,26,21,.18)!important;transform:none!important;}
+.add-cart-btn:hover{background:#202A27!important;box-shadow:0 6px 16px rgba(17,26,21,.22)!important;transform:translateY(-1px)!important;}
+.add-cart-btn:active{transform:translateY(0)!important;box-shadow:0 2px 8px rgba(17,26,21,.18)!important;}
+
+/* ---------- Footer ---------- */
+/* .ld-site-footer background is a cyan-tinted gradient !important (block 25).
+   Flat #111A15. Logo wordmark colours are deliberately untouched (parked
+   user decision on logo font colour). All links, the ARID Developers credit,
+   policy links and contact info are untouched — only accent colours change. */
+.ld-site-footer{background:var(--ld-btn)!important;}
+.ld-footer-column h4:after{background:var(--ld-accent);}
+.ld-footer-column>a:hover{color:var(--ld-accent)!important;}
+.ld-footer-contact>a:hover{color:var(--ld-accent)!important;}
+.ld-footer-contact-icon{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--ld-accent);}
+.ld-footer-socials a{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.06)!important;color:#fff!important;}
+.ld-footer-socials a:hover{background:var(--ld-accent)!important;color:#fff!important;}
+.ld-footer-bottom>a{color:var(--ld-accent)!important;}
+.ld-footer-credit a{color:var(--ld-accent)!important;}
+
+/* ---------- Mobile card tuning (mirrors block 22 @media max-width:640px) ---------- */
+/* Block 22's mobile rules carry !important (gap 11px, radius 17px, wrap
+   margin/padding, info padding, h4/price sizes, button radius 10px), so the
+   overrides below carry !important too and sit later in the file. */
+@media(max-width:640px){
+  .products-section h2{font-size:22px!important;margin-bottom:16px!important;}
+  .home-section-heading h2{font-size:22px;}
+  .product-grid{gap:12px!important;}
+  .product-card{border-radius:var(--ld-radius)!important;}
+  .product-image-wrap{margin:0!important;padding:0!important;border-radius:var(--ld-radius) var(--ld-radius) 0 0!important;}
+  .product-info{padding:12px!important;}
+  .product-info h4{font-size:13px!important;}
+  .product-info .price{font-size:16px!important;}
+  .add-cart-btn{border-radius:999px!important;}
+}
+@media(max-width:360px){
+  .product-grid{gap:10px!important;}
+}
+
+/* ---------- Dark-mode preservation (Stage 1 changes nothing in dark mode) ---------- */
+/* These re-assert the CURRENT dark values for the properties dark mode
+   inherits from light rules that Stage 1 changed. Dark mode's own
+   higher-specificity rules (block 33) already win everywhere else. */
+body.dark-mode .products-section h2,body.dark-mode .home-section-heading h2{color:#edf5f9!important;}
+body.dark-mode .home-section-heading span{color:#0284c7!important;}
+body.dark-mode .main-nav{background:#14171A!important;border-bottom:none!important;}
+body.dark-mode .main-nav li{color:#e8e8e8!important;}
+body.dark-mode .main-nav li:hover{color:#3BB4EC!important;}
+body.dark-mode .product-info .price{color:#078fc8!important;}
+body.dark-mode .product-card .product-discount-badge{background:linear-gradient(135deg,#ff4d4d,#ef3340)!important;}
+</style>
+
 </style>
 
 <script data-cfasync="false" src="https://bicea.org/14/67a4c0b231d644c0722ae130b705192b"></script>
