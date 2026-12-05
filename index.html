@@ -4895,14 +4895,34 @@
     /* SEO P2: toggle the product not-found state inside #page-product-detail.
        Hides the detail content (image, price, reviews, related) and shows
        #ld-product-notfound instead; restoring (show=false) puts the detail
-       view back. Inline display only, so no new CSS is needed. */
+       view back.
+       WHY setProperty(..., 'important'): a plain inline display:none does
+       NOT hide these elements — the detail stylesheet has
+       `#page-product-detail .info-page { display:grid!important; }`
+       (desktop) and `display:flex!important` (mobile), and a stylesheet
+       !important beats a non-important inline style. That is exactly why
+       the banner leaked onto valid product pages and the empty shell stayed
+       visible under the banner on invalid ids in QA rounds 1-3. An inline
+       !important (set via setProperty with priority) beats the stylesheet
+       one; restoring removes the inline property so the stylesheet layout
+       (grid/flex) applies again. */
     function ldSetProductNotFoundVisible(show) {
       var section = document.getElementById('page-product-detail');
       var nf = document.getElementById('ld-product-notfound');
       if (!section || !nf) return;
-      nf.style.display = show ? '' : 'none';
+      if (show) {
+        nf.style.setProperty('display', 'block', 'important');
+      } else {
+        nf.style.setProperty('display', 'none', 'important');
+      }
       Array.prototype.forEach.call(section.children, function (child) {
-        if (child !== nf) child.style.display = show ? 'none' : '';
+        if (child !== nf) {
+          if (show) {
+            child.style.setProperty('display', 'none', 'important');
+          } else {
+            child.style.removeProperty('display');
+          }
+        }
       });
     }
     function showProductDetail(id) {
