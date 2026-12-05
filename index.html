@@ -4975,6 +4975,9 @@
          address bar; restore the id so shared, copied and refreshed
          product URLs keep working and match the canonical. */
       try { history.replaceState(null, '', '/?page=product-detail&id=' + encodeURIComponent(String(p.id))); } catch (e) { /* URL cosmetics only */ }
+      /* SEO P2: re-assert the hide at the end of a valid render — the
+         not-found banner must never survive onto a live product page. */
+      ldSetProductNotFoundVisible(false);
     }
 
     function loadRelatedProducts(currentProduct) {
@@ -5212,6 +5215,11 @@
           document.getElementById('home-product-grid');
 
         if (homeGrid) {
+          /* SEO P2: cancel any in-flight chunked ldRenderGrid stream for
+             this grid before writing directly — otherwise stale rAF chunks
+             append the old list after the reset (same token race as the
+             fresh-load category URLs; see filterCategorySubcategory). */
+          homeGrid.dataset.ldToken = String((parseInt(homeGrid.dataset.ldToken || '0', 10) || 0) + 1);
           homeGrid.innerHTML = html;
         }
 
@@ -5219,6 +5227,7 @@
           document.getElementById('shop-product-grid');
 
         if (shopGrid) {
+          shopGrid.dataset.ldToken = String((parseInt(shopGrid.dataset.ldToken || '0', 10) || 0) + 1);
           shopGrid.innerHTML = html;
         }
 
@@ -7849,6 +7858,11 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         event.stopPropagation();
       }
 
+      /* SEO P2: remember the category being applied, so a later catalog
+         re-render (loadProductsFromFirestore's filterCat fallback) keeps
+         this filter instead of falling back to 'All'. */
+      window.__ldCurrentCategory = category;
+
       const products =
         window.products || [];
 
@@ -7929,6 +7943,12 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         );
 
       if (homeGrid) {
+        /* SEO P2: cancel any in-flight chunked ldRenderGrid stream for
+           this grid before writing directly — otherwise stale rAF chunks
+           append the old ('All') list after the filtered one. A fresh
+           load of /?page=shop&category=Electronics showed all 120
+           products under an Electronics heading for exactly this reason. */
+        homeGrid.dataset.ldToken = String((parseInt(homeGrid.dataset.ldToken || '0', 10) || 0) + 1);
         homeGrid.innerHTML = html;
       }
 
@@ -7941,6 +7961,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         );
 
       if (shopGrid) {
+        shopGrid.dataset.ldToken = String((parseInt(shopGrid.dataset.ldToken || '0', 10) || 0) + 1);
         shopGrid.innerHTML = html;
       }
 
