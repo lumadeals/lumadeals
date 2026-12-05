@@ -15186,7 +15186,7 @@ a:hover{text-decoration:underline;}
 /* v6 sets background #14171A !important and a cyan gradient ::after line
    (!important). Ours is later + !important. Rotating messages, timing and
    behaviour are untouched. */
-.promo-bar-neon{background:var(--ld-btn)!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.07)!important;}
+.promo-bar-neon{background:#111A15!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.07)!important;}
 .promo-bar-neon::after{display:none!important;}
 .ld-topbar-dot{background:var(--ld-accent);box-shadow:0 0 8px rgba(54,169,214,.7);}
 
@@ -15202,14 +15202,14 @@ a:hover{text-decoration:underline;}
    a soft shadow to read as a box (QA 2026-12-06: borderless look). */
 .search-box input{border:1.5px solid var(--ld-border)!important;border-right:none!important;background:var(--ld-bg)!important;color:var(--ld-text)!important;box-shadow:0 2px 8px rgba(32,42,39,.05)!important;}
 .search-box input::placeholder{color:var(--ld-muted);}
-.search-box button{background:var(--ld-btn)!important;color:#fff!important;}
+.search-box button{background:#111A15!important;color:#fff!important;}
 #voice-search-btn svg path{fill:var(--ld-muted);}
 /* Header icons: charcoal, neutral hover (was a cyan morph blob). */
 .nav-icons .icon{color:var(--ld-text);}
 .nav-icons .icon span{color:var(--ld-muted);}
 .nav-icons .icon::before{background:rgba(32,42,39,.06);}
 /* Header Bag pill — NEW element (Stage 1), no incumbent rules exist. */
-.ld-header-bag{display:inline-flex;align-items:center;gap:8px;background:var(--ld-btn);color:#fff;border:none;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;font-family:var(--ld-font);cursor:pointer;white-space:nowrap;}
+.ld-header-bag{display:inline-flex;align-items:center;gap:8px;background:#111A15;color:#fff;border:none;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;font-family:var(--ld-font);cursor:pointer;white-space:nowrap;}
 .ld-header-bag svg{width:18px;height:18px;flex:0 0 18px;}
 .ld-header-bag:hover{background:#202A27;}
 .ld-header-bag-count{display:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--ld-accent);color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center;}
@@ -15223,7 +15223,7 @@ a:hover{text-decoration:underline;}
 .main-nav ul{padding:0 35px;}
 .main-nav li{color:var(--ld-text);font-size:13px;font-weight:600;}
 .main-nav li:hover{color:var(--ld-accent);}
-.desktop-ai-button{background:var(--ld-btn)!important;border:none!important;color:#fff!important;box-shadow:none!important;}
+.desktop-ai-button{background:#111A15!important;border:none!important;color:#fff!important;box-shadow:none!important;}
 .desktop-ai-button:hover{border-color:transparent!important;box-shadow:0 4px 12px rgba(17,26,21,.18)!important;transform:translateY(-1px)!important;}
 
 /* ---------- Product cards (everywhere they render) ---------- */
@@ -15239,7 +15239,7 @@ a:hover{text-decoration:underline;}
    outranks this (0,1,0), so dark cards keep their dark surface.
    Padding 0 makes the image full-bleed at the top, like the reference;
    the image-wrap below carries the top rounding. */
-#featured-product-grid .product-card,#bestsellers-product-grid .product-card,#newarrivals-product-grid .product-card,.ld-related-grid .product-card,.product-card{background:var(--ld-card)!important;border:1px solid var(--ld-border)!important;border-radius:var(--ld-radius)!important;box-shadow:var(--ld-shadow)!important;padding:0!important;}
+#featured-product-grid .product-card,#bestsellers-product-grid .product-card,#newarrivals-product-grid .product-card,.ld-related-grid .product-card,.product-card{background:#FFFFFF!important;border:1px solid var(--ld-border)!important;border-radius:var(--ld-radius)!important;box-shadow:var(--ld-shadow)!important;padding:0!important;}
 #featured-product-grid .product-card:hover,#bestsellers-product-grid .product-card:hover,#newarrivals-product-grid .product-card:hover,.ld-related-grid .product-card:hover,.product-card:hover{transform:translateY(-4px)!important;border-color:var(--ld-border)!important;box-shadow:var(--ld-shadow-lg)!important;}
 /* Image area: block 5 sets padding 12px + a radial cyan tint background, both
    !important. Full-bleed, white, top corners rounded; the wrap clips the img. */
@@ -15248,7 +15248,7 @@ a:hover{text-decoration:underline;}
 /* Text area: block 5 sets background #fff !important and padding 15px/16px
    !important; h4 colour #14171A !important; .price colour #078fc8 !important
    (block 22); .old-price #64748b !important (block 5). */
-.product-info{background:var(--ld-card)!important;padding:16px!important;}
+.product-info{background:#FFFFFF!important;padding:16px!important;}
 .product-info h4{color:var(--ld-text)!important;}
 /* Title link: the global a{color:var(--ld-accent)} above would otherwise turn
    card titles blue — the reference titles are charcoal. (0,1,2) beats the
@@ -15258,11 +15258,11 @@ a:hover{text-decoration:underline;}
 .product-info .old-price{color:var(--ld-muted)!important;font-size:12px!important;}
 /* Discount pill: block 29 sets a green gradient + !important on everything.
    Keep the pale-green badge family, flatten it. */
-.product-card .discount-pill{background:var(--ld-badge-bg)!important;color:var(--ld-badge-text)!important;border:1px solid #BFE8C8!important;box-shadow:none!important;}
+.product-card .discount-pill{background:#E7F6EC!important;color:var(--ld-badge-text)!important;border:1px solid #BFE8C8!important;box-shadow:none!important;}
 /* Discount badge on the image: block 5 sets a red gradient !important.
    Flat black pill, like the reference's top-left pill. Text (the % off)
    is unchanged. */
-.product-card .product-discount-badge{background:var(--ld-btn)!important;box-shadow:0 4px 12px rgba(17,26,21,.25)!important;}
+.product-card .product-discount-badge{background:#111A15!important;box-shadow:0 4px 12px rgba(17,26,21,.25)!important;}
 /* Wishlist heart: white circle, neutral border. Active state stays red
    (see the .active rules right below — they must come AFTER the base
    rules, because the base .heart-icon stroke below carries !important). */
@@ -15279,7 +15279,7 @@ a:hover{text-decoration:underline;}
    and the bare class as fallbacks. Flat black-green pill; hover lifts
    slightly, no cyan anywhere. Padding/font-size/min-height are untouched
    (they persist from the incumbents). */
-.product-info .add-cart-btn,.ld-related-grid .add-cart-btn,#page-product-detail .add-cart-btn,.add-cart-btn{background:var(--ld-btn)!important;color:#fff!important;border:none!important;border-radius:999px!important;box-shadow:0 4px 12px rgba(17,26,21,.18)!important;transform:none!important;}
+.product-info .add-cart-btn,.ld-related-grid .add-cart-btn,#page-product-detail .add-cart-btn,.add-cart-btn{background:#111A15!important;color:#fff!important;border:none!important;border-radius:999px!important;box-shadow:0 4px 12px rgba(17,26,21,.18)!important;transform:none!important;}
 .product-info .add-cart-btn:hover,.ld-related-grid .add-cart-btn:hover,#page-product-detail .add-cart-btn:hover,.add-cart-btn:hover{background:#202A27!important;box-shadow:0 6px 16px rgba(17,26,21,.22)!important;transform:translateY(-1px)!important;}
 .product-info .add-cart-btn:active,.ld-related-grid .add-cart-btn:active,#page-product-detail .add-cart-btn:active,.add-cart-btn:active{transform:translateY(0)!important;box-shadow:0 2px 8px rgba(17,26,21,.18)!important;}
 
@@ -15288,7 +15288,7 @@ a:hover{text-decoration:underline;}
    Flat #111A15. Logo wordmark colours are deliberately untouched (parked
    user decision on logo font colour). All links, the ARID Developers credit,
    policy links and contact info are untouched — only accent colours change. */
-.ld-site-footer{background:var(--ld-btn)!important;}
+.ld-site-footer{background:#111A15!important;}
 .ld-footer-column h4:after{background:var(--ld-accent);}
 .ld-footer-column>a:hover{color:var(--ld-accent)!important;}
 .ld-footer-contact>a:hover{color:var(--ld-accent)!important;}
