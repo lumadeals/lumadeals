@@ -15197,10 +15197,12 @@ a:hover{text-decoration:underline;}
 .navbar{background:#fff;box-shadow:0 1px 0 var(--ld-border),0 4px 16px rgba(32,42,39,.05);}
 /* Search pill: input border was 2px #3BB4EC (block 1, no !important);
    button background #3BB4EC (block 1, no !important). Mic icon fill is a
-   presentation attribute — any CSS fill beats it. */
-.search-box input{border:1.5px solid var(--ld-border);border-right:none;background:var(--ld-bg);color:var(--ld-text);}
+   presentation attribute — any CSS fill beats it. !important added: the
+   1.5px #E6EBE5 border is nearly invisible on white, so the pill also gets
+   a soft shadow to read as a box (QA 2026-12-06: borderless look). */
+.search-box input{border:1.5px solid var(--ld-border)!important;border-right:none!important;background:var(--ld-bg)!important;color:var(--ld-text)!important;box-shadow:0 2px 8px rgba(32,42,39,.05)!important;}
 .search-box input::placeholder{color:var(--ld-muted);}
-.search-box button{background:var(--ld-btn);color:#fff;}
+.search-box button{background:var(--ld-btn)!important;color:#fff!important;}
 #voice-search-btn svg path{fill:var(--ld-muted);}
 /* Header icons: charcoal, neutral hover (was a cyan morph blob). */
 .nav-icons .icon{color:var(--ld-text);}
@@ -15221,18 +15223,24 @@ a:hover{text-decoration:underline;}
 .main-nav ul{padding:0 35px;}
 .main-nav li{color:var(--ld-text);font-size:13px;font-weight:600;}
 .main-nav li:hover{color:var(--ld-accent);}
-.desktop-ai-button{background:var(--ld-btn);border:none;color:#fff;box-shadow:none;}
-.desktop-ai-button:hover{border-color:transparent;box-shadow:0 4px 12px rgba(17,26,21,.18);transform:translateY(-1px);}
+.desktop-ai-button{background:var(--ld-btn)!important;border:none!important;color:#fff!important;box-shadow:none!important;}
+.desktop-ai-button:hover{border-color:transparent!important;box-shadow:0 4px 12px rgba(17,26,21,.18)!important;transform:translateY(-1px)!important;}
 
 /* ---------- Product cards (everywhere they render) ---------- */
-/* Card shell: block 5 sets background/border/radius/shadow with !important;
-   block 22's gradient has no !important. Ours is later + !important, so it
-   wins on both. Dark mode's body.dark-mode .product-card (0,2,1) still
+/* Card shell: the incumbents set background/border/radius/shadow with
+   !important. BUT the grid wrappers outrank a bare class:
+   #featured-product-grid .product-card, #bestsellers-/#newarrivals-
+   product-grid .product-card (ID selectors) and .ld-related-grid
+   .product-card (two classes) all carry !important and beat (0,1,0) —
+   QA 2026-12-06 proved it: featured cards kept their gradient. So the
+   token rule now names those contexts first (each (1,1,0) or (0,2,0),
+   tying the incumbents and winning by placement), with the bare class as
+   the fallback. Dark mode's body.dark-mode .product-card (0,2,1) still
    outranks this (0,1,0), so dark cards keep their dark surface.
    Padding 0 makes the image full-bleed at the top, like the reference;
    the image-wrap below carries the top rounding. */
-.product-card{background:var(--ld-card)!important;border:1px solid var(--ld-border)!important;border-radius:var(--ld-radius)!important;box-shadow:var(--ld-shadow)!important;padding:0!important;}
-.product-card:hover{transform:translateY(-4px)!important;border-color:var(--ld-border)!important;box-shadow:var(--ld-shadow-lg)!important;}
+#featured-product-grid .product-card,#bestsellers-product-grid .product-card,#newarrivals-product-grid .product-card,.ld-related-grid .product-card,.product-card{background:var(--ld-card)!important;border:1px solid var(--ld-border)!important;border-radius:var(--ld-radius)!important;box-shadow:var(--ld-shadow)!important;padding:0!important;}
+#featured-product-grid .product-card:hover,#bestsellers-product-grid .product-card:hover,#newarrivals-product-grid .product-card:hover,.ld-related-grid .product-card:hover,.product-card:hover{transform:translateY(-4px)!important;border-color:var(--ld-border)!important;box-shadow:var(--ld-shadow-lg)!important;}
 /* Image area: block 5 sets padding 12px + a radial cyan tint background, both
    !important. Full-bleed, white, top corners rounded; the wrap clips the img. */
 .product-image-wrap{background:#fff!important;padding:0!important;margin:0!important;border-radius:var(--ld-radius) var(--ld-radius) 0 0!important;overflow:hidden!important;}
@@ -15262,13 +15270,18 @@ a:hover{text-decoration:underline;}
 .product-card .wishlist-btn .heart-icon{stroke:var(--ld-text)!important;}
 .product-card .wishlist-btn.active{background:#fff1f2!important;border-color:#fecdd3!important;color:#ef4444!important;}
 .product-card .wishlist-btn.active .heart-icon{fill:#ef4444!important;stroke:#ef4444!important;}
-/* Add to bag/cart button: block 5 sets a gradient background !important,
-   block 28 sets a 3D box-shadow + transform !important. Flat black-green
-   pill; hover lifts slightly, no cyan anywhere. Padding/font-size/min-height
-   are untouched (they persist from the incumbents). */
-.add-cart-btn{background:var(--ld-btn)!important;color:#fff!important;border:none!important;border-radius:999px!important;box-shadow:0 4px 12px rgba(17,26,21,.18)!important;transform:none!important;}
-.add-cart-btn:hover{background:#202A27!important;box-shadow:0 6px 16px rgba(17,26,21,.22)!important;transform:translateY(-1px)!important;}
-.add-cart-btn:active{transform:translateY(0)!important;box-shadow:0 2px 8px rgba(17,26,21,.18)!important;}
+/* Add to bag/cart button: the incumbents set a gradient background
+   !important with a 3D box-shadow + transform !important. BUT
+   .product-info .add-cart-btn and .ld-related-grid .add-cart-btn are
+   (0,2,0) !important and beat a bare (0,1,0) — QA 2026-12-06 proved it:
+   the button stayed a blue gradient. So the token rule now names those
+   contexts (tying at (0,2,0), winning by placement) plus the detail page
+   and the bare class as fallbacks. Flat black-green pill; hover lifts
+   slightly, no cyan anywhere. Padding/font-size/min-height are untouched
+   (they persist from the incumbents). */
+.product-info .add-cart-btn,.ld-related-grid .add-cart-btn,#page-product-detail .add-cart-btn,.add-cart-btn{background:var(--ld-btn)!important;color:#fff!important;border:none!important;border-radius:999px!important;box-shadow:0 4px 12px rgba(17,26,21,.18)!important;transform:none!important;}
+.product-info .add-cart-btn:hover,.ld-related-grid .add-cart-btn:hover,#page-product-detail .add-cart-btn:hover,.add-cart-btn:hover{background:#202A27!important;box-shadow:0 6px 16px rgba(17,26,21,.22)!important;transform:translateY(-1px)!important;}
+.product-info .add-cart-btn:active,.ld-related-grid .add-cart-btn:active,#page-product-detail .add-cart-btn:active,.add-cart-btn:active{transform:translateY(0)!important;box-shadow:0 2px 8px rgba(17,26,21,.18)!important;}
 
 /* ---------- Footer ---------- */
 /* .ld-site-footer background is a cyan-tinted gradient !important (block 25).
