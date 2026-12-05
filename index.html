@@ -607,6 +607,20 @@
 
         window.currentUser = user;
 
+        /* SEO P2: if My Orders is already open (deep link / refresh),
+           populate it once auth resolves — showPage('orders') fires
+           loadOrders() before sign-in state is known, so without this
+           a signed-in user would be stuck on "Please login". Same
+           refresh-when-open pattern the wishlist uses. */
+        var ordersPage = document.getElementById('page-orders');
+        if (
+          ordersPage &&
+          ordersPage.classList.contains('active') &&
+          typeof loadOrders === 'function'
+        ) {
+          loadOrders();
+        }
+
         console.log(
           "Firebase user:",
           user
@@ -2750,7 +2764,7 @@
            categories are grouped live from the catalog, so the tiles and
            counts stay accurate as products are added or removed. Each tile
            shows the first product photo of its category and opens the shop
-           filtered to that category (filterByCategory). Unlike the emoji
+           filtered to that category (ldShopCategory). Unlike the emoji
            category row near the top, this one uses real product photos. -->
       <style id="ld-category-showcase-css">
         .ld-category-showcase{margin:26px 50px 8px;}
@@ -2786,12 +2800,12 @@
       </section>
 
       <!-- ldShopCategory: opens the shop filtered to one category.
-           Why a helper (not filterByCategory): filterByCategory renders the
-           filtered list FIRST and then calls showPage('shop'), but showPage
-           resets both product grids to the full catalog on every visit, so
-           the filter was silently wiped and the shop showed all 81 products.
-           This helper navigates FIRST (letting showPage do its reset), then
-           applies the filter, so the filtered list is what stays on screen. -->
+           Why a helper: it navigates FIRST (letting showPage do its
+           reset), then applies the filter, so the filtered list is what
+           stays on screen — rendering the filtered list first and then
+           calling showPage('shop') would silently wipe the filter,
+           because showPage resets both product grids to the full
+           catalog on every visit. -->
       <script>
         function ldShopCategory(category) {
           /* SEO P0-1: navigate WITHOUT pushing a bare /?page=shop first (that
@@ -3007,6 +3021,15 @@
   </section>
   <!-- PRODUCT DETAIL -->
   <section id="page-product-detail" class="page">
+    <!-- SEO P2: soft-404 state for an invalid / pending / rejected product
+         id. Hidden by default; shown by showProductDetail() via
+         ldSetProductNotFoundVisible(). Reuses .info-page like the other
+         info pages; no new CSS. -->
+    <div id="ld-product-notfound" class="info-page" style="display:none; max-width:600px;">
+      <h2>Product not found</h2>
+      <p style="color:#595959; margin-top:10px;">Sorry, this product is no longer available or the link is incorrect.</p>
+      <p style="margin-top:15px;"><a href="/?page=shop" onclick="showPage('shop');return false;" style="color:#3BB4EC;">← Back to Shop</a></p>
+    </div>
     <div class="info-page" style="max-width:600px;">
       <button onclick="showPage('shop')"
         style="background:none; border:none; color:#3BB4EC; cursor:pointer; font-size:14px; margin-bottom:15px;">← Back
@@ -4118,6 +4141,17 @@
     }
   </style>
 
+  <!-- PAGE NOT FOUND (SEO P2 soft-404 state; shown by showNotFoundPage()
+       for unknown ?page= values and by showPage() for unknown page names.
+       Reuses .info-page like the other info pages; no new CSS. -->
+  <section id="page-not-found" class="page">
+    <div class="info-page">
+      <h1>Page not found</h1>
+      <p style="color:#595959; margin-top:10px;">Sorry, this page does not exist or the link is incorrect.</p>
+      <p style="margin-top:15px;"><a href="/" onclick="showPage('home');return false;" style="color:#3BB4EC;">← Back to Home</a></p>
+    </div>
+  </section>
+
   <!-- ORDERS -->
   <section id="page-orders" class="page">
     <div class="products-section ld-orders-shell">
@@ -4730,6 +4764,36 @@
       var link = document.querySelector('link[rel="canonical"]');
       if (link) link.setAttribute('href', url);
     }
+    /* ---- SEO P2: soft-404 helpers ----
+       Not-found views (unknown product / page / category) must not be
+       indexed and must not declare a canonical: set robots to noindex
+       and remove the canonical link entirely. The link is recreated by
+       ldEnsureCanonical() when a normal view loads again, so later
+       navigation is unaffected. All three canonical consumers in this
+       file guard on `if (link)`, so a missing link is safe. */
+    var LD_ROBOTS_INDEX = 'index, follow, max-image-preview:large';
+    function ldSetRobotsNoindex() {
+      var meta = document.querySelector('meta[name="robots"]');
+      if (meta) meta.setAttribute('content', 'noindex, nofollow');
+    }
+    function ldRestoreRobotsIndex() {
+      var meta = document.querySelector('meta[name="robots"]');
+      if (meta) meta.setAttribute('content', LD_ROBOTS_INDEX);
+    }
+    function ldRemoveCanonical() {
+      var link = document.querySelector('link[rel="canonical"]');
+      if (link) link.remove();
+    }
+    function ldEnsureCanonical() {
+      var link = document.querySelector('link[rel="canonical"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.setAttribute('rel', 'canonical');
+        link.setAttribute('href', 'https://www.lumadeals.shop/');
+        document.head.appendChild(link);
+      }
+      return link;
+    }
     function updateCategoryMeta(category) {
       var cats = {
         'beauty': { name: 'Beauty', title: 'Beauty - Luma Deals | Online Shopping in Pakistan', desc: 'Shop beauty products online in Pakistan at Luma Deals — skincare, personal care and more with Cash on Delivery across Pakistan.' },
@@ -4743,7 +4807,10 @@
       var key = String(category || '').trim().toLowerCase();
       var c = cats[key];
       if (!c) {
-        /* Unknown/empty category renders an empty grid: keep generic Shop meta. */
+        /* SEO P2: unknown category is a soft 404 — the grid is empty, so
+           show a clear "Category not found" notice, keep generic Shop
+           meta, set noindex and drop the canonical (never mint an
+           indexable URL for a category that does not exist). */
         document.title = 'Shop All Products Online in Pakistan - Luma Deals';
         var shopDesc = 'Browse all products at Luma Deals — electronics, fashion, home, beauty, kitchen, toys and more, with Cash on Delivery across Pakistan.';
         setSeoMetaHelper('name', 'description', shopDesc);
@@ -4752,9 +4819,14 @@
         setSeoMetaHelper('property', 'og:url', 'https://www.lumadeals.shop/?page=shop');
         setSeoMetaHelper('name', 'twitter:title', document.title);
         setSeoMetaHelper('name', 'twitter:description', shopDesc);
-        setSeoCanonical('https://www.lumadeals.shop/?page=shop');
+        if (typeof ldSetRobotsNoindex === 'function') ldSetRobotsNoindex();
+        if (typeof ldRemoveCanonical === 'function') ldRemoveCanonical();
+        var nfGrid = document.getElementById('shop-product-grid');
+        if (nfGrid) nfGrid.innerHTML = '<p style="padding:20px;color:#595959;">Category not found. This category does not exist — please <a href="/?page=shop" onclick="showPage(\'shop\');return false;" style="color:#3BB4EC;">browse all products</a>.</p>';
         return;
       }
+      if (typeof ldRestoreRobotsIndex === 'function') ldRestoreRobotsIndex();
+      if (typeof ldEnsureCanonical === 'function') ldEnsureCanonical();
       var canon = 'https://www.lumadeals.shop/?page=shop&category=' + encodeURIComponent(c.name);
       document.title = c.title;
       setSeoMetaHelper('name', 'description', c.desc);
@@ -4820,9 +4892,65 @@
       if (p.description) productLd.description = String(p.description);
       ld.textContent = JSON.stringify(productLd);
     }
+    /* SEO P2: toggle the product not-found state inside #page-product-detail.
+       Hides the detail content (image, price, reviews, related) and shows
+       #ld-product-notfound instead; restoring (show=false) puts the detail
+       view back.
+       WHY setProperty(..., 'important'): a plain inline display:none does
+       NOT hide these elements — the detail stylesheet has
+       `#page-product-detail .info-page { display:grid!important; }`
+       (desktop) and `display:flex!important` (mobile), and a stylesheet
+       !important beats a non-important inline style. That is exactly why
+       the banner leaked onto valid product pages and the empty shell stayed
+       visible under the banner on invalid ids in QA rounds 1-3. An inline
+       !important (set via setProperty with priority) beats the stylesheet
+       one; restoring removes the inline property so the stylesheet layout
+       (grid/flex) applies again. */
+    function ldSetProductNotFoundVisible(show) {
+      var section = document.getElementById('page-product-detail');
+      var nf = document.getElementById('ld-product-notfound');
+      if (!section || !nf) return;
+      if (show) {
+        nf.style.setProperty('display', 'block', 'important');
+      } else {
+        nf.style.setProperty('display', 'none', 'important');
+      }
+      Array.prototype.forEach.call(section.children, function (child) {
+        if (child !== nf) {
+          if (show) {
+            child.style.setProperty('display', 'none', 'important');
+          } else {
+            child.style.removeProperty('display');
+          }
+        }
+      });
+    }
     function showProductDetail(id) {
       const p = products.find(x => x.id == id);
-      if (!p) return;
+      if (!p) {
+        /* SEO P2: soft 404 — invalid, pending or rejected id (products only
+           ever holds live listings). Render a clear "Product not found"
+           state instead of returning silently and leaving a blank page;
+           no redirect to Home, noindex, no canonical. Guarded on the
+           catalog actually being loaded, so a call that races the
+           Firestore load keeps the old silent behaviour until the
+           catalog arrives and the deep-link handler retries. */
+        if (Array.isArray(window.products) && window.products.length) {
+          if (typeof showPage === 'function') showPage('product-detail', false);
+          ldSetProductNotFoundVisible(true);
+          var ldOld = document.getElementById('ld-product');
+          if (ldOld) ldOld.remove();
+          document.title = 'Product not found - Luma Deals';
+          if (typeof ldSetRobotsNoindex === 'function') ldSetRobotsNoindex();
+          if (typeof ldRemoveCanonical === 'function') ldRemoveCanonical();
+        }
+        return;
+      }
+      /* A previous not-found view may have hidden the detail content and
+         set noindex / dropped the canonical — restore all three. */
+      ldSetProductNotFoundVisible(false);
+      if (typeof ldRestoreRobotsIndex === 'function') ldRestoreRobotsIndex();
+      if (typeof ldEnsureCanonical === 'function') ldEnsureCanonical();
 
       const images = (p.images && p.images.length) ? p.images : [p.img || p.image].filter(Boolean);
       window.ldDetailGalleryImages = images;
@@ -4867,6 +4995,9 @@
          address bar; restore the id so shared, copied and refreshed
          product URLs keep working and match the canonical. */
       try { history.replaceState(null, '', '/?page=product-detail&id=' + encodeURIComponent(String(p.id))); } catch (e) { /* URL cosmetics only */ }
+      /* SEO P2: re-assert the hide at the end of a valid render — the
+         not-found banner must never survive onto a live product page. */
+      ldSetProductNotFoundVisible(false);
     }
 
     function loadRelatedProducts(currentProduct) {
@@ -5031,7 +5162,40 @@
       }
     }
 
+    /* SEO P2: soft-404 view for unknown pages (?page=NoSuchPage). Renders
+       the #page-not-found section instead of Home; noindex, no canonical,
+       and the bad URL stays in the address bar (no pushState). */
+    function showNotFoundPage() {
+      var ldOld = document.getElementById('ld-product');
+      if (ldOld) ldOld.remove();
+      document.querySelectorAll('.page').forEach(function (p) {
+        p.classList.remove('active');
+      });
+      var target = document.getElementById('page-not-found');
+      if (target) target.classList.add('active');
+      var homeHero = document.getElementById('home-hero');
+      if (homeHero) homeHero.style.display = 'none';
+      document.title = 'Page not found - Luma Deals';
+      if (typeof ldSetRobotsNoindex === 'function') ldSetRobotsNoindex();
+      if (typeof ldRemoveCanonical === 'function') ldRemoveCanonical();
+      window.scrollTo(0, 0);
+    }
+
     function showPage(pageName, updateUrl = true) {
+
+      /* SEO P2: unknown page — render the not-found state instead of
+         silently showing Home or activating nothing. */
+      const targetPage = document.getElementById('page-' + pageName);
+      if (!targetPage) {
+        showNotFoundPage();
+        return;
+      }
+
+      /* SEO P2: a previous soft-404 view may have removed the canonical
+         link and set robots to noindex — restore both before the page
+         meta is set below. */
+      if (typeof ldEnsureCanonical === 'function') ldEnsureCanonical();
+      if (typeof ldRestoreRobotsIndex === 'function') ldRestoreRobotsIndex();
 
       updatePageTitle(pageName);
 
@@ -5039,10 +5203,16 @@
         p.classList.remove('active')
       );
 
-      const targetPage = document.getElementById('page-' + pageName);
+      targetPage.classList.add('active');
 
-      if (targetPage) {
-        targetPage.classList.add('active');
+      /* My Orders: load the list whenever the orders page is shown, so
+         deep links, refreshes and in-app navigation all populate it —
+         the same pattern bnNavigate() uses for the wishlist. This covers
+         every showPage('orders') call site; none of them needs its own
+         loadOrders() call (the two checkout flows keep theirs, which
+         just re-renders the same list). */
+      if (pageName === 'orders' && typeof loadOrders === 'function') {
+        loadOrders();
       }
 
       // Mega Summer Sale banner sirf Home par show ho
@@ -5065,6 +5235,11 @@
           document.getElementById('home-product-grid');
 
         if (homeGrid) {
+          /* SEO P2: cancel any in-flight chunked ldRenderGrid stream for
+             this grid before writing directly — otherwise stale rAF chunks
+             append the old list after the reset (same token race as the
+             fresh-load category URLs; see filterCategorySubcategory). */
+          homeGrid.dataset.ldToken = String((parseInt(homeGrid.dataset.ldToken || '0', 10) || 0) + 1);
           homeGrid.innerHTML = html;
         }
 
@@ -5072,6 +5247,7 @@
           document.getElementById('shop-product-grid');
 
         if (shopGrid) {
+          shopGrid.dataset.ldToken = String((parseInt(shopGrid.dataset.ldToken || '0', 10) || 0) + 1);
           shopGrid.innerHTML = html;
         }
 
@@ -5266,26 +5442,6 @@
       document.getElementById('search-suggestions').style.display = 'none';
       document.getElementById('search-input').value = products.find(p => p.id === id).name;
       searchProducts();
-    }
-
-    function filterByCategory(category) {
-      window.__ldRenderGen = (window.__ldRenderGen || 0) + 1;
-      const searchInput = document.getElementById('search-input');
-      if (searchInput) searchInput.value = '';
-
-      const suggestions = document.getElementById('search-suggestions');
-      if (suggestions) suggestions.style.display = 'none';
-
-      let filtered = products;
-      if (category && category !== 'All' && category !== 'all') {
-        filtered = products.filter(p => p.category.toLowerCase() === category.toLowerCase());
-      }
-
-      const grid = document.getElementById('shop-product-grid');
-      if (grid) {
-        ldRenderGrid(grid, filtered, productCardHTML, "<p style='padding:20px; color:#666;'>No products found</p>");
-      }
-      showPage('shop');
     }
 
     function sendContactWhatsApp() {
@@ -7722,6 +7878,11 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         event.stopPropagation();
       }
 
+      /* SEO P2: remember the category being applied, so a later catalog
+         re-render (loadProductsFromFirestore's filterCat fallback) keeps
+         this filter instead of falling back to 'All'. */
+      window.__ldCurrentCategory = category;
+
       const products =
         window.products || [];
 
@@ -7802,6 +7963,12 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         );
 
       if (homeGrid) {
+        /* SEO P2: cancel any in-flight chunked ldRenderGrid stream for
+           this grid before writing directly — otherwise stale rAF chunks
+           append the old ('All') list after the filtered one. A fresh
+           load of /?page=shop&category=Electronics showed all 120
+           products under an Electronics heading for exactly this reason. */
+        homeGrid.dataset.ldToken = String((parseInt(homeGrid.dataset.ldToken || '0', 10) || 0) + 1);
         homeGrid.innerHTML = html;
       }
 
@@ -7814,6 +7981,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         );
 
       if (shopGrid) {
+        shopGrid.dataset.ldToken = String((parseInt(shopGrid.dataset.ldToken || '0', 10) || 0) + 1);
         shopGrid.innerHTML = html;
       }
 
@@ -8218,11 +8386,23 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
           'language',
           'appearance',
           'notifications',
-          'help'
+          'help',
+
+          /* SEO P2: these sections exist but deep links / refreshes /
+             open-in-new-tab used to fall through to Home. */
+          'orders',
+          'signup',
+          'forgot-password',
+          'order-tracking'
         ];
 
+        /* SEO P2: known ?page= values render their page; anything else
+           renders the not-found state instead of silently showing Home
+           (showPage() also defends in depth for in-app calls). */
         if (validPages.includes(requestedPage)) {
           showPage(requestedPage, false);
+        } else if (typeof showNotFoundPage === 'function') {
+          showNotFoundPage();
         } else {
           showPage('home', false);
         }
@@ -9522,7 +9702,10 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         'contact': 'Contact Us'
       };
       document.title = titles[pageId] || 'Luma Deals';
-      var desc = descriptions[pageId] || descriptions['home'];
+      /* SEO P2: pages with no description entry (login, orders, profile,
+         wishlist, ...) get an empty description instead of the home
+         description — the home copy does not describe an account page. */
+      var desc = descriptions[pageId] || '';
       /* SEO P2-5: pages with no canonical entry (login, orders, profile,
          cart, checkout, wishlist, ...) fall back to the home canonical —
          never a self-canonical, which would mint indexable duplicates. */
