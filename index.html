@@ -41,7 +41,7 @@
        category links all agree on one URL per category. Global on purpose:
        ldShopCategory() and filterCategorySubcategory() reuse it. */
     function ldCategoryDisplayName(key) {
-      var map = { 'electronics': 'Electronics', 'kitchen': 'Kitchen', 'beauty': 'Beauty', 'toys': 'Toys', 'home': 'Home', 'fashion': 'Fashion', 'boutique': 'Boutique', 'kids': 'Kids' };
+      var map = { 'electronics': 'Electronics', 'kitchen': 'Kitchen', 'beauty': 'Beauty', 'toys': 'Toys', 'home': 'Home', 'fashion': 'Fashion', 'boutique': 'Boutique', 'hand made': 'Hand Made', 'kids': 'Kids' };
       var d = map[String(key || '').trim().toLowerCase()];
       return d || key || '';
     }
@@ -4802,7 +4802,8 @@
         'home': { name: 'Home', title: 'Home - Luma Deals | Online Shopping in Pakistan', desc: 'Shop home products online in Pakistan at Luma Deals — home utilities, decor and everyday essentials with Cash on Delivery across Pakistan.' },
         'fashion': { name: 'Fashion', title: 'Fashion - Luma Deals | Online Shopping in Pakistan', desc: 'Shop fashion online in Pakistan at Luma Deals — clothing, style essentials and more with Cash on Delivery across Pakistan.' },
         'electronics': { name: 'Electronics', title: 'Electronics - Luma Deals | Online Shopping in Pakistan', desc: 'Shop electronics online in Pakistan at Luma Deals — smart gadgets, accessories and more with Cash on Delivery across Pakistan.' },
-        'boutique': { name: 'Boutique', title: 'Boutique - Luma Deals | Online Shopping in Pakistan', desc: 'Shop the boutique collection online in Pakistan at Luma Deals — unique, premium picks with Cash on Delivery across Pakistan.' }
+        'boutique': { name: 'Boutique', title: 'Boutique - Luma Deals | Online Shopping in Pakistan', desc: 'Shop the boutique collection online in Pakistan at Luma Deals — unique, premium picks with Cash on Delivery across Pakistan.' },
+        'hand made': { name: 'Hand Made', title: 'Hand Made - Luma Deals | Online Shopping in Pakistan', desc: 'Shop handmade decor, jewellery and gifts online in Pakistan at Luma Deals — unique handcrafted picks with Cash on Delivery across Pakistan.' }
       };
       var key = String(category || '').trim().toLowerCase();
       var c = cats[key];
@@ -9719,7 +9720,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
       if (pageId === 'shop') {
         try {
           var _cat = new URLSearchParams(window.location.search).get('category');
-          var _known = { 'electronics': 1, 'kitchen': 1, 'beauty': 1, 'toys': 1, 'home': 1, 'fashion': 1, 'boutique': 1 };
+          var _known = { 'electronics': 1, 'kitchen': 1, 'beauty': 1, 'toys': 1, 'home': 1, 'fashion': 1, 'boutique': 1, 'hand made': 1 };
           if (_cat && _known[String(_cat).trim().toLowerCase()]) canon = 'https://www.lumadeals.shop/?page=shop&category=' + encodeURIComponent((typeof ldCategoryDisplayName === 'function') ? ldCategoryDisplayName(_cat) : _cat);
         } catch (e) { /* keep the shop canonical */ }
       }
