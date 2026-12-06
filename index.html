@@ -15162,7 +15162,7 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
 /* html,body background has no !important in block 5 (line 1040); this later
    equal-specificity rule wins by placement. Dark mode keeps its own
    body.dark-mode !important background (block 33). */
-html,body{background:var(--ld-bg);}
+html,body{background:#F5F7F3;}
 body{color:var(--ld-text);font-family:var(--ld-font);}
 /* Headings: charcoal + bold. h1/p font-SIZES stay as block 1 locks them
    (!important); only colour/weight change here — sizes are per-component. */
@@ -15188,7 +15188,7 @@ a:hover{text-decoration:underline;}
    behaviour are untouched. */
 .promo-bar-neon{background:#111A15!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.07)!important;}
 .promo-bar-neon::after{display:none!important;}
-.ld-topbar-dot{background:var(--ld-accent);box-shadow:0 0 8px rgba(54,169,214,.7);}
+.ld-topbar-dot{background:#36A9D6;box-shadow:0 0 8px rgba(54,169,214,.7);}
 
 /* ---------- Header ---------- */
 /* .navbar background/shadow have no !important in block 1 — plain wins.
@@ -15200,7 +15200,7 @@ a:hover{text-decoration:underline;}
    presentation attribute — any CSS fill beats it. !important added: the
    1.5px #E6EBE5 border is nearly invisible on white, so the pill also gets
    a soft shadow to read as a box (QA 2026-12-06: borderless look). */
-.search-box input{border:1.5px solid var(--ld-border)!important;border-right:none!important;background:var(--ld-bg)!important;color:var(--ld-text)!important;box-shadow:0 2px 8px rgba(32,42,39,.05)!important;}
+.search-box input{border:1.5px solid var(--ld-border)!important;border-right:none!important;background:#F5F7F3!important;color:var(--ld-text)!important;box-shadow:0 2px 8px rgba(32,42,39,.05)!important;}
 .search-box input::placeholder{color:var(--ld-muted);}
 .search-box button{background:#111A15!important;color:#fff!important;}
 #voice-search-btn svg path{fill:var(--ld-muted);}
@@ -15212,7 +15212,7 @@ a:hover{text-decoration:underline;}
 .ld-header-bag{display:inline-flex;align-items:center;gap:8px;background:#111A15;color:#fff;border:none;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;font-family:var(--ld-font);cursor:pointer;white-space:nowrap;}
 .ld-header-bag svg{width:18px;height:18px;flex:0 0 18px;}
 .ld-header-bag:hover{background:#202A27;}
-.ld-header-bag-count{display:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--ld-accent);color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center;}
+.ld-header-bag-count{display:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#36A9D6;color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center;}
 .ld-header-bag.ld-has-items .ld-header-bag-count{display:inline-flex;}
 
 /* ---------- Main nav: the reference's light nav row ---------- */
@@ -15267,7 +15267,7 @@ a:hover{text-decoration:underline;}
    (see the .active rules right below — they must come AFTER the base
    rules, because the base .heart-icon stroke below carries !important). */
 .product-card .wishlist-btn{background:#fff!important;border:1px solid var(--ld-border)!important;box-shadow:var(--ld-shadow)!important;color:var(--ld-text)!important;}
-.product-card .wishlist-btn .heart-icon{stroke:var(--ld-text)!important;}
+.product-card .wishlist-btn .heart-icon{stroke:#202A27!important;}
 .product-card .wishlist-btn.active{background:#fff1f2!important;border-color:#fecdd3!important;color:#ef4444!important;}
 .product-card .wishlist-btn.active .heart-icon{fill:#ef4444!important;stroke:#ef4444!important;}
 /* Add to bag/cart button: the incumbents set a gradient background
@@ -15289,12 +15289,12 @@ a:hover{text-decoration:underline;}
    user decision on logo font colour). All links, the ARID Developers credit,
    policy links and contact info are untouched — only accent colours change. */
 .ld-site-footer{background:#111A15!important;}
-.ld-footer-column h4:after{background:var(--ld-accent);}
+.ld-footer-column h4:after{background:#36A9D6;}
 .ld-footer-column>a:hover{color:var(--ld-accent)!important;}
 .ld-footer-contact>a:hover{color:var(--ld-accent)!important;}
 .ld-footer-contact-icon{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--ld-accent);}
 .ld-footer-socials a{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.06)!important;color:#fff!important;}
-.ld-footer-socials a:hover{background:var(--ld-accent)!important;color:#fff!important;}
+.ld-footer-socials a:hover{background:#36A9D6!important;color:#fff!important;}
 .ld-footer-bottom>a{color:var(--ld-accent)!important;}
 .ld-footer-credit a{color:var(--ld-accent)!important;}
 
