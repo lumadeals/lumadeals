@@ -15199,10 +15199,17 @@ a:hover{text-decoration:underline;}
    button background #3BB4EC (block 1, no !important). Mic icon fill is a
    presentation attribute — any CSS fill beats it. !important added: the
    1.5px #E6EBE5 border is nearly invisible on white, so the pill also gets
-   a soft shadow to read as a box (QA 2026-12-06: borderless look). */
+   a soft shadow to read as a box (QA 2026-12-06: borderless look).
+   The black background must NOT hit the voice-search button: it is a
+   <button> inside .search-box with an inline background:none, and
+   !important beats inline styles — QA 2026-12-06 13:35 caught it rendering
+   as a black pill inside the field, covering the placeholder. So the rule
+   excludes #voice-search-btn, and the voice button is explicitly restored
+   to transparent below. */
 .search-box input{border:1.5px solid var(--ld-border)!important;border-right:none!important;background:#F5F7F3!important;color:var(--ld-text)!important;box-shadow:0 2px 8px rgba(32,42,39,.05)!important;}
 .search-box input::placeholder{color:var(--ld-muted);}
-.search-box button{background:#111A15!important;color:#fff!important;}
+.search-box button:not(#voice-search-btn){background:#111A15!important;color:#fff!important;}
+#voice-search-btn{background:none!important;border:none!important;}
 #voice-search-btn svg path{fill:var(--ld-muted);}
 /* Header icons: charcoal, neutral hover (was a cyan morph blob). */
 .nav-icons .icon{color:var(--ld-text);}
