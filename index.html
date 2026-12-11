@@ -1430,14 +1430,14 @@
 
         /* checkmark draw after landing */
         const checkStart = reduced ? 0 : Math.max(landTime, 0) + 0.38;
-        const checkP = reduced ? 1 : clamp01((t - checkStart) / 0.5);
+        const checkP = reduced ? 1 : clamp01((t - checkStart) / 0.6);
         const eased = checkP < 0.5 ? 2 * checkP * checkP : 1 - Math.pow(-2 * checkP + 2, 2) / 2;
         checkGeo.setDrawRange(0, Math.floor(checkIndexCount * eased));
 
         /* letters rise in sequence */
         const textStart = reduced ? 0 : checkStart + 0.42;
         letters.forEach((m, idx) => {
-          const p = reduced ? 1 : easeOutCubic(clamp01((t - textStart - idx * 0.055) / 0.55));
+          const p = reduced ? 1 : easeOutCubic(clamp01((t - textStart - idx * 0.06) / 0.65));
           m.position.y = m.userData.finalY - (1 - p) * 0.85;
           m.rotation.x = (1 - p) * 0.55;
           m.visible = p > 0;
@@ -1445,7 +1445,7 @@
 
         renderer.render(scene, camera);
 
-        const total = reduced ? 0.9 : textStart + letters.length * 0.055 + 0.55 + 0.5;
+        const total = reduced ? 0.9 : textStart + letters.length * 0.06 + 0.65 + 0.95;
         if (t > total && !done) {
           done = true;
           splash.classList.add('ld-splash-out');
