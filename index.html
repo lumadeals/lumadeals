@@ -1175,7 +1175,8 @@
     }
     .ld-splash-crack{
       position:absolute;inset:0;width:100%;height:100%;
-      pointer-events:none;overflow:visible;
+      pointer-events:none;overflow:hidden;
+      clip-path:inset(51.4% 0 0 0);
     }
     .ld-splash-crack path{
       fill:none;stroke-linecap:round;stroke-linejoin:round;
@@ -7272,6 +7273,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
   var y = startY, vy = 0;
   var squash = 0, squashV = 0;
   var rot = 0, rotV = 0;
+  var swayX = -20, swayV = 0; /* gravity pendulum swing */
   var impacted = false, settled = false;
   var shake = 0;
   var last = performance.now();
@@ -7287,9 +7289,6 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         if (!impacted) {
           impacted = true;
           splash.classList.add('ld-check-go');
-          rotV += 62;
-        } else {
-          rotV -= 26;
         }
         squashV = -vy * 0.0005;
         shake = Math.min(vy / (vh * 2.4), 1) * 5;
@@ -7308,14 +7307,16 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
     /* squash spring */
     squashV += (-210 * squash - 14 * squashV) * dt;
     squash += squashV * dt;
-    /* rotation sway spring */
+    /* gravity pendulum: swings here and there, settles centre */
+    swayV += (-30 * swayX - 1.6 * swayV) * dt;
+    swayX += swayV * dt;
+    rot = swayX * 0.09;
     rotV += (-60 * rot - 7 * rotV) * dt;
-    rot += rotV * dt;
     var stretch = vy > 0 ? Math.min(vy / 9000, 0.05) : 0;
     var scaleY = 1 + squash + stretch;
     var scaleX = 1 - squash * 0.6 - stretch * 0.35;
     bagWrap.style.transform =
-      'translateY(' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg)' +
+      'translate(' + swayX.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg)' +
       ' scale(' + scaleX.toFixed(4) + ',' + scaleY.toFixed(4) + ')';
     if (shadow) {
       var h = Math.min(Math.max(-y / (vh * 0.72), 0), 1);
