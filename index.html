@@ -1162,12 +1162,11 @@
       position:absolute;inset:0;width:100%;height:100%;
       object-fit:contain;display:block;pointer-events:none;
       -webkit-user-select:none;user-select:none;
-      mix-blend-mode:multiply;
     }
     /* 1) bag + handle (original pixels, text clipped away) falls in */
     .ld-splash-bag-wrap{
       position:absolute;inset:0;
-      opacity:0;
+      mix-blend-mode:multiply;opacity:0;
       will-change:transform;
     }
     .ld-splash-bag{
