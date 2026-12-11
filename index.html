@@ -1162,6 +1162,7 @@
       position:absolute;inset:0;width:100%;height:100%;
       object-fit:contain;display:block;pointer-events:none;
       -webkit-user-select:none;user-select:none;
+      mix-blend-mode:multiply;
     }
     /* 1) bag + handle (original pixels, text clipped away) falls in */
     .ld-splash-bag-wrap{
@@ -7287,6 +7288,9 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         if (!impacted) {
           impacted = true;
           splash.classList.add('ld-check-go');
+          rotV += 62;
+        } else {
+          rotV -= 26;
         }
         squashV = -vy * 0.0005;
         shake = Math.min(vy / (vh * 2.4), 1) * 5;
@@ -7312,7 +7316,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
     var scaleY = 1 + squash + stretch;
     var scaleX = 1 - squash * 0.6 - stretch * 0.35;
     bagWrap.style.transform =
-      'translateY(' + y.toFixed(1) + 'px)' +
+      'translateY(' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg)' +
       ' scale(' + scaleX.toFixed(4) + ',' + scaleY.toFixed(4) + ')';
     if (shadow) {
       var h = Math.min(Math.max(-y / (vh * 0.72), 0), 1);
