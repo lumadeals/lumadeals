@@ -7274,7 +7274,6 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
   var rot = 0, rotV = 0;
   var impacted = false, settled = false;
   var shake = 0;
-  var elevatorStart = 0;
   var last = performance.now();
   bagWrap.style.opacity = '1';
   function frame(now) {
@@ -7299,8 +7298,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         } else {
           vy = 0;
           settled = true;
-          elevatorStart = now;
-          setTimeout(fadeOut, 1750);
+          setTimeout(fadeOut, 1250);
         }
       }
     }
@@ -7315,14 +7313,8 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
     var scaleX = 1 - squash * 0.6 - stretch * 0.35;
     shake *= Math.pow(0.0018, dt);
     var shakeY = shake > 0.05 ? (Math.random() - 0.5) * 2 * shake : 0;
-    /* elevator: after the small bounce, smooth rise then settle to stop */
-    var elevatorY = 0;
-    if (settled && elevatorStart) {
-      var et = Math.min((now - elevatorStart) / 950, 1);
-      elevatorY = -Math.sin(et * Math.PI) * 16;
-    }
     bagWrap.style.transform =
-      'translateY(' + (y + shakeY + elevatorY).toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg)' +
+      'translateY(' + (y + shakeY).toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg)' +
       ' scale(' + scaleX.toFixed(4) + ',' + scaleY.toFixed(4) + ')';
     if (shadow) {
       var h = Math.min(Math.max(-y / (vh * 0.72), 0), 1);
