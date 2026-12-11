@@ -1184,12 +1184,10 @@
     const wrap = document.getElementById('ld-splash-canvas-wrap');
     const staticImg = document.getElementById('logo-img');
     const fallback = document.getElementById('logo-fallback');
-    window.addEventListener('error', (e) => { try { sessionStorage.setItem('ld-splash-debug', (sessionStorage.getItem('ld-splash-debug')||'') + 'WINERR:' + (e.message||'') + ';'); } catch(_){} });
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let done = false;
 
     function finish(holdMs) {
-      try { document.title = 'DBG:' + (sessionStorage.getItem('ld-splash-debug') || 'EMPTY'); } catch(e){}
       setTimeout(() => {
         splash.classList.add('ld-splash-out');
         setTimeout(() => splash.remove(), 500);
@@ -1215,20 +1213,21 @@
     } else {
       try { sessionStorage.setItem('ld-splash-seen', '1'); } catch (e) {}
       const guard = setTimeout(() => showStatic(800), 4000);
-      init().then(() => clearTimeout(guard)).catch((e) => { clearTimeout(guard); window.__ldSplashError = String(e && e.message || e); try { sessionStorage.setItem('ld-splash-debug', (sessionStorage.getItem('ld-splash-debug')||'') + 'ERROR:' + window.__ldSplashError); } catch(_){} showStatic(800); });
+      init().then(() => clearTimeout(guard)).catch((e) => { clearTimeout(guard); window.__ldSplashError = String(e && e.message || e); showStatic(800); });
     }
 
-    function dbg(m){ try { sessionStorage.setItem('ld-splash-debug', (sessionStorage.getItem('ld-splash-debug')||'') + m + ';'); } catch(e){} }
     async function init() {
-      dbg('init');
       const THREE = await import('three');
-      dbg('three');
       const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
       const { FontLoader } = await import('three/addons/loaders/FontLoader.js');
       const { TextGeometry } = await import('three/addons/geometries/TextGeometry.js');
-      dbg('addons');
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+      } catch (e) {
+        renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'low-power' });
+      }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = true;
@@ -1351,9 +1350,7 @@
       checkGeo.setDrawRange(0, 0);
 
       /* ---- LUMA / DEALS: extruded metallic lettering ---- */
-      dbg('pre-font');
       const font = await new FontLoader().loadAsync('./fonts/poppins-extrabold.typeface.json');
-      dbg('font');
       const textMat = new THREE.MeshPhysicalMaterial({
         color: 0x23272d, roughness: 0.24, metalness: 0.88,
         clearcoat: 0.7, clearcoatRoughness: 0.2, envMapIntensity: 1.25
@@ -1466,7 +1463,6 @@
         }
       }
       renderer.render(scene, camera);
-      dbg('first-frame');
       if (!done) {
         wrap.appendChild(renderer.domElement);
         staticImg.style.display = 'none';
