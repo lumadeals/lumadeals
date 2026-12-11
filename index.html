@@ -2002,6 +2002,232 @@
         <div class="ld-deal-day-inner" id="deal-of-the-day-inner"></div>
       </section>
 
+      <!-- INSTALL APP BANNER (2026-12-11): premium glass banner wired to the
+           real PWA install flow (existing manifest.json + sw.js). Uses
+           beforeinstallprompt where supported; iPhone/iPad gets Share ->
+           Add to Home Screen instructions; the installed state only ever
+           shows from display-mode detection or the real appinstalled
+           event — never a fake success message. -->
+      <section class="ld-install" id="ld-install-banner" aria-label="Install the Luma Deals app">
+        <style id="ld-install-css">
+          .ld-install{margin:26px 50px 8px;}
+          .ld-install-inner{
+            position:relative;overflow:hidden;
+            display:flex;align-items:center;gap:26px;
+            padding:30px 34px;border-radius:24px;
+            background:linear-gradient(120deg,#14171A 0%,#182026 55%,#0d2b3a 100%);
+            border:1px solid rgba(59,180,236,.35);
+            box-shadow:0 18px 40px rgba(10,30,45,.35),inset 0 1px 0 rgba(255,255,255,.08),0 0 42px rgba(59,180,236,.20);
+          }
+          .ld-install-inner::before{
+            content:"";position:absolute;inset:0;pointer-events:none;
+            background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.09) 48%,transparent 62%);
+            transform:translateX(-120%);
+            animation:ldInstallSheen 7s ease-in-out infinite;
+          }
+          @keyframes ldInstallSheen{
+            0%,55%{transform:translateX(-120%);}
+            85%,100%{transform:translateX(120%);}
+          }
+          .ld-install-glow{
+            position:absolute;width:340px;height:340px;border-radius:50%;
+            right:-90px;top:-150px;pointer-events:none;
+            background:radial-gradient(circle,rgba(59,180,236,.45) 0%,rgba(59,180,236,0) 65%);
+            filter:blur(6px);
+            animation:ldInstallFloat 6s ease-in-out infinite;
+          }
+          .ld-install-glow::after{
+            content:"";position:absolute;width:200px;height:200px;border-radius:50%;
+            left:-420px;top:230px;
+            background:radial-gradient(circle,rgba(59,180,236,.30) 0%,rgba(59,180,236,0) 65%);
+          }
+          @keyframes ldInstallFloat{
+            0%,100%{transform:translateY(0);}
+            50%{transform:translateY(16px);}
+          }
+          .ld-install-logo{
+            position:relative;flex:0 0 auto;width:88px;height:88px;
+            display:flex;align-items:center;justify-content:center;
+            border-radius:24px;
+            background:rgba(255,255,255,.08);
+            border:1px solid rgba(255,255,255,.20);
+            box-shadow:0 14px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);
+            backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+            transform:perspective(600px) rotateY(-8deg) rotateX(4deg);
+            transition:transform .35s ease;
+          }
+          .ld-install-inner:hover .ld-install-logo{
+            transform:perspective(600px) rotateY(0deg) rotateX(0deg) translateY(-3px);
+          }
+          .ld-install-logo img{
+            width:66px;height:66px;object-fit:contain;display:block;
+            filter:drop-shadow(0 6px 14px rgba(59,180,236,.45));
+          }
+          .ld-install-copy{position:relative;flex:1;min-width:0;}
+          .ld-install-copy h2{
+            margin:0 0 8px;color:#ffffff;font-size:26px;font-weight:800;line-height:1.25;
+          }
+          .ld-install-copy p{
+            margin:0;color:rgba(255,255,255,.78);font-size:15px;line-height:1.55;
+          }
+          .ld-install-status{
+            margin-top:10px;color:#8fd8f8;font-size:13px;font-weight:600;line-height:1.5;
+          }
+          .ld-install-status:empty{display:none;}
+          .ld-install-ios{
+            margin-top:14px;padding:12px 16px;border-radius:14px;
+            background:rgba(255,255,255,.07);
+            border:1px solid rgba(255,255,255,.16);
+            backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+          }
+          .ld-install-ios p{color:rgba(255,255,255,.88);font-size:13.5px;}
+          .ld-install-ios strong{color:#8fd8f8;}
+          .ld-install-ios.ld-install-pulse{
+            animation:ldInstallPulse .9s ease;
+          }
+          @keyframes ldInstallPulse{
+            0%{box-shadow:0 0 0 0 rgba(59,180,236,.55);}
+            100%{box-shadow:0 0 0 14px rgba(59,180,236,0);}
+          }
+          .ld-install-btn{
+            position:relative;flex:0 0 auto;
+            display:inline-flex;align-items:center;gap:10px;
+            border:none;cursor:pointer;
+            background:linear-gradient(135deg,#3BB4EC,#0e86b8);
+            color:#ffffff;font-size:15px;font-weight:800;
+            padding:15px 28px;border-radius:14px;
+            box-shadow:0 10px 24px rgba(14,134,184,.40),0 0 26px rgba(59,180,236,.35);
+            transition:transform .2s ease,filter .2s ease,box-shadow .2s ease;
+          }
+          .ld-install-btn:hover{transform:translateY(-2px);filter:brightness(1.07);}
+          .ld-install-btn:active{transform:scale(.98);}
+          .ld-install-btn svg{width:19px;height:19px;flex:0 0 19px;}
+          .ld-install-btn.ld-install-done{
+            background:rgba(255,255,255,.08);
+            border:1px solid rgba(59,180,236,.55);
+            color:#8fd8f8;cursor:default;box-shadow:none;
+          }
+          .ld-install-btn.ld-install-done:hover{transform:none;filter:none;}
+          @media (max-width:860px){
+            .ld-install{margin:18px 12px 8px;}
+            .ld-install-inner{flex-direction:column;text-align:center;gap:18px;padding:26px 22px;}
+            .ld-install-logo{width:76px;height:76px;border-radius:20px;}
+            .ld-install-logo img{width:56px;height:56px;}
+            .ld-install-copy h2{font-size:22px;}
+            .ld-install-copy p{font-size:14px;}
+            .ld-install-btn{width:100%;max-width:340px;justify-content:center;}
+          }
+          @media (prefers-reduced-motion:reduce){
+            .ld-install-inner::before,.ld-install-glow{animation:none;}
+            .ld-install-logo{transition:none;}
+          }
+        </style>
+        <div class="ld-install-inner">
+          <div class="ld-install-glow" aria-hidden="true"></div>
+          <div class="ld-install-logo">
+            <img src="./images/assets/favicon.png" alt="Luma Deals app logo" width="66" height="66" loading="lazy">
+          </div>
+          <div class="ld-install-copy">
+            <h2 data-translate="installTitle">Take Luma Deals Everywhere!</h2>
+            <p data-translate="installSubtitle">Install our app for a faster and smoother shopping experience.</p>
+            <div class="ld-install-ios" id="ld-install-ios" hidden>
+              <p>To install on iPhone/iPad: tap the <strong>Share</strong> button in Safari, then choose <strong>Add to Home Screen</strong>.</p>
+            </div>
+            <p class="ld-install-status" id="ld-install-status" role="status" aria-live="polite"></p>
+          </div>
+          <button type="button" class="ld-install-btn" id="ld-install-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+            <span data-translate="installAppButton">Install Luma Deals App</span>
+          </button>
+        </div>
+        <script>
+          (function () {
+            var btn = document.getElementById('ld-install-btn');
+            var status = document.getElementById('ld-install-status');
+            var iosBox = document.getElementById('ld-install-ios');
+            if (!btn || !status) return;
+
+            var ua = navigator.userAgent || '';
+            var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            var isStandalone =
+              (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+              window.navigator.standalone === true;
+
+            function setInstalled(message) {
+              btn.disabled = true;
+              btn.classList.add('ld-install-done');
+              btn.innerHTML =
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' +
+                '<span>App Installed</span>';
+              if (iosBox) iosBox.hidden = true;
+              if (message) status.textContent = message;
+            }
+
+            /* Already running as the installed app: show the installed
+               state instead of asking again. */
+            if (isStandalone) { setInstalled(''); return; }
+
+            /* Capture the real install prompt (the existing header pill
+               captures it too; both point at the same browser event). */
+            window.addEventListener('beforeinstallprompt', function (e) {
+              e.preventDefault();
+              window.__ldInstallPrompt = e;
+            });
+
+            /* Confirmation ONLY from the real appinstalled event. */
+            window.addEventListener('appinstalled', function () {
+              window.__ldInstallPrompt = null;
+              try { deferredPrompt = null; } catch (err) {}
+              var old = document.getElementById('installButton');
+              if (old) old.style.display = 'none';
+              setInstalled('You are all set — Luma Deals is now on your home screen. Thank you!');
+            });
+
+            if (isIOS && iosBox) iosBox.hidden = false;
+
+            btn.addEventListener('click', function () {
+              if (isIOS) {
+                if (iosBox) {
+                  iosBox.hidden = false;
+                  iosBox.classList.remove('ld-install-pulse');
+                  void iosBox.offsetWidth;
+                  iosBox.classList.add('ld-install-pulse');
+                }
+                return;
+              }
+              var promptEvent = window.__ldInstallPrompt || null;
+              if (!promptEvent) {
+                try { promptEvent = deferredPrompt || null; } catch (err) { promptEvent = null; }
+              }
+              if (!promptEvent) {
+                status.textContent = 'Installation is not available in this browser right now. On Android, open the browser menu and tap "Install app" or "Add to Home screen".';
+                return;
+              }
+              promptEvent.prompt();
+              promptEvent.userChoice.then(function (choice) {
+                window.__ldInstallPrompt = null;
+                try { deferredPrompt = null; } catch (err) {}
+                if (choice && choice.outcome === 'accepted') {
+                  status.textContent = 'Installing…';
+                  setTimeout(function () {
+                    if (!btn.classList.contains('ld-install-done') &&
+                        status.textContent === 'Installing…') {
+                      status.textContent = '';
+                    }
+                  }, 20000);
+                } else {
+                  status.textContent = 'No problem — you can install the app anytime from here.';
+                }
+              }).catch(function () {
+                window.__ldInstallPrompt = null;
+                status.textContent = 'Installation is not available right now. Please try again from your browser menu.';
+              });
+            });
+          })();
+        </script>
+      </section>
+
       <!-- PREMIUM HERO BANNER: real Luma Deals products, real image URLs, real prices -->
 <section class="ld-premium-hero" aria-label="Luma Deals featured products">
   <div class="ld-premium-hero-inner">
@@ -9434,6 +9660,9 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         minutes: "Minutes",
         seconds: "Seconds",
         hurryDealEnds: "Hurry — deal ends tonight",
+        installTitle: "Take Luma Deals Everywhere!",
+        installSubtitle: "Install our app for a faster and smoother shopping experience.",
+        installAppButton: "Install Luma Deals App",
         featuredProducts: "Featured Products",
         topSavings: "TOP SAVINGS",
         shopByCategory: "Shop by Category",
@@ -9519,6 +9748,9 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         minutes: "منٹ",
         seconds: "سیکنڈ",
         hurryDealEnds: "جلدی کریں — ڈیل آج رات ختم ہو رہی ہے",
+        installTitle: "لوما ڈیلز کو ہر جگہ لے جائیں!",
+        installSubtitle: "تیز اور ہموار خریداری کے تجربے کے لیے ہماری ایپ انسٹال کریں۔",
+        installAppButton: "لوما ڈیلز ایپ انسٹال کریں",
         featuredProducts: "نمایاں مصنوعات",
         topSavings: "بہترین بچت",
         shopByCategory: "زمرے کے لحاظ سے خریداری کریں",
