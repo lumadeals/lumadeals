@@ -653,7 +653,7 @@ Create a professional product with pricing, discount, reviews and Cloudinary ima
 
   <div class="card">
     <div class="ct">Edit live product price</div>
-    <p class="help">Change the price of a product that is already live on the website (approved). Enter the product ID, load it to check it is the right product, then set the new price, original price and stock and save. The discount is recomputed from the two prices. Nothing is approved or rejected here — the product stays live.</p>
+    <p class="help">Change the price of a product that is already live on the website (approved). Enter the product ID, load it to check it is the right product, then set the new price, original price and stock and save. The discount is recomputed from the two prices. Nothing is approved or rejected here — the product stays live. You can also pin this product as the Deal of the Day, or exclude it from the daily deal rotation.</p>
     <div class="field"><label>Product ID</label><input id="lp-docId" type="text" inputmode="numeric" placeholder="e.g. 105"></div>
     <button type="button" class="btn" id="lp-loadBtn" style="margin-top:10px">Load product</button>
     <p class="help" id="lp-loadedLine" style="display:none"></p>
@@ -661,6 +661,10 @@ Create a professional product with pricing, discount, reviews and Cloudinary ima
       <div class="field"><label>Selling price (Rs)</label><input id="lp-price" type="number" min="1" step="1" placeholder="e.g. 2270"></div>
       <div class="field"><label>Original price (Rs)</label><input id="lp-oldPrice" type="number" min="0" step="1" placeholder="e.g. 2671"></div>
       <div class="field"><label>Stock</label><input id="lp-stock" type="number" min="0" step="1" placeholder="e.g. 100"></div>
+    </div>
+    <div style="display:flex;gap:22px;flex-wrap:wrap;margin-top:12px">
+      <label style="font-size:14px"><input type="checkbox" id="lp-dealPinned"> Pin as Deal of the Day</label>
+      <label style="font-size:14px"><input type="checkbox" id="lp-dealExcluded"> Exclude from Deal of the Day</label>
     </div>
     <button type="button" class="btn" id="lp-saveBtn" style="margin-top:10px">Save new price</button>
     <div id="lp-status" class="status" style="display:none"></div>
@@ -4101,6 +4105,8 @@ async function lpLoad() {
     $("lp-price").value = (d.price === undefined || d.price === null) ? "" : d.price;
     $("lp-oldPrice").value = (d.oldPrice === undefined || d.oldPrice === null) ? "" : d.oldPrice;
     $("lp-stock").value = (d.stock === undefined || d.stock === null) ? "" : d.stock;
+    $("lp-dealPinned").checked = d.dealPinned === true;
+    $("lp-dealExcluded").checked = d.dealExcluded === true;
     const line = $("lp-loadedLine");
     line.style.display = "";
     line.textContent = (d.name || ("Product " + docId)) + " — currently Rs " + (d.price === undefined ? "—" : d.price) + " (was Rs " + (d.oldPrice === undefined ? "—" : d.oldPrice) + "), stock " + (d.stock === undefined ? "—" : d.stock) + ", status " + (d.status || "live") + ".";
@@ -4130,7 +4136,7 @@ async function lpSave() {
   }
   const effOld = oldPrice > price ? oldPrice : price;
   const disc = oldPrice > price ? Math.round((oldPrice - price) / oldPrice * 100) + "%" : "0%";
-  const patch = { price: price, oldPrice: effOld, discount: disc };
+  const patch = { price: price, oldPrice: effOld, discount: disc, dealPinned: $("lp-dealPinned").checked, dealExcluded: $("lp-dealExcluded").checked };
   if (stockRaw !== "") {
     const stock = Math.round(Number(stockRaw));
     if (isNaN(stock) || stock < 0) {
@@ -4141,7 +4147,7 @@ async function lpSave() {
   }
   try {
     await updateDoc(doc(db, "products", docId), patch);
-    showStatus("Saved — product " + docId + " is now Rs " + price + (oldPrice > price ? " (was Rs " + oldPrice + ", " + disc + " off)" : "") + ". It stays live on the website.", "success", "lp-status");
+    showStatus("Saved — product " + docId + " is now Rs " + price + (oldPrice > price ? " (was Rs " + oldPrice + ", " + disc + " off)" : "") + ". It stays live on the website." + (patch.dealExcluded ? " It is excluded from Deal of the Day." : (patch.dealPinned ? " It is pinned as Deal of the Day." : "")), "success", "lp-status");
     await mkRefreshData();
   } catch (e) {
     showStatus("Save failed: " + (e && e.message ? e.message : "unknown error"), "error", "lp-status");
