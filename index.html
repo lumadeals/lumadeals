@@ -2058,16 +2058,16 @@
           .ld-install-chip{
             position:absolute;z-index:3;width:36px;height:36px;border-radius:12px;
             display:flex;align-items:center;justify-content:center;color:#8fd8f8;
-            background:rgba(255,255,255,.10);
-            border:1px solid rgba(255,255,255,.24);
+            background:rgba(20,23,26,.72);
+            border:1px solid rgba(59,180,236,.45);
             box-shadow:0 14px 24px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.30);
             backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
             transform:translateZ(64px);
             pointer-events:none;
           }
           .ld-install-chip svg{width:18px;height:18px;}
-          .ld-install-chip-a{top:-14px;right:26px;animation:ldInstallChipA 5s ease-in-out infinite;}
-          .ld-install-chip-b{bottom:-14px;left:26px;animation:ldInstallChipB 6s ease-in-out infinite;}
+          .ld-install-chip-a{top:-14px;right:38px;animation:ldInstallChipA 5s ease-in-out infinite;}
+          .ld-install-chip-b{bottom:-14px;left:38px;animation:ldInstallChipB 6s ease-in-out infinite;}
           @keyframes ldInstallChipA{
             0%,100%{transform:translateZ(64px) translateY(0) rotate(-6deg);}
             50%{transform:translateZ(64px) translateY(-6px) rotate(4deg);}
@@ -2156,8 +2156,8 @@
             .ld-install-btn{flex:1 1 100%;justify-content:center;padding:11px 18px;font-size:13.5px !important;}
             .ld-install-chip{width:30px;height:30px;border-radius:10px;}
             .ld-install-chip svg{width:15px;height:15px;}
-            .ld-install-chip-a{top:-12px;right:16px;}
-            .ld-install-chip-b{bottom:-12px;left:16px;}
+            .ld-install-chip-a{top:-12px;right:20px;}
+            .ld-install-chip-b{bottom:-12px;left:20px;}
           }
           @media (prefers-reduced-motion:reduce){
             .ld-install-bg::before,.ld-install-glow,.ld-install-chip-a,.ld-install-chip-b{animation:none;}
@@ -2209,8 +2209,8 @@
                 var x = (e.clientX - r.left) / r.width;
                 var y = (e.clientY - r.top) / r.height;
                 inner.style.transform =
-                  'rotateY(' + ((x - 0.5) * 7).toFixed(2) + 'deg)' +
-                  ' rotateX(' + ((0.5 - y) * 7).toFixed(2) + 'deg)';
+                  'rotateY(' + ((x - 0.5) * 5).toFixed(2) + 'deg)' +
+                  ' rotateX(' + ((0.5 - y) * 5).toFixed(2) + 'deg)';
                 if (glare) {
                   glare.style.opacity = '1';
                   glare.style.background =
