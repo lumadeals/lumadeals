@@ -7271,7 +7271,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
   var startY = -vh * 0.72;
   var y = startY, vy = 0;
   var squash = 0, squashV = 0;
-  var rot = -1.6, rotV = 0;
+  var rot = 0, rotV = 0;
   var impacted = false, settled = false;
   var shake = 0;
   var elevatorStart = 0;
@@ -7293,7 +7293,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         shake = Math.min(vy / (vh * 2.4), 1) * 5;
         spawnDust(Math.min(vy / (vh * 2), 1));
         spawnDebris(Math.min(vy / (vh * 2), 1));
-        rotV += (Math.random() * 14 - 7);
+        /* no sideways sway: straight vertical fall */
         if (vy > vh * 0.18) {
           vy = -vy * RESTITUTION;
         } else {
