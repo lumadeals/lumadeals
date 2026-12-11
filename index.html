@@ -1166,24 +1166,8 @@
     /* 1) bag + handle (original pixels, text clipped away) falls in */
     .ld-splash-bag-wrap{
       position:absolute;inset:0;
-      animation:ldSplashFall 1.25s linear both;
+      opacity:0;
       will-change:transform;
-    }
-    @keyframes ldSplashFall{
-      0%{transform:translateY(-56vh) rotate(-1.6deg) scale(1,1);opacity:0;}
-      7%{opacity:1;transform:translateY(-55.1vh) rotate(-1.4deg) scale(1,1.004);}
-      16%{transform:translateY(-51.4vh) rotate(-1.1deg) scale(.999,1.01);}
-      26%{transform:translateY(-44.6vh) rotate(-.8deg) scale(.997,1.02);}
-      36%{transform:translateY(-34.7vh) rotate(-.5deg) scale(.994,1.032);}
-      45%{transform:translateY(-22.4vh) rotate(-.25deg) scale(.991,1.042);}
-      52%{transform:translateY(-11.4vh) rotate(-.05deg) scale(.989,1.046);}
-      57%{transform:translateY(0) rotate(.25deg) scale(1.028,.952);animation-timing-function:cubic-bezier(.22,.85,.32,1);}
-      64%{transform:translateY(-3.4%) rotate(-.35deg) scale(.996,1.012);animation-timing-function:cubic-bezier(.5,.05,.8,.4);}
-      72%{transform:translateY(-4.1%) rotate(-.2deg) scale(.998,1.008);animation-timing-function:cubic-bezier(.5,.05,.8,.4);}
-      80%{transform:translateY(0) rotate(.12deg) scale(1.01,.99);animation-timing-function:cubic-bezier(.22,.85,.32,1);}
-      87%{transform:translateY(-1.3%) rotate(-.08deg) scale(1,1.004);animation-timing-function:cubic-bezier(.5,.05,.8,.4);}
-      93%{transform:translateY(0) rotate(.03deg) scale(1.004,.997);}
-      100%{transform:translateY(0) rotate(0deg) scale(1,1);opacity:1;}
     }
     .ld-splash-bag{
       clip-path:inset(17.8% 34.3% 48.4% 34.2%);
@@ -1193,7 +1177,7 @@
     .ld-splash-patch{
       position:absolute;left:42.2%;top:34.1%;width:15.6%;height:11.3%;
       background:#48B3F9;border-radius:18%;
-      animation:ldSplashPatchOut .18s ease 1.54s both;
+      animation:ldSplashPatchOut .18s ease .84s both;animation-play-state:paused;
     }
     @keyframes ldSplashPatchOut{to{opacity:0;}}
     /* 2) checkmark drawing along its original centreline */
@@ -1205,26 +1189,18 @@
       fill:none;stroke:#FFFFFF;stroke-width:23;
       stroke-linecap:round;stroke-linejoin:round;
       stroke-dasharray:190;stroke-dashoffset:190;
-      animation:ldSplashDraw .5s cubic-bezier(.65,0,.35,1) 1.08s both;
+      animation:ldSplashDraw .5s cubic-bezier(.65,0,.35,1) .38s both;animation-play-state:paused;
     }
     @keyframes ldSplashDraw{to{stroke-dashoffset:0;}}
+    #splash-screen.ld-check-go .ld-splash-check path,
+    #splash-screen.ld-check-go .ld-splash-patch{animation-play-state:running;}
     /* soft ground shadow that grows as the bag lands */
     .ld-splash-shadow{
       position:absolute;left:50%;top:51.5%;width:34%;height:4.2%;
       transform:translateX(-50%) scaleX(.45);
       background:radial-gradient(ellipse,rgba(15,45,70,.30) 0%,rgba(15,45,70,0) 68%);
       filter:blur(3px);opacity:0;
-      animation:ldSplashShadow 1.25s linear both;
-    }
-    @keyframes ldSplashShadow{
-      0%{transform:translateX(-50%) scaleX(.3);opacity:0;}
-      26%{transform:translateX(-50%) scaleX(.42);opacity:.28;}
-      45%{transform:translateX(-50%) scaleX(.66);opacity:.55;}
-      57%{transform:translateX(-50%) scaleX(1.05);opacity:1;animation-timing-function:cubic-bezier(.22,.85,.32,1);}
-      72%{transform:translateX(-50%) scaleX(.86);opacity:.76;animation-timing-function:cubic-bezier(.5,.05,.8,.4);}
-      80%{transform:translateX(-50%) scaleX(1.01);opacity:.97;animation-timing-function:cubic-bezier(.22,.85,.32,1);}
-      87%{transform:translateX(-50%) scaleX(.94);opacity:.89;}
-      100%{transform:translateX(-50%) scaleX(.98);opacity:.95;}
+      opacity:0;
     }
     .ld-splash-fallback{
       display:none;position:absolute;inset:0;
@@ -7241,6 +7217,8 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
   if (!splash) return;
   var logoImg = document.getElementById('logo-img');
   var fallback = document.getElementById('logo-fallback');
+  var bagWrap = splash.querySelector('.ld-splash-bag-wrap');
+  var shadow = splash.querySelector('.ld-splash-shadow');
   if (logoImg && fallback) {
     logoImg.addEventListener('error', function () {
       var layers = splash.querySelectorAll('.ld-splash-layer,.ld-splash-bag-wrap,.ld-splash-shadow');
@@ -7248,14 +7226,76 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
       fallback.style.display = 'flex';
     });
   }
-  /* Sequence: fall+bounce .78s -> checkmark draw -> wordmark reveal ->
-     brief hold -> fade to homepage. Page loads beneath the overlay. */
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var holdMs = reduced ? 700 : 2400;
-  setTimeout(function () {
+  var finished = false;
+  function fadeOut() {
+    if (finished) return;
+    finished = true;
     splash.classList.add('ld-splash-out');
     setTimeout(function () { splash.remove(); }, 460);
-  }, holdMs);
+  }
+  if (reduced || !bagWrap) {
+    if (bagWrap) bagWrap.style.opacity = '1';
+    if (shadow) shadow.style.opacity = '.95';
+    setTimeout(fadeOut, 700);
+    return;
+  }
+  /* Real gravity physics: acceleration, velocity stretch, impact
+     squash spring, restitution bounce, shadow from height. */
+  var vh = window.innerHeight || 800;
+  var GRAVITY = vh * 3.4;          /* px/s^2, scaled to screen */
+  var RESTITUTION = 0.36;          /* bounce energy kept */
+  var startY = -vh * 0.58;
+  var y = startY, vy = 0;
+  var squash = 0, squashV = 0;
+  var rot = -1.6, rotV = 0;
+  var impacted = false, settled = false;
+  var last = performance.now();
+  bagWrap.style.opacity = '1';
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, 0.033);
+    last = now;
+    if (!settled) {
+      vy += GRAVITY * dt;
+      y += vy * dt;
+      if (y >= 0) {
+        y = 0;
+        if (!impacted) {
+          impacted = true;
+          splash.classList.add('ld-check-go');
+        }
+        squashV = -vy * 0.00042;
+        rotV += (Math.random() * 14 - 7);
+        if (vy > vh * 0.18) {
+          vy = -vy * RESTITUTION;
+        } else {
+          vy = 0;
+          settled = true;
+          setTimeout(fadeOut, 1250);
+        }
+      }
+    }
+    /* squash spring */
+    squashV += (-210 * squash - 14 * squashV) * dt;
+    squash += squashV * dt;
+    /* rotation sway spring */
+    rotV += (-60 * rot - 7 * rotV) * dt;
+    rot += rotV * dt;
+    var stretch = vy > 0 ? Math.min(vy / 9000, 0.05) : 0;
+    var scaleY = 1 + squash + stretch;
+    var scaleX = 1 - squash * 0.6 - stretch * 0.35;
+    bagWrap.style.transform =
+      'translateY(' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg)' +
+      ' scale(' + scaleX.toFixed(4) + ',' + scaleY.toFixed(4) + ')';
+    if (shadow) {
+      var h = Math.min(Math.max(-y / (vh * 0.58), 0), 1);
+      shadow.style.transform = 'translateX(-50%) scaleX(' + (1.02 - 0.62 * h).toFixed(3) + ')';
+      shadow.style.opacity = (0.95 - 0.8 * h).toFixed(3);
+    }
+    if (!finished) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  setTimeout(fadeOut, 4500); /* safety: never trap the homepage */
 })();
 
   // Splash sequence timings live in the IIFE above; page content is
