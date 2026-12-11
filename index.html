@@ -2017,7 +2017,7 @@
 .ld-hero-cta span{font-size:18px;}
 .ld-hero-install{
   position:relative;display:inline-flex;align-items:center;gap:12px;
-  padding:13px 26px 13px 16px;border:1px solid rgba(255,255,255,.55);
+  padding:10px 20px 10px 12px;border:1px solid rgba(255,255,255,.55);
   border-radius:999px;cursor:pointer;color:#fff;
   font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.2px;
   background:linear-gradient(160deg,#63c8f5 0%,#3bb4ec 42%,#1c86d6 100%);
@@ -2039,14 +2039,27 @@
 }
 .ld-hero-install:active{transform:translateY(1px) scale(.98);}
 .ld-hero-install:focus-visible{outline:3px solid rgba(59,180,236,.55);outline-offset:3px;}
-.ld-hero-install-icon{
+.ld-hero-install-logo{
+  position:relative;width:46px;height:46px;border-radius:50%;flex:0 0 auto;
+  background:#fff url('./images/assets/favicon.png') center 31% / 285% auto no-repeat;
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 0 0 3px rgba(255,255,255,.22),0 6px 16px rgba(28,134,214,.55),
+    0 0 22px rgba(59,180,236,.65),inset 0 2px 3px rgba(255,255,255,.9),
+    inset 0 -6px 10px rgba(28,134,214,.22);
+  overflow:hidden;
+}
+.ld-hero-install-logo::after{
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.08) 42%,transparent 60%);
+}
+.ld-hero-install-dl{
   display:inline-flex;align-items:center;justify-content:center;
-  width:34px;height:34px;border-radius:50%;flex:0 0 auto;
-  background:linear-gradient(160deg,rgba(255,255,255,.42),rgba(255,255,255,.14));
-  border:1px solid rgba(255,255,255,.6);
+  width:30px;height:30px;border-radius:50%;flex:0 0 auto;margin-left:2px;
+  background:linear-gradient(160deg,rgba(255,255,255,.4),rgba(255,255,255,.12));
+  border:1px solid rgba(255,255,255,.55);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 8px rgba(10,70,110,.3);
 }
-.ld-hero-install-icon svg{width:18px;height:18px;display:block;}
+.ld-hero-install-dl svg{width:16px;height:16px;display:block;}
 .ld-hero-install-text{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left;}
 .ld-hero-install-text small{font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;opacity:.85;}
 .ld-hero-install-toast{
@@ -2058,8 +2071,9 @@
 }
 .ld-hero-install-toast.ld-show{opacity:1;transform:translate(-50%,0);}
 @media (max-width:640px){
-  .ld-hero-install{padding:12px 22px 12px 14px;font-size:14.5px;max-width:100%;}
-  .ld-hero-install-icon{width:32px;height:32px;}
+  .ld-hero-install{padding:9px 18px 9px 11px;font-size:14.5px;max-width:100%;gap:10px;}
+  .ld-hero-install-logo{width:42px;height:42px;}
+  .ld-hero-install-dl{width:28px;height:28px;}
 }
 @media (prefers-reduced-motion:reduce){
   .ld-hero-install::before{animation:none;}
@@ -2152,8 +2166,9 @@
       <h1 data-translate="heroTitle">Luma Deals &mdash; Quality Products. <em>Honest Prices.</em> Delivered to You.</h1>
       <p class="ld-hero-sub" data-translate="heroSub">Handpicked electronics, fashion, home essentials and more &mdash; with cash on delivery across Pakistan.</p>
       <button class="ld-hero-install" id="ld-hero-install-btn" type="button" aria-label="Install Luma Deals App">
-        <span class="ld-hero-install-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
-        <span class="ld-hero-install-text"><small data-translate="installAppSmall">Get the App</small><span data-translate="installAppHero">Install Luma Deals App</span></span>
+        <span class="ld-hero-install-logo" aria-hidden="true"></span>
+        <span class="ld-hero-install-text"><span data-translate="installAppHero">Install Luma Deals</span><small data-translate="installAppSmall">Get the App &bull; Faster Shopping</small></span>
+        <span class="ld-hero-install-dl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
       </button>
       <div class="ld-hero-trust"><span data-translate="cashOnDelivery">Cash on Delivery</span><span data-translate="easyReturns">Easy Returns</span><span>Nationwide Delivery</span></div>
     </div>
@@ -9723,8 +9738,8 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         whatsappSupport: "Direct WhatsApp Support: No complicated ticket systems — chat with us directly and place orders instantly.",
         customerFirst: "Customer-First Approach: Every product passes our strict quality checks before it reaches you.",
         shopNow: "Shop Now →",
-        installAppHero: "Install Luma Deals App",
-        installAppSmall: "Get the App",
+        installAppHero: "Install Luma Deals",
+        installAppSmall: "Get the App • Faster Shopping",
         viewAll: "View All",
         dealOfTheDay: "DEAL OF THE DAY",
         save: "Save",
@@ -9810,8 +9825,8 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         whatsappSupport: "براہِ راست واٹس ایپ سپورٹ: پیچیدہ ٹکٹ سسٹم کی ضرورت نہیں — ہم سے براہِ راست چیٹ کریں اور فوراً آرڈر دیں۔",
         customerFirst: "صارفین کو اولین ترجیح: ہر پروڈکٹ آپ تک پہنچنے سے پہلے ہمارے سخت معیار کی جانچ سے گزرتی ہے۔",
         shopNow: "ابھی خریداری کریں →",
-        installAppHero: "Luma Deals ایپ انسٹال کریں",
-        installAppSmall: "ایپ حاصل کریں",
+        installAppHero: "Luma Deals انسٹال کریں",
+        installAppSmall: "ایپ حاصل کریں • تیز خریداری",
         viewAll: "سب دیکھیں",
         dealOfTheDay: "آج کی ڈیل",
         save: "بچت",
