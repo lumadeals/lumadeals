@@ -7273,7 +7273,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
   var y = startY, vy = 0;
   var squash = 0, squashV = 0;
   var rot = 0, rotV = 0;
-  var swayX = -20, swayV = 0; /* gravity pendulum swing */
+  var swayX = -12, swayV = 0; /* gravity pendulum swing */
   var tumbling = false, balancing = false, driftV = 0;
   var impacted = false, settled = false;
   var shake = 0;
@@ -7290,8 +7290,8 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         if (!impacted) {
           impacted = true;
           tumbling = true;
-          rotV = 920;              /* flip sideways */
-          driftV = 64;
+          rotV = 430;              /* gentle sideways tip */
+          driftV = 28;
           splash.classList.add('ld-check-go');
         } else if (tumbling) {
           rotV *= 0.82;            /* ground friction */
@@ -7303,7 +7303,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         spawnDebris(Math.min(vy / (vh * 2), 1));
         /* no sideways sway: straight vertical fall */
         if (vy > vh * 0.14) {
-          vy = -vy * (tumbling ? 0.46 : RESTITUTION);
+          vy = -vy * (tumbling ? 0.34 : RESTITUTION);
         } else {
           vy = 0;
           if (!tumbling && !balancing) {
@@ -7318,11 +7318,11 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
     squash += squashV * dt;
     if (tumbling) {
       /* free tumble: flips sideways, friction slows it */
-      rotV *= Math.pow(0.34, dt);
+      rotV *= Math.pow(0.2, dt);
       rot += rotV * dt;
       swayX += driftV * dt;
       driftV *= Math.pow(0.4, dt);
-      if (Math.abs(rotV) < 190) { tumbling = false; balancing = true; }
+      if (Math.abs(rotV) < 150) { tumbling = false; balancing = true; }
     } else if (balancing) {
       /* regain balance: spring to nearest upright */
       var target = Math.round(rot / 360) * 360;
