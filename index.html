@@ -1184,10 +1184,12 @@
     const wrap = document.getElementById('ld-splash-canvas-wrap');
     const staticImg = document.getElementById('logo-img');
     const fallback = document.getElementById('logo-fallback');
+    window.addEventListener('error', (e) => { try { sessionStorage.setItem('ld-splash-debug', (sessionStorage.getItem('ld-splash-debug')||'') + 'WINERR:' + (e.message||'') + ';'); } catch(_){} });
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let done = false;
 
     function finish(holdMs) {
+      try { document.title = 'DBG:' + (sessionStorage.getItem('ld-splash-debug') || 'EMPTY'); } catch(e){}
       setTimeout(() => {
         splash.classList.add('ld-splash-out');
         setTimeout(() => splash.remove(), 500);
