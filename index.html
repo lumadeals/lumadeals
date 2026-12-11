@@ -3,6 +3,12 @@
 
 <head>
   <meta charset="UTF-8">
+  <script type="importmap">
+  {"imports":{
+    "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }}
+  </script>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com/ajax/libs/">
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://res.cloudinary.com">
@@ -1173,12 +1179,6 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/FontLoader.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/TextGeometry.js">
-  <script type="importmap">
-  {"imports":{
-    "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-  }}
-  </script>
   <script type="module" id="ld-splash-3d">
     const splash = document.getElementById('splash-screen');
     const wrap = document.getElementById('ld-splash-canvas-wrap');
@@ -1235,7 +1235,7 @@
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0xffffff);
       const pmrem = new THREE.PMREMGenerator(renderer);
-      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
 
       const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 100);
       function frameCamera() {
