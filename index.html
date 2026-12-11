@@ -7274,6 +7274,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
   var squash = 0, squashV = 0;
   var rot = 0, rotV = 0;
   var swayX = -20, swayV = 0; /* gravity pendulum swing */
+  var tumbling = false, balancing = false, driftV = 0;
   var impacted = false, settled = false;
   var shake = 0;
   var last = performance.now();
@@ -7288,30 +7289,59 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         y = 0;
         if (!impacted) {
           impacted = true;
+          tumbling = true;
+          rotV = 920;              /* flip sideways */
+          driftV = 64;
           splash.classList.add('ld-check-go');
+        } else if (tumbling) {
+          rotV *= 0.82;            /* ground friction */
+          driftV *= 0.7;
         }
         squashV = -vy * 0.0005;
         shake = Math.min(vy / (vh * 2.4), 1) * 5;
         spawnDust(Math.min(vy / (vh * 2), 1));
         spawnDebris(Math.min(vy / (vh * 2), 1));
         /* no sideways sway: straight vertical fall */
-        if (vy > vh * 0.18) {
-          vy = -vy * RESTITUTION;
+        if (vy > vh * 0.14) {
+          vy = -vy * (tumbling ? 0.46 : RESTITUTION);
         } else {
           vy = 0;
-          settled = true;
-          setTimeout(fadeOut, 1250);
+          if (!tumbling && !balancing) {
+            settled = true;
+            setTimeout(fadeOut, 1100);
+          }
         }
       }
     }
     /* squash spring */
     squashV += (-210 * squash - 14 * squashV) * dt;
     squash += squashV * dt;
-    /* gravity pendulum: swings here and there, settles centre */
-    swayV += (-30 * swayX - 1.6 * swayV) * dt;
-    swayX += swayV * dt;
-    rot = swayX * 0.09;
-    rotV += (-60 * rot - 7 * rotV) * dt;
+    if (tumbling) {
+      /* free tumble: flips sideways, friction slows it */
+      rotV *= Math.pow(0.34, dt);
+      rot += rotV * dt;
+      swayX += driftV * dt;
+      driftV *= Math.pow(0.4, dt);
+      if (Math.abs(rotV) < 190) { tumbling = false; balancing = true; }
+    } else if (balancing) {
+      /* regain balance: spring to nearest upright */
+      var target = Math.round(rot / 360) * 360;
+      rotV += (-46 * (rot - target) - 9.5 * rotV) * dt;
+      rot += rotV * dt;
+      swayV += (-30 * swayX - 6 * swayV) * dt;
+      swayX += swayV * dt;
+      if (!settled && Math.abs(rot - target) < 1.5 && Math.abs(rotV) < 22 && y === 0) {
+        settled = true;
+        balancing = false;
+        rot = target;
+        setTimeout(fadeOut, 1050);
+      }
+    } else {
+      /* gravity pendulum: swings here and there, settles centre */
+      swayV += (-30 * swayX - 1.6 * swayV) * dt;
+      swayX += swayV * dt;
+      rot = swayX * 0.09;
+    }
     var stretch = vy > 0 ? Math.min(vy / 9000, 0.05) : 0;
     var scaleY = 1 + squash + stretch;
     var scaleX = 1 - squash * 0.6 - stretch * 0.35;
@@ -7371,7 +7401,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
     }
   }
   requestAnimationFrame(frame);
-  setTimeout(fadeOut, 4500); /* safety: never trap the homepage */
+  setTimeout(fadeOut, 6000); /* safety: never trap the homepage */
 })();
 
   // Splash sequence timings live in the IIFE above; page content is
