@@ -3,12 +3,6 @@
 
 <head>
   <meta charset="UTF-8">
-  <script type="importmap">
-  {"imports":{
-    "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-  }}
-  </script>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com/ajax/libs/">
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://res.cloudinary.com">
@@ -1156,320 +1150,116 @@
       position:fixed;inset:0;z-index:99999;overflow:hidden;
       background:#FFFFFF;
       display:flex;align-items:center;justify-content:center;
-      transition:opacity .45s ease;
+      transition:opacity .42s ease;
     }
     #splash-screen.ld-splash-out{opacity:0;pointer-events:none;}
-    #ld-splash-canvas-wrap{position:absolute;inset:0;}
-    #ld-splash-canvas-wrap canvas{display:block;width:100%;height:100%;}
-    .ld-splash-static{
-      display:block;width:min(64vw,300px);height:auto;
+    .ld-splash-stage{
+      position:relative;
+      width:min(64vw,262px);aspect-ratio:1/1;
     }
+    .ld-splash-layer{
+      position:absolute;inset:0;width:100%;height:100%;
+      object-fit:contain;display:block;pointer-events:none;
+      -webkit-user-select:none;user-select:none;
+    }
+    /* 1) bag + handle (original pixels, text clipped away) falls in */
+    .ld-splash-bag-wrap{
+      position:absolute;inset:0;
+      animation:ldSplashFall .78s cubic-bezier(.28,.84,.42,1) both;
+      will-change:transform;
+    }
+    @keyframes ldSplashFall{
+      0%{transform:translateY(-52vh) scale(1,1);opacity:0;}
+      12%{opacity:1;}
+      58%{transform:translateY(0) scale(1.015,.965);}
+      72%{transform:translateY(-4.5%) scale(.995,1.01);}
+      84%{transform:translateY(0) scale(1.008,.988);}
+      92%{transform:translateY(-1.6%) scale(1,1);}
+      100%{transform:translateY(0) scale(1,1);opacity:1;}
+    }
+    .ld-splash-bag{
+      clip-path:inset(17.8% 34.3% 48.4% 34.2%);
+      filter:drop-shadow(0 14px 18px rgba(20,60,90,.20));
+    }
+    /* flat bag-blue patch hiding the printed checkmark until it draws */
+    .ld-splash-patch{
+      position:absolute;left:42.2%;top:34.1%;width:15.6%;height:11.3%;
+      background:#48B3F9;border-radius:18%;
+      animation:ldSplashPatchOut .18s ease 1.24s both;
+    }
+    @keyframes ldSplashPatchOut{to{opacity:0;}}
+    /* 2) checkmark drawing along its original centreline */
+    .ld-splash-check{
+      position:absolute;inset:0;width:100%;height:100%;
+      filter:drop-shadow(0 2px 3px rgba(10,70,110,.25));
+    }
+    .ld-splash-check path{
+      fill:none;stroke:#FFFFFF;stroke-width:23;
+      stroke-linecap:round;stroke-linejoin:round;
+      stroke-dasharray:190;stroke-dashoffset:190;
+      animation:ldSplashDraw .46s cubic-bezier(.65,0,.35,1) .82s both;
+    }
+    @keyframes ldSplashDraw{to{stroke-dashoffset:0;}}
+    /* soft ground shadow that grows as the bag lands */
+    .ld-splash-shadow{
+      position:absolute;left:50%;top:51.5%;width:34%;height:4.2%;
+      transform:translateX(-50%) scaleX(.45);
+      background:radial-gradient(ellipse,rgba(15,45,70,.30) 0%,rgba(15,45,70,0) 68%);
+      filter:blur(3px);opacity:0;
+      animation:ldSplashShadow .78s cubic-bezier(.28,.84,.42,1) both;
+    }
+    @keyframes ldSplashShadow{
+      0%{transform:translateX(-50%) scaleX(.4);opacity:0;}
+      58%{transform:translateX(-50%) scaleX(1);opacity:1;}
+      72%{transform:translateX(-50%) scaleX(.86);opacity:.8;}
+      84%{transform:translateX(-50%) scaleX(1);opacity:1;}
+      100%{transform:translateX(-50%) scaleX(.96);opacity:.92;}
+    }
+    /* 3) LUMA DEALS (original pixels) upward reveal */
+    .ld-splash-text{
+      clip-path:inset(54.2% 22.5% 18.2% 23.6%);
+      opacity:0;
+      animation:ldSplashText .55s cubic-bezier(.19,1,.22,1) 1.32s both;
+      will-change:transform,opacity;
+    }
+    @keyframes ldSplashText{
+      from{opacity:0;transform:translateY(9%);}
+      to{opacity:1;transform:translateY(0);}
+    }
+    /* 4) final frame: untouched full original logo */
+    .ld-splash-full{
+      opacity:0;
+      animation:ldSplashFull .3s ease 1.9s both;
+    }
+    @keyframes ldSplashFull{to{opacity:1;}}
     .ld-splash-fallback{
-      display:none;align-items:center;justify-content:center;
+      display:none;position:absolute;inset:0;
+      align-items:center;justify-content:center;
       font-family:Arial,Helvetica,sans-serif;font-weight:800;
       font-size:34px;letter-spacing:1px;color:#10151c;text-align:center;
     }
+    @media (prefers-reduced-motion:reduce){
+      .ld-splash-bag-wrap,.ld-splash-shadow,.ld-splash-text,
+      .ld-splash-check path,.ld-splash-patch{animation:none !important;}
+      .ld-splash-text{opacity:1;}
+      .ld-splash-check{display:none;}
+      .ld-splash-patch{display:none;}
+      .ld-splash-full{animation:none;opacity:1;}
+    }
   </style>
   <div id="splash-screen" aria-hidden="true">
-    <div id="ld-splash-canvas-wrap"></div>
-    <img id="logo-img" class="ld-splash-static" src="./images/assets/favicon.png" alt="Luma Deals">
-    <div id="logo-fallback" class="ld-splash-fallback">LUMA DEALS</div>
+    <div class="ld-splash-stage">
+      <div class="ld-splash-shadow"></div>
+      <div class="ld-splash-bag-wrap">
+        <img class="ld-splash-layer ld-splash-bag" src="./images/assets/favicon.png" alt="">
+        <div class="ld-splash-patch"></div>
+        <svg class="ld-splash-check" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M447 406 L493 442 L577 364"/></svg>
+      </div>
+      <img class="ld-splash-layer ld-splash-text" src="./images/assets/favicon.png" alt="">
+      <img id="logo-img" class="ld-splash-layer ld-splash-full" src="./images/assets/favicon.png" alt="Luma Deals">
+      <div id="logo-fallback" class="ld-splash-fallback">LUMA DEALS</div>
+    </div>
   </div>
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/FontLoader.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/TextGeometry.js">
-  <script type="module" id="ld-splash-3d">
-    const splash = document.getElementById('splash-screen');
-    const wrap = document.getElementById('ld-splash-canvas-wrap');
-    const staticImg = document.getElementById('logo-img');
-    const fallback = document.getElementById('logo-fallback');
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let done = false;
-
-    function finish(holdMs) {
-      setTimeout(() => {
-        splash.classList.add('ld-splash-out');
-        setTimeout(() => splash.remove(), 500);
-      }, holdMs);
-    }
-    function showStatic(holdMs) {
-      if (done) return;
-      done = true;
-      wrap.style.display = 'none';
-      staticImg.style.display = 'block';
-      staticImg.onerror = () => {
-        staticImg.style.display = 'none';
-        fallback.style.display = 'flex';
-      };
-      finish(holdMs);
-    }
-
-    /* Once per session: repeat page loads skip straight to the site. */
-    let seen = false;
-    try { seen = sessionStorage.getItem('ld-splash-seen') === '1'; } catch (e) {}
-    if (seen) {
-      splash.remove();
-    } else {
-      try { sessionStorage.setItem('ld-splash-seen', '1'); } catch (e) {}
-      const guard = setTimeout(() => showStatic(800), 4000);
-      init().then(() => clearTimeout(guard)).catch((e) => { clearTimeout(guard); window.__ldSplashError = String(e && e.message || e); showStatic(800); });
-    }
-
-    async function init() {
-      const THREE = await import('three');
-      const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
-      const { FontLoader } = await import('three/addons/loaders/FontLoader.js');
-      const { TextGeometry } = await import('three/addons/geometries/TextGeometry.js');
-
-      let renderer;
-      try {
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-      } catch (e) {
-        renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'low-power' });
-      }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      /* canvas appended after first frame, static logo shows until then */
-
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xffffff);
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
-
-      const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 100);
-      function frameCamera() {
-        const aspect = window.innerWidth / window.innerHeight;
-        camera.aspect = aspect;
-        const fitH = 7.6, fitW = 6.6;
-        const distH = (fitH / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-        const distW = (fitW / 2) / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect);
-        camera.position.set(0, 0.1, Math.max(distH, distW));
-        camera.lookAt(0, 0, 0);
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      }
-      frameCamera();
-      window.addEventListener('resize', frameCamera);
-
-      const key = new THREE.DirectionalLight(0xffffff, 2.4);
-      key.position.set(4, 7, 8);
-      key.castShadow = true;
-      key.shadow.mapSize.set(2048, 2048);
-      key.shadow.radius = 6;
-      key.shadow.camera.left = -6; key.shadow.camera.right = 6;
-      key.shadow.camera.top = 7; key.shadow.camera.bottom = -7;
-      scene.add(key);
-      const rim = new THREE.DirectionalLight(0xd8ecff, 1.1);
-      rim.position.set(-6, 3, 5);
-      scene.add(rim);
-
-      /* white studio backdrop receiving the soft shadow */
-      const backdrop = new THREE.Mesh(
-        new THREE.PlaneGeometry(60, 60),
-        new THREE.ShadowMaterial({ opacity: 0.16 })
-      );
-      backdrop.position.z = -1.15;
-      backdrop.receiveShadow = true;
-      scene.add(backdrop);
-
-      const logo = new THREE.Group();
-      scene.add(logo);
-
-      /* ---- shopping bag: extruded original silhouette ---- */
-      const bagGroup = new THREE.Group();
-      bagGroup.position.y = 1.10; /* bag centre; composition centre = 0 */
-      logo.add(bagGroup);
-
-      const s = new THREE.Shape();
-      s.moveTo(-1.10, 1.20);
-      s.lineTo(1.10, 1.20);
-      s.quadraticCurveTo(1.24, 1.20, 1.27, 1.06);
-      s.lineTo(1.47, -0.92);
-      s.quadraticCurveTo(1.49, -1.20, 1.20, -1.20);
-      s.lineTo(-1.20, -1.20);
-      s.quadraticCurveTo(-1.49, -1.20, -1.47, -0.92);
-      s.lineTo(-1.27, 1.06);
-      s.quadraticCurveTo(-1.24, 1.20, -1.10, 1.20);
-      const bagGeo = new THREE.ExtrudeGeometry(s, {
-        depth: 0.52, bevelEnabled: true, bevelThickness: 0.10,
-        bevelSize: 0.09, bevelSegments: 6, curveSegments: 24
-      });
-      bagGeo.translate(0, 0, -0.26);
-      const bagMat = new THREE.MeshPhysicalMaterial({
-        color: 0x48b3f9, roughness: 0.16, metalness: 0.0,
-        clearcoat: 1.0, clearcoatRoughness: 0.12,
-        envMapIntensity: 0.95
-      });
-      const bag = new THREE.Mesh(bagGeo, bagMat);
-      bag.castShadow = true;
-      bagGroup.add(bag);
-
-      /* ---- black handle: glossy tube arch, original proportions ---- */
-      const handlePts = [];
-      handlePts.push(new THREE.Vector3(-0.645, 0.42, 0));
-      for (let a = Math.PI; a >= 0; a -= Math.PI / 40) {
-        handlePts.push(new THREE.Vector3(
-          Math.cos(a) * 0.645,
-          0.76 + Math.sin(a) * 1.32,
-          0
-        ));
-      }
-      handlePts.push(new THREE.Vector3(0.645, 0.42, 0));
-      const handleCurve = new THREE.CatmullRomCurve3(handlePts);
-      const handleGeo = new THREE.TubeGeometry(handleCurve, 72, 0.105, 24, false);
-      const handleMat = new THREE.MeshPhysicalMaterial({
-        color: 0x14171a, roughness: 0.22, metalness: 0.1,
-        clearcoat: 1.0, clearcoatRoughness: 0.18, envMapIntensity: 1.0
-      });
-      const handle = new THREE.Mesh(handleGeo, handleMat);
-      handle.castShadow = true;
-      bagGroup.add(handle);
-
-      /* ---- white checkmark: raised tube on its original centreline ---- */
-      const checkPts = [
-        new THREE.Vector3(-0.65, -0.07, 0.34),
-        new THREE.Vector3(-0.19, -0.43, 0.34),
-        new THREE.Vector3(0.65, 0.36, 0.34)
-      ];
-      const checkCurve = new THREE.CatmullRomCurve3(checkPts, false, 'catmullrom', 0.08);
-      const checkGeo = new THREE.TubeGeometry(checkCurve, 64, 0.115, 24, false);
-      const checkMat = new THREE.MeshPhysicalMaterial({
-        color: 0xffffff, roughness: 0.18, metalness: 0.0,
-        clearcoat: 1.0, clearcoatRoughness: 0.15, envMapIntensity: 0.9
-      });
-      const check = new THREE.Mesh(checkGeo, checkMat);
-      check.castShadow = true;
-      bagGroup.add(check);
-      const checkIndexCount = checkGeo.index.count;
-      checkGeo.setDrawRange(0, 0);
-
-      /* ---- LUMA / DEALS: extruded metallic lettering ---- */
-      const font = await new FontLoader().loadAsync('./fonts/poppins-extrabold.typeface.json');
-      const textMat = new THREE.MeshPhysicalMaterial({
-        color: 0x23272d, roughness: 0.24, metalness: 0.88,
-        clearcoat: 0.7, clearcoatRoughness: 0.2, envMapIntensity: 1.25
-      });
-      const letters = [];
-      function makeRow(word, baselineY, targetWidth) {
-        const size = 1.20 / 0.709;
-        const row = new THREE.Group();
-        let x = 0;
-        const meshes = [];
-        for (const ch of word) {
-          const geo = new TextGeometry(ch, {
-            font, size, height: 0.36, depth: 0.36,
-            curveSegments: 10,
-            bevelEnabled: true, bevelThickness: 0.035,
-            bevelSize: 0.028, bevelSegments: 4
-          });
-          geo.computeBoundingBox();
-          const w = geo.boundingBox.max.x - geo.boundingBox.min.x;
-          const mesh = new THREE.Mesh(geo, textMat);
-          mesh.castShadow = true;
-          mesh.position.x = x - geo.boundingBox.min.x;
-          row.add(mesh);
-          meshes.push(mesh);
-          letters.push(mesh);
-          x += (font.data.glyphs[ch].ha / 1000) * size;
-        }
-        const scaleX = targetWidth / x;
-        row.scale.x = scaleX;
-        row.position.set(-targetWidth / 2, baselineY, -0.18);
-        logo.add(row);
-        return meshes;
-      }
-      makeRow('LUMA', -1.78, 5.18);
-      makeRow('DEALS', -3.20, 5.34);
-      letters.forEach(m => { m.userData.finalY = m.position.y; });
-
-      /* ---- animation timeline ---- */
-      const clock = new THREE.Clock();
-      let bagY = reduced ? 0 : 7.2;
-      let vy = 0;
-      const GRAVITY = 46;
-      let squash = 0, squashV = 0;
-      let landed = reduced;
-      let landTime = reduced ? 0 : -1;
-      let raf = 0;
-      const start = performance.now();
-
-      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
-      function clamp01(t) { return Math.max(0, Math.min(1, t)); }
-
-      function tick() {
-        raf = requestAnimationFrame(tick);
-        const dt = Math.min(clock.getDelta(), 0.05);
-        const t = (performance.now() - start) / 1000;
-
-        if (!reduced) {
-          /* gravity fall + physical bounce */
-          if (!landed || Math.abs(vy) > 0.4 || bagY > 0.001) {
-            vy -= GRAVITY * dt;
-            bagY += vy * dt;
-            if (bagY <= 0) {
-              bagY = 0;
-              if (Math.abs(vy) > 3.2) {
-                squashV = -Math.abs(vy) * 0.05;
-                vy = Math.abs(vy) * 0.34;
-                if (landTime < 0) landTime = t;
-              } else {
-                vy = 0; landed = true;
-                if (landTime < 0) landTime = t;
-              }
-            }
-          }
-          /* squash spring */
-          const k = 190, damp = 13;
-          squashV += (-k * squash - damp * squashV) * dt;
-          squash += squashV * dt;
-        }
-        bagGroup.position.y = 1.10 + bagY;
-        bagGroup.scale.set(1 - squash * 0.55, 1 + squash, 1 - squash * 0.3);
-        bagGroup.rotation.z = reduced ? 0 : Math.sin(Math.min(t * 2.2, Math.PI)) * 0.012 * (bagY > 0 ? 1 : 0.3);
-
-        /* checkmark draw after landing */
-        const checkStart = reduced ? 0 : Math.max(landTime, 0) + 0.38;
-        const checkP = reduced ? 1 : clamp01((t - checkStart) / 0.6);
-        const eased = checkP < 0.5 ? 2 * checkP * checkP : 1 - Math.pow(-2 * checkP + 2, 2) / 2;
-        checkGeo.setDrawRange(0, Math.floor(checkIndexCount * eased));
-
-        /* letters rise in sequence */
-        const textStart = reduced ? 0 : checkStart + 0.42;
-        letters.forEach((m, idx) => {
-          const p = reduced ? 1 : easeOutCubic(clamp01((t - textStart - idx * 0.06) / 0.65));
-          m.position.y = m.userData.finalY - (1 - p) * 0.85;
-          m.rotation.x = (1 - p) * 0.55;
-          m.visible = p > 0;
-        });
-
-        renderer.render(scene, camera);
-
-        const total = reduced ? 0.9 : textStart + letters.length * 0.06 + 0.65 + 0.95;
-        if (t > total && !done) {
-          done = true;
-          splash.classList.add('ld-splash-out');
-          setTimeout(() => {
-            cancelAnimationFrame(raf);
-            window.removeEventListener('resize', frameCamera);
-            renderer.dispose();
-            splash.remove();
-          }, 500);
-        }
-      }
-      renderer.render(scene, camera);
-      if (!done) {
-        wrap.appendChild(renderer.domElement);
-        staticImg.style.display = 'none';
-      }
-      tick();
-    }
-  </script>
 
 
 
@@ -7455,7 +7245,27 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
 
   </script>
   <script>
-    /* Splash sequence: see #ld-splash-3d module near the splash markup. */
+    (function () {
+  var splash = document.getElementById('splash-screen');
+  if (!splash) return;
+  var logoImg = document.getElementById('logo-img');
+  var fallback = document.getElementById('logo-fallback');
+  if (logoImg && fallback) {
+    logoImg.addEventListener('error', function () {
+      var layers = splash.querySelectorAll('.ld-splash-layer,.ld-splash-bag-wrap,.ld-splash-shadow');
+      for (var k = 0; k < layers.length; k++) layers[k].style.display = 'none';
+      fallback.style.display = 'flex';
+    });
+  }
+  /* Sequence: fall+bounce .78s -> checkmark draw -> wordmark reveal ->
+     brief hold -> fade to homepage. Page loads beneath the overlay. */
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var holdMs = reduced ? 700 : 2220;
+  setTimeout(function () {
+    splash.classList.add('ld-splash-out');
+    setTimeout(function () { splash.remove(); }, 460);
+  }, holdMs);
+})();
 
   // Splash sequence timings live in the IIFE above; page content is
   // static HTML beneath the fixed overlay and is never gated on it.
