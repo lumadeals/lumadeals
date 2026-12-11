@@ -1145,18 +1145,110 @@
 
 <body>
 
-  <div id="splash-screen">
-    <div id="drip-container"></div>
-    <div id="splash-glow"></div>
-
-    <div id="splash-content">
-      <div class="splash-icon-wrap">
-        <img id="logo-img" class="splash-logo-img" src="./images/assets/favicon.png" alt="Luma Deals">
-        <div id="logo-fallback" class="splash-logo-fallback">L</div>
+  <style id="ld-splash-css">
+    #splash-screen{
+      position:fixed;inset:0;z-index:99999;overflow:hidden;
+      background:#FFFFFF;
+      display:flex;align-items:center;justify-content:center;
+      transition:opacity .42s ease;
+    }
+    #splash-screen.ld-splash-out{opacity:0;pointer-events:none;}
+    .ld-splash-stage{
+      position:relative;
+      width:min(74vw,308px);aspect-ratio:1/1;
+      transform:translateY(11%);
+    }
+    .ld-splash-layer{
+      position:absolute;inset:0;width:100%;height:100%;
+      object-fit:contain;display:block;pointer-events:none;
+      -webkit-user-select:none;user-select:none;
+    }
+    /* 1) bag + handle (original pixels, text clipped away) falls in */
+    .ld-splash-bag-wrap{
+      position:absolute;inset:0;
+      mix-blend-mode:multiply;opacity:0;
+      will-change:transform;
+    }
+    .ld-splash-bag{
+      clip-path:inset(17.8% 34.3% 48.4% 34.2%);
+      filter:drop-shadow(0 14px 18px rgba(20,60,90,.20));
+    }
+    .ld-splash-crack{
+      position:absolute;inset:0;width:100%;height:100%;
+      pointer-events:none;overflow:hidden;
+      clip-path:inset(51.4% 0 0 0);
+    }
+    .ld-splash-crack path{
+      fill:none;stroke-linecap:round;stroke-linejoin:round;
+      stroke-dasharray:170;stroke-dashoffset:170;
+      animation:ldSplashCrack .34s cubic-bezier(.2,.8,.3,1) both,
+                ldSplashCrackFade 1.9s ease .8s both;
+      animation-play-state:paused,paused;
+    }
+    .ld-splash-crack .ld-crack-main{stroke:rgba(70,92,112,.72);stroke-width:2.6;}
+    .ld-splash-crack .ld-crack-sub{stroke:rgba(96,120,140,.5);stroke-width:1.4;}
+    @keyframes ldSplashCrack{to{stroke-dashoffset:0;}}
+    @keyframes ldSplashCrackFade{to{opacity:0;}}
+    #splash-screen.ld-check-go .ld-splash-crack path{animation-play-state:running,running;}
+    .ld-splash-dust{
+      position:absolute;border-radius:50%;pointer-events:none;
+      will-change:transform,opacity;
+      background:radial-gradient(circle,rgba(172,164,148,.75) 0%,rgba(172,164,148,.3) 45%,rgba(172,164,148,0) 72%);
+      filter:blur(1.5px);
+    }
+    /* flat bag-blue patch hiding the printed checkmark until it draws */
+    .ld-splash-patch{
+      position:absolute;left:42.2%;top:34.1%;width:15.6%;height:11.3%;
+      background:#48B3F9;border-radius:18%;
+      animation:ldSplashPatchOut .18s ease .84s both;animation-play-state:paused;
+    }
+    @keyframes ldSplashPatchOut{to{opacity:0;}}
+    /* 2) checkmark drawing along its original centreline */
+    .ld-splash-check{
+      position:absolute;inset:0;width:100%;height:100%;
+      filter:drop-shadow(0 2px 3px rgba(10,70,110,.25));
+    }
+    .ld-splash-check path{
+      fill:none;stroke:#FFFFFF;stroke-width:23;
+      stroke-linecap:round;stroke-linejoin:round;
+      stroke-dasharray:190;stroke-dashoffset:190;
+      animation:ldSplashDraw .5s cubic-bezier(.65,0,.35,1) .38s both;animation-play-state:paused;
+    }
+    @keyframes ldSplashDraw{to{stroke-dashoffset:0;}}
+    #splash-screen.ld-check-go .ld-splash-check path,
+    #splash-screen.ld-check-go .ld-splash-patch{animation-play-state:running;}
+    /* soft ground shadow that grows as the bag lands */
+    .ld-splash-shadow{
+      position:absolute;left:50%;top:51.5%;width:34%;height:4.2%;
+      transform:translateX(-50%) scaleX(.45);
+      background:radial-gradient(ellipse,rgba(15,45,70,.30) 0%,rgba(15,45,70,0) 68%);
+      filter:blur(3px);opacity:0;
+      opacity:0;
+    }
+    .ld-splash-fallback{
+      display:none;position:absolute;inset:0;
+      align-items:center;justify-content:center;
+      font-family:Arial,Helvetica,sans-serif;font-weight:800;
+      font-size:34px;letter-spacing:1px;color:#10151c;text-align:center;
+    }
+    @media (prefers-reduced-motion:reduce){
+      .ld-splash-bag-wrap,.ld-splash-shadow,
+      .ld-splash-check path,.ld-splash-patch{animation:none !important;}
+      .ld-splash-check{display:none;}
+      .ld-splash-patch{display:none;}
+    }
+  </style>
+  <div id="splash-screen" aria-hidden="true">
+    <div class="ld-splash-stage">
+      <div class="ld-splash-shadow"></div>
+      <svg class="ld-splash-crack" viewBox="0 0 400 400" aria-hidden="true"><path class="ld-crack-main" d="M200 208 L177 207 L148 205 L124 203 L104 202 L79 199"/><path class="ld-crack-sub" d="M148 205 L140 207 L131 209 L122 211 L113 213 L103 215"/><path class="ld-crack-sub" d="M124 203 L117 205 L112 206 L105 207 L98 207 L92 208"/><path class="ld-crack-main" d="M200 208 L185 205 L172 203 L156 200 L136 197 L121 194"/><path class="ld-crack-sub" d="M172 203 L170 201 L167 198 L163 196 L160 194 L157 192"/><path class="ld-crack-sub" d="M156 200 L151 199 L146 199 L140 199 L135 199 L130 199"/><path class="ld-crack-main" d="M200 208 L191 203 L183 200 L176 197 L170 193 L161 189"/><path class="ld-crack-sub" d="M183 200 L178 199 L173 198 L170 197 L165 196 L159 194"/><path class="ld-crack-sub" d="M176 197 L173 196 L170 195 L165 194 L162 194 L159 193"/><path class="ld-crack-main" d="M200 208 L198 204 L195 200 L191 196 L189 191 L187 187"/><path class="ld-crack-sub" d="M195 200 L196 199 L199 197 L201 195 L204 194 L207 192"/><path class="ld-crack-sub" d="M191 196 L192 194 L193 193 L194 192 L194 190 L194 189"/><path class="ld-crack-main" d="M200 208 L203 204 L204 199 L205 194 L208 189 L211 185"/><path class="ld-crack-sub" d="M204 199 L202 197 L199 195 L197 194 L195 192 L192 190"/><path class="ld-crack-sub" d="M205 194 L209 193 L212 193 L214 192 L216 191 L220 190"/><path class="ld-crack-main" d="M200 208 L210 205 L224 201 L239 198 L251 195 L269 193"/><path class="ld-crack-sub" d="M224 201 L227 197 L229 195 L233 192 L237 190 L242 187"/><path class="ld-crack-sub" d="M239 198 L243 197 L247 196 L251 195 L255 194 L260 193"/><path class="ld-crack-main" d="M200 208 L224 206 L248 203 L272 200 L291 196 L316 190"/><path class="ld-crack-sub" d="M248 203 L257 204 L267 205 L275 206 L287 207 L297 209"/><path class="ld-crack-sub" d="M272 200 L279 200 L287 201 L295 202 L302 202 L311 202"/><path class="ld-crack-main" d="M200 208 L216 208 L240 208 L255 208 L278 207 L297 208"/><path class="ld-crack-sub" d="M240 208 L245 210 L251 212 L257 215 L261 218 L265 220"/><path class="ld-crack-sub" d="M255 208 L261 209 L267 210 L271 211 L275 212 L280 213"/><path class="ld-crack-main" d="M200 208 L189 210 L174 211 L159 213 L140 214 L127 215"/><path class="ld-crack-sub" d="M174 211 L170 214 L168 216 L165 218 L161 220 L156 222"/><path class="ld-crack-sub" d="M159 213 L156 214 L152 216 L149 217 L147 219 L143 220"/><path class="ld-crack-main" d="M200 208 L189 206 L176 204 L163 201 L151 199 L139 197"/><path class="ld-crack-sub" d="M176 204 L172 204 L166 204 L160 204 L156 204 L150 203"/><path class="ld-crack-sub" d="M163 201 L160 201 L157 202 L153 202 L149 203 L146 204"/><path class="ld-crack-sub" d="M148 205 L153 201 L157 199 L167 196 L178 194 L191 192 L204 193 L217 194 L226 195 L239 198 L246 200"/><path class="ld-crack-sub" d="M253 211 L246 214 L241 217 L232 220 L220 220 L209 223 L197 224 L184 224 L174 220 L164 219 L155 216"/><path class="ld-crack-sub" d="M123 196 L140 191 L155 186 L172 183 L194 186 L215 187 L234 185 L256 191 L265 195"/><path class="ld-crack-sub" d="M276 219 L265 223 L252 227 L235 231 L214 233 L192 230 L172 232 L153 228 L134 224"/></svg>
+      <div class="ld-splash-bag-wrap">
+        <img class="ld-splash-layer ld-splash-bag" src="./images/assets/favicon.png" alt="">
+        <div class="ld-splash-patch"></div>
+        <svg class="ld-splash-check" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M447 406 L493 442 L577 364"/></svg>
       </div>
-      <div class="splash-wordmark"><span class="luma">LUMA</span><span class="deals">DEALS</span></div>
-      <div class="splash-tagline">Deals Made Luminous</div>
-      <div class="splash-underline"></div>
+      <img id="logo-img" src="./images/assets/favicon.png" alt="Luma Deals" style="display:none">
+      <div id="logo-fallback" class="ld-splash-fallback">LUMA DEALS</div>
     </div>
   </div>
 
@@ -7146,64 +7238,174 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
   <script>
     (function () {
   var splash = document.getElementById('splash-screen');
-  var dripBox = document.getElementById('drip-container');
+  if (!splash) return;
   var logoImg = document.getElementById('logo-img');
   var fallback = document.getElementById('logo-fallback');
-
-  logoImg.addEventListener('error', function () {
-    logoImg.style.display = 'none';
-    fallback.style.display = 'flex';
-  });
-
-  var STRIP_COUNT = 16;
-  var fallDistance = Math.round((window.innerHeight || 800) * 1.4);
-
-  for (var i = 0; i < STRIP_COUNT; i++) {
-    var strip = document.createElement('div');
-    strip.className = 'drip';
-
-    var duration = 700 + Math.random() * 300;
-    var delay = Math.random() * 150;
-    var distance = fallDistance * (1 + Math.random() * 0.3);
-    var sway = (Math.random() - 0.5) * 70;
-    var rotX = 25 + Math.random() * 45;
-    var rotY = (Math.random() - 0.5) * 35;
-
-    strip.style.transitionDuration = duration + 'ms';
-    strip.style.transitionDelay = delay + 'ms';
-    strip.dataset.fall = 'translate3d(' + sway + 'px, ' + distance + 'px, -260px) rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg)';
-
-    dripBox.appendChild(strip);
+  var bagWrap = splash.querySelector('.ld-splash-bag-wrap');
+  var shadow = splash.querySelector('.ld-splash-shadow');
+  if (logoImg && fallback) {
+    logoImg.addEventListener('error', function () {
+      var layers = splash.querySelectorAll('.ld-splash-layer,.ld-splash-bag-wrap,.ld-splash-shadow');
+      for (var k = 0; k < layers.length; k++) layers[k].style.display = 'none';
+      fallback.style.display = 'flex';
+    });
   }
-
-  setTimeout(function () {
-    splash.classList.add('drip-fall');
-
-    var strips = document.querySelectorAll('.drip');
-
-    for (var j = 0; j < strips.length; j++) {
-      strips[j].style.transform = strips[j].dataset.fall;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finished = false;
+  function fadeOut() {
+    if (finished) return;
+    finished = true;
+    splash.classList.add('ld-splash-out');
+    setTimeout(function () { splash.remove(); }, 460);
+  }
+  if (reduced || !bagWrap) {
+    if (bagWrap) bagWrap.style.opacity = '1';
+    if (shadow) shadow.style.opacity = '.95';
+    setTimeout(fadeOut, 700);
+    return;
+  }
+  /* Real gravity physics: acceleration, velocity stretch, impact
+     squash spring, restitution bounce, shadow from height. */
+  var vh = window.innerHeight || 800;
+  var GRAVITY = vh * 4.3;          /* px/s^2, scaled to screen */
+  var RESTITUTION = 0.24;          /* small bounce only */
+  var startY = -vh * 0.72;
+  var y = startY, vy = 0;
+  var squash = 0, squashV = 0;
+  var rot = 0, rotV = 0;
+  var swayX = -8, swayV = 0; /* gravity pendulum swing */
+  var tumbling = false, balancing = false, driftV = 0;
+  var impacted = false, settled = false;
+  var shake = 0;
+  var last = performance.now();
+  bagWrap.style.opacity = '1';
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, 0.033);
+    last = now;
+    if (!settled) {
+      vy += (GRAVITY - vy * Math.abs(vy) * 0.00004) * dt; /* gravity + air drag */
+      y += vy * dt;
+      if (y >= 0) {
+        y = 0;
+        if (!impacted) {
+          impacted = true;
+          balancing = true;        /* land on bottom, rock in place */
+          rotV = 155;
+          driftV = 0;
+          splash.classList.add('ld-check-go');
+        } else if (tumbling) {
+          rotV *= 0.82;            /* ground friction */
+          driftV *= 0.7;
+        }
+        squashV = -vy * 0.0005;
+        shake = Math.min(vy / (vh * 2.4), 1) * 5;
+        spawnDust(Math.min(vy / (vh * 2), 1));
+        spawnDebris(Math.min(vy / (vh * 2), 1));
+        /* no sideways sway: straight vertical fall */
+        if (vy > vh * 0.14) {
+          vy = -vy * (tumbling ? 0.34 : RESTITUTION);
+        } else {
+          vy = 0;
+          if (!tumbling && !balancing) {
+            settled = true;
+            setTimeout(fadeOut, 1100);
+          }
+        }
+      }
     }
-
-
-    setTimeout(function () {
-      splash.remove();
-    }, 1200);
-
-  }, 300);
-
+    /* squash spring */
+    squashV += (-210 * squash - 14 * squashV) * dt;
+    squash += squashV * dt;
+    if (tumbling) {
+      /* free tumble: flips sideways, friction slows it */
+      rotV *= Math.pow(0.2, dt);
+      rot += rotV * dt;
+      swayX += driftV * dt;
+      driftV *= Math.pow(0.4, dt);
+      if (Math.abs(rotV) < 150) { tumbling = false; balancing = true; }
+    } else if (balancing) {
+      /* regain balance: spring to nearest upright */
+      var target = 0;
+      rotV += (-92 * (rot - target) - 5.2 * rotV) * dt;
+      rot += rotV * dt;
+      swayV += (-30 * swayX - 6 * swayV) * dt;
+      swayX += swayV * dt;
+      if (!settled && Math.abs(rot - target) < 1.5 && Math.abs(rotV) < 22 && y === 0) {
+        settled = true;
+        balancing = false;
+        rot = target;
+        setTimeout(fadeOut, 1050);
+      }
+    } else {
+      /* gravity pendulum: swings here and there, settles centre */
+      swayV += (-30 * swayX - 1.6 * swayV) * dt;
+      swayX += swayV * dt;
+      rot = swayX * 0.09;
+    }
+    var stretch = vy > 0 ? Math.min(vy / 9000, 0.05) : 0;
+    var scaleY = 1 + squash + stretch;
+    var scaleX = 1 - squash * 0.6 - stretch * 0.35;
+    bagWrap.style.transform =
+      'translate(' + swayX.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg)' +
+      ' scale(' + scaleX.toFixed(4) + ',' + scaleY.toFixed(4) + ')';
+    if (shadow) {
+      var h = Math.min(Math.max(-y / (vh * 0.72), 0), 1);
+      shadow.style.transform = 'translateX(-50%) scaleX(' + (1.02 - 0.62 * h).toFixed(3) + ')';
+      shadow.style.opacity = (0.95 - 0.8 * h).toFixed(3);
+    }
+    if (!finished) requestAnimationFrame(frame);
+  }
+  var stage = splash.querySelector('.ld-splash-stage');
+  function spawnDust(strength) {
+    if (!stage || strength < 0.12) return;
+    var count = Math.round(18 + strength * 26);
+    for (var i = 0; i < count; i++) {
+      var p = document.createElement('div');
+      p.className = 'ld-splash-dust';
+      var size = 7 + Math.random() * 20 * (0.5 + strength);
+      p.style.width = size + 'px';
+      p.style.height = size * 0.72 + 'px';
+      p.style.left = 'calc(50% - ' + (size / 2) + 'px)';
+      p.style.top = 'calc(51.6% - ' + (size * 0.36) + 'px)';
+      stage.appendChild(p);
+      var dir = Math.random() < 0.5 ? -1 : 1;
+      var billow = i % 3 === 0;
+      var dx = dir * (30 + Math.random() * 130) * (0.4 + strength) * (billow ? 0.55 : 1);
+      var dy = billow ? -(14 + Math.random() * 26) * strength : -(3 + Math.random() * 16) * strength;
+      var anim = p.animate([
+        { transform: 'translate(0,0) scale(.45)', opacity: 1 },
+        { transform: 'translate(' + dx * 0.7 + 'px,' + dy + 'px) scale(1.2)', opacity: 0.75, offset: 0.45 },
+        { transform: 'translate(' + dx + 'px,' + (dy * 0.4 - 6) + 'px) scale(1.7)', opacity: 0 }
+      ], { duration: (billow ? 1100 : 650) + Math.random() * 600, easing: 'cubic-bezier(.16,.84,.3,1)' });
+      anim.onfinish = (function (el) { return function () { el.remove(); }; })(p);
+    }
+  }
+  function spawnDebris(strength) {
+    if (!stage || strength < 0.25) return;
+    for (var i = 0; i < 10; i++) {
+      var c = document.createElement('div');
+      var s = 3 + Math.random() * 5;
+      c.style.cssText = 'position:absolute;width:' + s + 'px;height:' + (s * 0.7) + 'px;' +
+        'left:calc(50% - ' + (s / 2) + 'px);top:51.6%;background:rgba(105,125,145,.8);' +
+        'border-radius:1px;pointer-events:none;';
+      stage.appendChild(c);
+      var dir = Math.random() < 0.5 ? -1 : 1;
+      var dx = dir * (24 + Math.random() * 90) * strength;
+      var up = (30 + Math.random() * 60) * strength;
+      var anim = c.animate([
+        { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+        { transform: 'translate(' + dx * 0.6 + 'px,' + (-up) + 'px) rotate(' + (dir * 160) + 'deg)', opacity: 1, offset: 0.45 },
+        { transform: 'translate(' + dx + 'px,2px) rotate(' + (dir * 320) + 'deg)', opacity: 0 }
+      ], { duration: 520 + Math.random() * 320, easing: 'cubic-bezier(.3,.7,.4,1)' });
+      anim.onfinish = (function (el) { return function () { el.remove(); }; })(c);
+    }
+  }
+  requestAnimationFrame(frame);
+  setTimeout(fadeOut, 6000); /* safety: never trap the homepage */
 })();
 
-  // Splash: fast timings restored (start 300ms, removal 1200ms after
-  // the drip-fall begins - overlay lifts at ~1.5s total). Logo,
-  // wordmark and drip animation are untouched: drips run 700-1000ms
-  // + up to 150ms delay, so they finish by ~1150ms after the fall
-  // starts and the 1200ms removal lets the animation complete.
-  // Page content is static HTML beneath the fixed overlay and is
-  // never gated on the splash. The dead #main-site reveal step was
-  // removed: that element does not exist in the markup, so the old
-  // code threw a TypeError on every load instead of revealing
-  // anything.
+  // Splash sequence timings live in the IIFE above; page content is
+  // static HTML beneath the fixed overlay and is never gated on it.
   
 
     /* =========================================
