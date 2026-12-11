@@ -1155,7 +1155,8 @@
     #splash-screen.ld-splash-out{opacity:0;pointer-events:none;}
     .ld-splash-stage{
       position:relative;
-      width:min(64vw,262px);aspect-ratio:1/1;
+      width:min(74vw,308px);aspect-ratio:1/1;
+      transform:translateY(11%);
     }
     .ld-splash-layer{
       position:absolute;inset:0;width:100%;height:100%;
@@ -1215,23 +1216,6 @@
       84%{transform:translateX(-50%) scaleX(1);opacity:1;}
       100%{transform:translateX(-50%) scaleX(.96);opacity:.92;}
     }
-    /* 3) LUMA DEALS (original pixels) upward reveal */
-    .ld-splash-text{
-      clip-path:inset(54.2% 22.5% 18.2% 23.6%);
-      opacity:0;
-      animation:ldSplashText .55s cubic-bezier(.19,1,.22,1) 1.32s both;
-      will-change:transform,opacity;
-    }
-    @keyframes ldSplashText{
-      from{opacity:0;transform:translateY(9%);}
-      to{opacity:1;transform:translateY(0);}
-    }
-    /* 4) final frame: untouched full original logo */
-    .ld-splash-full{
-      opacity:0;
-      animation:ldSplashFull .3s ease 1.9s both;
-    }
-    @keyframes ldSplashFull{to{opacity:1;}}
     .ld-splash-fallback{
       display:none;position:absolute;inset:0;
       align-items:center;justify-content:center;
@@ -1239,12 +1223,10 @@
       font-size:34px;letter-spacing:1px;color:#10151c;text-align:center;
     }
     @media (prefers-reduced-motion:reduce){
-      .ld-splash-bag-wrap,.ld-splash-shadow,.ld-splash-text,
+      .ld-splash-bag-wrap,.ld-splash-shadow,
       .ld-splash-check path,.ld-splash-patch{animation:none !important;}
-      .ld-splash-text{opacity:1;}
       .ld-splash-check{display:none;}
       .ld-splash-patch{display:none;}
-      .ld-splash-full{animation:none;opacity:1;}
     }
   </style>
   <div id="splash-screen" aria-hidden="true">
@@ -1255,8 +1237,7 @@
         <div class="ld-splash-patch"></div>
         <svg class="ld-splash-check" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M447 406 L493 442 L577 364"/></svg>
       </div>
-      <img class="ld-splash-layer ld-splash-text" src="./images/assets/favicon.png" alt="">
-      <img id="logo-img" class="ld-splash-layer ld-splash-full" src="./images/assets/favicon.png" alt="Luma Deals">
+      <img id="logo-img" src="./images/assets/favicon.png" alt="Luma Deals" style="display:none">
       <div id="logo-fallback" class="ld-splash-fallback">LUMA DEALS</div>
     </div>
   </div>
@@ -7260,7 +7241,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
   /* Sequence: fall+bounce .78s -> checkmark draw -> wordmark reveal ->
      brief hold -> fade to homepage. Page loads beneath the overlay. */
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var holdMs = reduced ? 700 : 2220;
+  var holdMs = reduced ? 700 : 1950;
   setTimeout(function () {
     splash.classList.add('ld-splash-out');
     setTimeout(function () { splash.remove(); }, 460);
