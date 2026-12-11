@@ -2015,6 +2015,56 @@
 .ld-hero-cta{display:inline-flex;align-items:center;gap:10px;background:#3bb4ec;color:#fff;border:none;border-radius:999px;padding:15px 30px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 10px 24px rgba(59,180,236,.35);transition:transform .25s ease,background .25s ease;}
 .ld-hero-cta:hover{background:#2aa5dd;transform:translateY(-2px);}
 .ld-hero-cta span{font-size:18px;}
+.ld-hero-install{
+  position:relative;display:inline-flex;align-items:center;gap:12px;
+  padding:13px 26px 13px 16px;border:1px solid rgba(255,255,255,.55);
+  border-radius:999px;cursor:pointer;color:#fff;
+  font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.2px;
+  background:linear-gradient(160deg,#63c8f5 0%,#3bb4ec 42%,#1c86d6 100%);
+  box-shadow:0 14px 30px rgba(28,134,214,.42),0 4px 10px rgba(20,23,26,.18),
+    inset 0 1px 0 rgba(255,255,255,.65),inset 0 -3px 8px rgba(10,70,110,.35);
+  transition:transform .25s cubic-bezier(.2,.9,.3,1.4),box-shadow .25s ease;
+  overflow:hidden;-webkit-tap-highlight-color:transparent;
+}
+.ld-hero-install::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.5) 48%,transparent 62%);
+  transform:translateX(-130%);animation:ldHeroSheen 3.6s ease-in-out infinite;
+}
+@keyframes ldHeroSheen{0%,55%{transform:translateX(-130%);}85%,100%{transform:translateX(130%);}}
+.ld-hero-install:hover{
+  transform:translateY(-3px) scale(1.02);
+  box-shadow:0 20px 38px rgba(28,134,214,.5),0 6px 14px rgba(20,23,26,.2),
+    inset 0 1px 0 rgba(255,255,255,.7),inset 0 -3px 8px rgba(10,70,110,.35);
+}
+.ld-hero-install:active{transform:translateY(1px) scale(.98);}
+.ld-hero-install:focus-visible{outline:3px solid rgba(59,180,236,.55);outline-offset:3px;}
+.ld-hero-install-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:34px;height:34px;border-radius:50%;flex:0 0 auto;
+  background:linear-gradient(160deg,rgba(255,255,255,.42),rgba(255,255,255,.14));
+  border:1px solid rgba(255,255,255,.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 8px rgba(10,70,110,.3);
+}
+.ld-hero-install-icon svg{width:18px;height:18px;display:block;}
+.ld-hero-install-text{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left;}
+.ld-hero-install-text small{font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;opacity:.85;}
+.ld-hero-install-toast{
+  position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);z-index:99998;
+  max-width:min(92vw,420px);padding:14px 18px;border-radius:16px;
+  background:rgba(20,23,26,.94);color:#fff;font-size:14px;font-weight:600;line-height:1.45;
+  box-shadow:0 18px 40px rgba(0,0,0,.35);opacity:0;pointer-events:none;
+  transition:opacity .3s ease,transform .3s ease;text-align:center;
+}
+.ld-hero-install-toast.ld-show{opacity:1;transform:translate(-50%,0);}
+@media (max-width:640px){
+  .ld-hero-install{padding:12px 22px 12px 14px;font-size:14.5px;max-width:100%;}
+  .ld-hero-install-icon{width:32px;height:32px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .ld-hero-install::before{animation:none;}
+  .ld-hero-install{transition:none;}
+}
 .ld-hero-trust{display:flex;flex-wrap:wrap;gap:6px 0;margin-top:26px;font-size:13px;color:#9fc3d8;}
 .ld-hero-trust span{display:inline-flex;align-items:center;}
 .ld-hero-trust span+span::before{content:"";width:4px;height:4px;border-radius:50%;background:#3bb4ec;margin:0 12px;}
@@ -2101,7 +2151,10 @@
       <span class="ld-hero-eyebrow" data-translate="heroEyebrow">Luma Deals &bull; Online Shopping in Pakistan</span>
       <h1 data-translate="heroTitle">Luma Deals &mdash; Quality Products. <em>Honest Prices.</em> Delivered to You.</h1>
       <p class="ld-hero-sub" data-translate="heroSub">Handpicked electronics, fashion, home essentials and more &mdash; with cash on delivery across Pakistan.</p>
-      <a class="ld-hero-cta" href="/?page=shop" onclick="showPage('shop');return false;"><span data-translate="shopNow">Shop Now</span> <span aria-hidden="true">&rarr;</span></a>
+      <button class="ld-hero-install" id="ld-hero-install-btn" type="button" aria-label="Install Luma Deals App">
+        <span class="ld-hero-install-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+        <span class="ld-hero-install-text"><small data-translate="installAppSmall">Get the App</small><span data-translate="installAppHero">Install Luma Deals App</span></span>
+      </button>
       <div class="ld-hero-trust"><span data-translate="cashOnDelivery">Cash on Delivery</span><span data-translate="easyReturns">Easy Returns</span><span>Nationwide Delivery</span></div>
     </div>
     <div class="ld-hero-show">
@@ -7153,9 +7206,50 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
 
   <script>
     let deferredPrompt;
+    (function () {
+      var btn = document.getElementById('ld-hero-install-btn');
+      if (!btn) return;
+      var standalone = window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+      if (standalone) { btn.style.display = 'none'; return; }
+      var toast = document.createElement('div');
+      toast.className = 'ld-hero-install-toast';
+      toast.setAttribute('role', 'status');
+      document.body.appendChild(toast);
+      var toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('ld-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove('ld-show'); }, 5200);
+      }
+      window.addEventListener('appinstalled', function () {
+        btn.style.display = 'none';
+        showToast('Luma Deals App installed. Welcome!');
+      });
+      btn.addEventListener('click', function () {
+        var promptEvent = deferredPrompt || window.__ldInstallPrompt;
+        if (promptEvent) {
+          promptEvent.prompt();
+          promptEvent.userChoice.then(function (choice) {
+            if (choice.outcome === 'accepted') btn.style.display = 'none';
+            deferredPrompt = null;
+            window.__ldInstallPrompt = null;
+          }).catch(function () {});
+          return;
+        }
+        var ua = window.navigator.userAgent || '';
+        if (/iphone|ipad|ipod/i.test(ua)) {
+          showToast('To install: tap the Share button, then "Add to Home Screen".');
+        } else {
+          showToast('To install: open the browser menu and tap "Install app" or "Add to Home Screen".');
+        }
+      });
+    })();
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
+      window.__ldInstallPrompt = e;
       document.getElementById('installButton').style.display = 'block';
     });
 
@@ -9629,6 +9723,8 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         whatsappSupport: "Direct WhatsApp Support: No complicated ticket systems — chat with us directly and place orders instantly.",
         customerFirst: "Customer-First Approach: Every product passes our strict quality checks before it reaches you.",
         shopNow: "Shop Now →",
+        installAppHero: "Install Luma Deals App",
+        installAppSmall: "Get the App",
         viewAll: "View All",
         dealOfTheDay: "DEAL OF THE DAY",
         save: "Save",
@@ -9714,6 +9810,8 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         whatsappSupport: "براہِ راست واٹس ایپ سپورٹ: پیچیدہ ٹکٹ سسٹم کی ضرورت نہیں — ہم سے براہِ راست چیٹ کریں اور فوراً آرڈر دیں۔",
         customerFirst: "صارفین کو اولین ترجیح: ہر پروڈکٹ آپ تک پہنچنے سے پہلے ہمارے سخت معیار کی جانچ سے گزرتی ہے۔",
         shopNow: "ابھی خریداری کریں →",
+        installAppHero: "Luma Deals ایپ انسٹال کریں",
+        installAppSmall: "ایپ حاصل کریں",
         viewAll: "سب دیکھیں",
         dealOfTheDay: "آج کی ڈیل",
         save: "بچت",
