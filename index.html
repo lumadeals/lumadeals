@@ -1145,18 +1145,119 @@
 
 <body>
 
-  <div id="splash-screen">
-    <div id="drip-container"></div>
-    <div id="splash-glow"></div>
-
-    <div id="splash-content">
-      <div class="splash-icon-wrap">
-        <img id="logo-img" class="splash-logo-img" src="./images/assets/favicon.png" alt="Luma Deals">
-        <div id="logo-fallback" class="splash-logo-fallback">L</div>
+  <style id="ld-splash-css">
+    #splash-screen{
+      position:fixed;inset:0;z-index:99999;overflow:hidden;
+      background:#FFFFFF;
+      display:flex;align-items:center;justify-content:center;
+      transition:opacity .42s ease;
+    }
+    #splash-screen.ld-splash-out{opacity:0;pointer-events:none;}
+    .ld-splash-stage{
+      position:relative;
+      width:min(64vw,262px);aspect-ratio:1/1;
+    }
+    .ld-splash-layer{
+      position:absolute;inset:0;width:100%;height:100%;
+      object-fit:contain;display:block;pointer-events:none;
+      -webkit-user-select:none;user-select:none;
+    }
+    /* 1) bag + handle (original pixels, text clipped away) falls in */
+    .ld-splash-bag-wrap{
+      position:absolute;inset:0;
+      animation:ldSplashFall .78s cubic-bezier(.28,.84,.42,1) both;
+      will-change:transform;
+    }
+    @keyframes ldSplashFall{
+      0%{transform:translateY(-52vh) scale(1,1);opacity:0;}
+      12%{opacity:1;}
+      58%{transform:translateY(0) scale(1.015,.965);}
+      72%{transform:translateY(-4.5%) scale(.995,1.01);}
+      84%{transform:translateY(0) scale(1.008,.988);}
+      92%{transform:translateY(-1.6%) scale(1,1);}
+      100%{transform:translateY(0) scale(1,1);opacity:1;}
+    }
+    .ld-splash-bag{
+      clip-path:inset(17.8% 34.3% 48.4% 34.2%);
+      filter:drop-shadow(0 14px 18px rgba(20,60,90,.20));
+    }
+    /* flat bag-blue patch hiding the printed checkmark until it draws */
+    .ld-splash-patch{
+      position:absolute;left:42.2%;top:34.1%;width:15.6%;height:11.3%;
+      background:#48B3F9;border-radius:18%;
+      animation:ldSplashPatchOut .18s ease 1.24s both;
+    }
+    @keyframes ldSplashPatchOut{to{opacity:0;}}
+    /* 2) checkmark drawing along its original centreline */
+    .ld-splash-check{
+      position:absolute;inset:0;width:100%;height:100%;
+      filter:drop-shadow(0 2px 3px rgba(10,70,110,.25));
+    }
+    .ld-splash-check path{
+      fill:none;stroke:#FFFFFF;stroke-width:23;
+      stroke-linecap:round;stroke-linejoin:round;
+      stroke-dasharray:190;stroke-dashoffset:190;
+      animation:ldSplashDraw .46s cubic-bezier(.65,0,.35,1) .82s both;
+    }
+    @keyframes ldSplashDraw{to{stroke-dashoffset:0;}}
+    /* soft ground shadow that grows as the bag lands */
+    .ld-splash-shadow{
+      position:absolute;left:50%;top:51.5%;width:34%;height:4.2%;
+      transform:translateX(-50%) scaleX(.45);
+      background:radial-gradient(ellipse,rgba(15,45,70,.30) 0%,rgba(15,45,70,0) 68%);
+      filter:blur(3px);opacity:0;
+      animation:ldSplashShadow .78s cubic-bezier(.28,.84,.42,1) both;
+    }
+    @keyframes ldSplashShadow{
+      0%{transform:translateX(-50%) scaleX(.4);opacity:0;}
+      58%{transform:translateX(-50%) scaleX(1);opacity:1;}
+      72%{transform:translateX(-50%) scaleX(.86);opacity:.8;}
+      84%{transform:translateX(-50%) scaleX(1);opacity:1;}
+      100%{transform:translateX(-50%) scaleX(.96);opacity:.92;}
+    }
+    /* 3) LUMA DEALS (original pixels) upward reveal */
+    .ld-splash-text{
+      clip-path:inset(54.2% 22.5% 18.2% 23.6%);
+      opacity:0;
+      animation:ldSplashText .55s cubic-bezier(.19,1,.22,1) 1.32s both;
+      will-change:transform,opacity;
+    }
+    @keyframes ldSplashText{
+      from{opacity:0;transform:translateY(9%);}
+      to{opacity:1;transform:translateY(0);}
+    }
+    /* 4) final frame: untouched full original logo */
+    .ld-splash-full{
+      opacity:0;
+      animation:ldSplashFull .3s ease 1.9s both;
+    }
+    @keyframes ldSplashFull{to{opacity:1;}}
+    .ld-splash-fallback{
+      display:none;position:absolute;inset:0;
+      align-items:center;justify-content:center;
+      font-family:Arial,Helvetica,sans-serif;font-weight:800;
+      font-size:34px;letter-spacing:1px;color:#10151c;text-align:center;
+    }
+    @media (prefers-reduced-motion:reduce){
+      .ld-splash-bag-wrap,.ld-splash-shadow,.ld-splash-text,
+      .ld-splash-check path,.ld-splash-patch{animation:none !important;}
+      .ld-splash-text{opacity:1;}
+      .ld-splash-check{display:none;}
+      .ld-splash-patch{display:none;}
+      .ld-splash-full{animation:none;opacity:1;}
+    }
+  </style>
+  <div id="splash-screen" aria-hidden="true">
+    <div class="ld-splash-stage">
+      <div class="ld-splash-shadow"></div>
+      <div class="ld-splash-bag-wrap">
+        <img class="ld-splash-layer ld-splash-bag" src="./images/assets/favicon.png" alt="">
+        <div class="ld-splash-patch"></div>
+        <svg class="ld-splash-check" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M447 406 L493 442 L577 364"/></svg>
       </div>
-      <div class="splash-wordmark"><span class="luma">LUMA</span><span class="deals">DEALS</span></div>
-      <div class="splash-tagline">Deals Made Luminous</div>
-      <div class="splash-underline"></div>
+      <img class="ld-splash-layer ld-splash-text" src="./images/assets/favicon.png" alt="">
+      <img id="logo-img" class="ld-splash-layer ld-splash-full" src="./images/assets/favicon.png" alt="Luma Deals">
+      <div id="logo-fallback" class="ld-splash-fallback">LUMA DEALS</div>
     </div>
   </div>
 
@@ -7146,64 +7247,28 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
   <script>
     (function () {
   var splash = document.getElementById('splash-screen');
-  var dripBox = document.getElementById('drip-container');
+  if (!splash) return;
   var logoImg = document.getElementById('logo-img');
   var fallback = document.getElementById('logo-fallback');
-
-  logoImg.addEventListener('error', function () {
-    logoImg.style.display = 'none';
-    fallback.style.display = 'flex';
-  });
-
-  var STRIP_COUNT = 16;
-  var fallDistance = Math.round((window.innerHeight || 800) * 1.4);
-
-  for (var i = 0; i < STRIP_COUNT; i++) {
-    var strip = document.createElement('div');
-    strip.className = 'drip';
-
-    var duration = 700 + Math.random() * 300;
-    var delay = Math.random() * 150;
-    var distance = fallDistance * (1 + Math.random() * 0.3);
-    var sway = (Math.random() - 0.5) * 70;
-    var rotX = 25 + Math.random() * 45;
-    var rotY = (Math.random() - 0.5) * 35;
-
-    strip.style.transitionDuration = duration + 'ms';
-    strip.style.transitionDelay = delay + 'ms';
-    strip.dataset.fall = 'translate3d(' + sway + 'px, ' + distance + 'px, -260px) rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg)';
-
-    dripBox.appendChild(strip);
+  if (logoImg && fallback) {
+    logoImg.addEventListener('error', function () {
+      var layers = splash.querySelectorAll('.ld-splash-layer,.ld-splash-bag-wrap,.ld-splash-shadow');
+      for (var k = 0; k < layers.length; k++) layers[k].style.display = 'none';
+      fallback.style.display = 'flex';
+    });
   }
-
+  /* Sequence: fall+bounce .78s -> checkmark draw -> wordmark reveal ->
+     brief hold -> fade to homepage. Page loads beneath the overlay. */
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var holdMs = reduced ? 700 : 2220;
   setTimeout(function () {
-    splash.classList.add('drip-fall');
-
-    var strips = document.querySelectorAll('.drip');
-
-    for (var j = 0; j < strips.length; j++) {
-      strips[j].style.transform = strips[j].dataset.fall;
-    }
-
-
-    setTimeout(function () {
-      splash.remove();
-    }, 1200);
-
-  }, 300);
-
+    splash.classList.add('ld-splash-out');
+    setTimeout(function () { splash.remove(); }, 460);
+  }, holdMs);
 })();
 
-  // Splash: fast timings restored (start 300ms, removal 1200ms after
-  // the drip-fall begins - overlay lifts at ~1.5s total). Logo,
-  // wordmark and drip animation are untouched: drips run 700-1000ms
-  // + up to 150ms delay, so they finish by ~1150ms after the fall
-  // starts and the 1200ms removal lets the animation complete.
-  // Page content is static HTML beneath the fixed overlay and is
-  // never gated on the splash. The dead #main-site reveal step was
-  // removed: that element does not exist in the markup, so the old
-  // code threw a TypeError on every load instead of revealing
-  // anything.
+  // Splash sequence timings live in the IIFE above; page content is
+  // static HTML beneath the fixed overlay and is never gated on it.
   
 
     /* =========================================
