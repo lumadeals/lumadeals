@@ -1190,7 +1190,7 @@
     #splash-screen.ld-check-go .ld-splash-crack path{animation-play-state:running,running;}
     .ld-splash-dust{
       position:absolute;border-radius:50%;pointer-events:none;
-      background:radial-gradient(circle,rgba(165,182,198,.55) 0%,rgba(165,182,198,0) 70%);
+      background:radial-gradient(circle,rgba(150,168,186,.85) 0%,rgba(150,168,186,.35) 45%,rgba(150,168,186,0) 72%);
       filter:blur(1.5px);
     }
     /* flat bag-blue patch hiding the printed checkmark until it draws */
@@ -7319,11 +7319,11 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
   var stage = splash.querySelector('.ld-splash-stage');
   function spawnDust(strength) {
     if (!stage || strength < 0.12) return;
-    var count = Math.round(8 + strength * 14);
+    var count = Math.round(12 + strength * 20);
     for (var i = 0; i < count; i++) {
       var p = document.createElement('div');
       p.className = 'ld-splash-dust';
-      var size = 10 + Math.random() * 26 * (0.5 + strength);
+      var size = 14 + Math.random() * 38 * (0.5 + strength);
       p.style.width = size + 'px';
       p.style.height = size * 0.72 + 'px';
       p.style.left = 'calc(50% - ' + (size / 2) + 'px)';
@@ -7333,8 +7333,8 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
       var dx = dir * (30 + Math.random() * 120) * (0.4 + strength);
       var dy = -(4 + Math.random() * 26) * strength;
       var anim = p.animate([
-        { transform: 'translate(0,0) scale(.45)', opacity: 0.85 },
-        { transform: 'translate(' + dx * 0.7 + 'px,' + dy + 'px) scale(1.15)', opacity: 0.5, offset: 0.45 },
+        { transform: 'translate(0,0) scale(.45)', opacity: 1 },
+        { transform: 'translate(' + dx * 0.7 + 'px,' + dy + 'px) scale(1.2)', opacity: 0.75, offset: 0.45 },
         { transform: 'translate(' + dx + 'px,' + (dy * 0.4 - 6) + 'px) scale(1.7)', opacity: 0 }
       ], { duration: 650 + Math.random() * 550, easing: 'cubic-bezier(.16,.84,.3,1)' });
       anim.onfinish = (function (el) { return function () { el.remove(); }; })(p);
