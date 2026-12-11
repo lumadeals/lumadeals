@@ -175,7 +175,7 @@
     function ldCacheSignature(products) {
       try {
         return products.map(function (p) {
-          return [p.id, p.name || '', p.price, p.oldPrice || '', p.stock, p.img || p.image || '', p.discount || '', p.rating || '', p.dealPinned ? 1 : 0, p.dealExcluded ? 1 : 0].join('|');
+          return [p.id, p.name || '', p.price, p.oldPrice || '', p.stock, p.img || p.image || '', p.discount || '', p.rating || ''].join('|');
         }).join(';;');
       } catch (e) {
         return '';
@@ -2000,6 +2000,232 @@
       <!-- DEAL OF THE DAY — moved to the top of the hero banner (2026-11-13). -->
       <section class="ld-deal-day" id="deal-of-the-day">
         <div class="ld-deal-day-inner" id="deal-of-the-day-inner"></div>
+      </section>
+
+      <!-- INSTALL APP BANNER (2026-12-11): premium glass banner wired to the
+           real PWA install flow (existing manifest.json + sw.js). Uses
+           beforeinstallprompt where supported; iPhone/iPad gets Share ->
+           Add to Home Screen instructions; the installed state only ever
+           shows from display-mode detection or the real appinstalled
+           event — never a fake success message. -->
+      <section class="ld-install" id="ld-install-banner" aria-label="Install the Luma Deals app">
+        <style id="ld-install-css">
+          .ld-install{margin:26px 50px 8px;}
+          .ld-install-inner{
+            position:relative;overflow:hidden;
+            display:flex;align-items:center;gap:26px;
+            padding:30px 34px;border-radius:24px;
+            background:linear-gradient(120deg,#14171A 0%,#182026 55%,#0d2b3a 100%);
+            border:1px solid rgba(59,180,236,.35);
+            box-shadow:0 18px 40px rgba(10,30,45,.35),inset 0 1px 0 rgba(255,255,255,.08),0 0 42px rgba(59,180,236,.20);
+          }
+          .ld-install-inner::before{
+            content:"";position:absolute;inset:0;pointer-events:none;
+            background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.09) 48%,transparent 62%);
+            transform:translateX(-120%);
+            animation:ldInstallSheen 7s ease-in-out infinite;
+          }
+          @keyframes ldInstallSheen{
+            0%,55%{transform:translateX(-120%);}
+            85%,100%{transform:translateX(120%);}
+          }
+          .ld-install-glow{
+            position:absolute;width:340px;height:340px;border-radius:50%;
+            right:-90px;top:-150px;pointer-events:none;
+            background:radial-gradient(circle,rgba(59,180,236,.45) 0%,rgba(59,180,236,0) 65%);
+            filter:blur(6px);
+            animation:ldInstallFloat 6s ease-in-out infinite;
+          }
+          .ld-install-glow::after{
+            content:"";position:absolute;width:200px;height:200px;border-radius:50%;
+            left:-420px;top:230px;
+            background:radial-gradient(circle,rgba(59,180,236,.30) 0%,rgba(59,180,236,0) 65%);
+          }
+          @keyframes ldInstallFloat{
+            0%,100%{transform:translateY(0);}
+            50%{transform:translateY(16px);}
+          }
+          .ld-install-logo{
+            position:relative;flex:0 0 auto;width:88px;height:88px;
+            display:flex;align-items:center;justify-content:center;
+            border-radius:24px;
+            background:rgba(255,255,255,.08);
+            border:1px solid rgba(255,255,255,.20);
+            box-shadow:0 14px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);
+            backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+            transform:perspective(600px) rotateY(-8deg) rotateX(4deg);
+            transition:transform .35s ease;
+          }
+          .ld-install-inner:hover .ld-install-logo{
+            transform:perspective(600px) rotateY(0deg) rotateX(0deg) translateY(-3px);
+          }
+          .ld-install-logo img{
+            width:66px;height:66px;object-fit:contain;display:block;
+            filter:drop-shadow(0 6px 14px rgba(59,180,236,.45));
+          }
+          .ld-install-copy{position:relative;flex:1;min-width:0;}
+          .ld-install-copy h2{
+            margin:0 0 8px;color:#ffffff;font-size:26px;font-weight:800;line-height:1.25;
+          }
+          .ld-install-copy p{
+            margin:0;color:rgba(255,255,255,.78);font-size:15px;line-height:1.55;
+          }
+          .ld-install-status{
+            margin-top:10px;color:#8fd8f8;font-size:13px;font-weight:600;line-height:1.5;
+          }
+          .ld-install-status:empty{display:none;}
+          .ld-install-ios{
+            margin-top:14px;padding:12px 16px;border-radius:14px;
+            background:rgba(255,255,255,.07);
+            border:1px solid rgba(255,255,255,.16);
+            backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+          }
+          .ld-install-ios p{color:rgba(255,255,255,.88);font-size:13.5px;}
+          .ld-install-ios strong{color:#8fd8f8;}
+          .ld-install-ios.ld-install-pulse{
+            animation:ldInstallPulse .9s ease;
+          }
+          @keyframes ldInstallPulse{
+            0%{box-shadow:0 0 0 0 rgba(59,180,236,.55);}
+            100%{box-shadow:0 0 0 14px rgba(59,180,236,0);}
+          }
+          .ld-install-btn{
+            position:relative;flex:0 0 auto;
+            display:inline-flex;align-items:center;gap:10px;
+            border:none;cursor:pointer;
+            background:linear-gradient(135deg,#3BB4EC,#0e86b8);
+            color:#ffffff;font-size:15px;font-weight:800;
+            padding:15px 28px;border-radius:14px;
+            box-shadow:0 10px 24px rgba(14,134,184,.40),0 0 26px rgba(59,180,236,.35);
+            transition:transform .2s ease,filter .2s ease,box-shadow .2s ease;
+          }
+          .ld-install-btn:hover{transform:translateY(-2px);filter:brightness(1.07);}
+          .ld-install-btn:active{transform:scale(.98);}
+          .ld-install-btn svg{width:19px;height:19px;flex:0 0 19px;}
+          .ld-install-btn.ld-install-done{
+            background:rgba(255,255,255,.08);
+            border:1px solid rgba(59,180,236,.55);
+            color:#8fd8f8;cursor:default;box-shadow:none;
+          }
+          .ld-install-btn.ld-install-done:hover{transform:none;filter:none;}
+          @media (max-width:860px){
+            .ld-install{margin:18px 12px 8px;}
+            .ld-install-inner{flex-direction:column;text-align:center;gap:18px;padding:26px 22px;}
+            .ld-install-logo{width:76px;height:76px;border-radius:20px;}
+            .ld-install-logo img{width:56px;height:56px;}
+            .ld-install-copy h2{font-size:22px;}
+            .ld-install-copy p{font-size:14px;}
+            .ld-install-btn{width:100%;max-width:340px;justify-content:center;}
+          }
+          @media (prefers-reduced-motion:reduce){
+            .ld-install-inner::before,.ld-install-glow{animation:none;}
+            .ld-install-logo{transition:none;}
+          }
+        </style>
+        <div class="ld-install-inner">
+          <div class="ld-install-glow" aria-hidden="true"></div>
+          <div class="ld-install-logo">
+            <img src="./images/assets/favicon.png" alt="Luma Deals app logo" width="66" height="66" loading="lazy">
+          </div>
+          <div class="ld-install-copy">
+            <h2 data-translate="installTitle">Take Luma Deals Everywhere!</h2>
+            <p data-translate="installSubtitle">Install our app for a faster and smoother shopping experience.</p>
+            <div class="ld-install-ios" id="ld-install-ios" hidden>
+              <p>To install on iPhone/iPad: tap the <strong>Share</strong> button in Safari, then choose <strong>Add to Home Screen</strong>.</p>
+            </div>
+            <p class="ld-install-status" id="ld-install-status" role="status" aria-live="polite"></p>
+          </div>
+          <button type="button" class="ld-install-btn" id="ld-install-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+            <span data-translate="installAppButton">Install Luma Deals App</span>
+          </button>
+        </div>
+        <script>
+          (function () {
+            var btn = document.getElementById('ld-install-btn');
+            var status = document.getElementById('ld-install-status');
+            var iosBox = document.getElementById('ld-install-ios');
+            if (!btn || !status) return;
+
+            var ua = navigator.userAgent || '';
+            var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            var isStandalone =
+              (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+              window.navigator.standalone === true;
+
+            function setInstalled(message) {
+              btn.disabled = true;
+              btn.classList.add('ld-install-done');
+              btn.innerHTML =
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' +
+                '<span>App Installed</span>';
+              if (iosBox) iosBox.hidden = true;
+              if (message) status.textContent = message;
+            }
+
+            /* Already running as the installed app: show the installed
+               state instead of asking again. */
+            if (isStandalone) { setInstalled(''); return; }
+
+            /* Capture the real install prompt (the existing header pill
+               captures it too; both point at the same browser event). */
+            window.addEventListener('beforeinstallprompt', function (e) {
+              e.preventDefault();
+              window.__ldInstallPrompt = e;
+            });
+
+            /* Confirmation ONLY from the real appinstalled event. */
+            window.addEventListener('appinstalled', function () {
+              window.__ldInstallPrompt = null;
+              try { deferredPrompt = null; } catch (err) {}
+              var old = document.getElementById('installButton');
+              if (old) old.style.display = 'none';
+              setInstalled('You are all set — Luma Deals is now on your home screen. Thank you!');
+            });
+
+            if (isIOS && iosBox) iosBox.hidden = false;
+
+            btn.addEventListener('click', function () {
+              if (isIOS) {
+                if (iosBox) {
+                  iosBox.hidden = false;
+                  iosBox.classList.remove('ld-install-pulse');
+                  void iosBox.offsetWidth;
+                  iosBox.classList.add('ld-install-pulse');
+                }
+                return;
+              }
+              var promptEvent = window.__ldInstallPrompt || null;
+              if (!promptEvent) {
+                try { promptEvent = deferredPrompt || null; } catch (err) { promptEvent = null; }
+              }
+              if (!promptEvent) {
+                status.textContent = 'Installation is not available in this browser right now. On Android, open the browser menu and tap "Install app" or "Add to Home screen".';
+                return;
+              }
+              promptEvent.prompt();
+              promptEvent.userChoice.then(function (choice) {
+                window.__ldInstallPrompt = null;
+                try { deferredPrompt = null; } catch (err) {}
+                if (choice && choice.outcome === 'accepted') {
+                  status.textContent = 'Installing…';
+                  setTimeout(function () {
+                    if (!btn.classList.contains('ld-install-done') &&
+                        status.textContent === 'Installing…') {
+                      status.textContent = '';
+                    }
+                  }, 20000);
+                } else {
+                  status.textContent = 'No problem — you can install the app anytime from here.';
+                }
+              }).catch(function () {
+                window.__ldInstallPrompt = null;
+                status.textContent = 'Installation is not available right now. Please try again from your browser menu.';
+              });
+            });
+          })();
+        </script>
       </section>
 
       <!-- PREMIUM HERO BANNER: real Luma Deals products, real image URLs, real prices -->
@@ -6674,160 +6900,62 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
           }
         }
       } catch (e) { /* best sellers strip must never break the page */ }
-      /* DEAL OF THE DAY — automatic daily rotation (2026-12-11).
-         One spotlight product, same design as before; only the selection
-         and timing changed:
-         - Pool: live (approved or legacy), in-stock products with a
-           genuine discount (oldPrice > price), minus any the admin
-           excluded (dealExcluded). If none are discounted, any eligible
-           product is used; if none are eligible, the section hides
-           itself instead of leaving an empty box.
-         - Admin pin: a product with dealPinned=true is shown (several
-           pinned products rotate daily among themselves). Exclusion
-           always wins over pinning.
-         - Rotation: the pool is shuffled deterministically per cycle
-           (hash of product id + cycle number) and one product is taken
-           per day, so every product gets its day and the same product
-           never shows two days in a row. The day is the Pakistan (PKT,
-           UTC+5) calendar day, so the deal changes at 12:00 AM PKT for
-           every visitor; an open page re-renders itself at midnight.
-         - Prices, discount and savings are computed live from the
-           catalog — never invented. No extra Firebase reads: selection
-           runs on the already-loaded window.products. */
+      /* DEAL OF THE DAY (additive, 2026-11-10): one spotlight product + a live
+         countdown to midnight, rendered once per catalog version into
+         #deal-of-the-day-inner. The product rotates daily: the pool is the top 7
+         by real discount, picked by day-of-year, so a new deal shows every day.
+         Prices, discount and savings are computed live from the catalog. */
       try {
-        if (typeof window.ldRenderDealOfTheDay !== 'function') {
-          window.ldRenderDealOfTheDay = function () {
-            var box = document.getElementById('deal-of-the-day-inner');
-            var section = document.getElementById('deal-of-the-day');
-            if (!box || !window.products || window.products.length === 0) return;
-
-            function pktDayIndex(ms) { return Math.floor((ms + 5 * 3600000) / 86400000); }
-            function hash(str) {
-              var h = 0x811c9dc5;
-              for (var i = 0; i < str.length; i++) {
-                h ^= str.charCodeAt(i);
-                h = (h * 0x01000193) >>> 0;
-              }
-              return h >>> 0;
-            }
-            function eligible(p) {
-              return !!p &&
-                p.status !== 'pending' && p.status !== 'rejected' &&
-                p.dealExcluded !== true &&
-                Number(p.price) > 0 &&
-                Number(p.stock) > 0;
-            }
-            function orderForCycle(pool, cycle) {
-              return pool.slice().sort(function (a, b) {
-                var ha = hash(String(a.id) + ':' + cycle);
-                var hb = hash(String(b.id) + ':' + cycle);
-                if (ha !== hb) return ha - hb;
-                return String(a.id) < String(b.id) ? -1 : 1;
-              });
-            }
-            function pickForDay(pool, dayIndex) {
-              var n = pool.length;
-              if (n === 1) return pool[0];
-              if (n === 2) {
-                var two = pool.slice().sort(function (a, b) {
-                  return String(a.id) < String(b.id) ? -1 : 1;
-                });
-                return two[dayIndex % 2];
-              }
-              var cycle = Math.floor(dayIndex / n);
-              var pos = dayIndex - cycle * n;
-              var order = orderForCycle(pool, cycle);
-              /* Cycle boundary: if this cycle would open with the product
-                 that closed the previous cycle, swap the first two so the
-                 same product never shows two days in a row. */
-              var prevLast = orderForCycle(pool, cycle - 1)[n - 1];
-              if (String(order[0].id) === String(prevLast.id)) {
-                var t = order[0]; order[0] = order[1]; order[1] = t;
-              }
-              return order[pos];
-            }
-
-            var poolAll = window.products.filter(eligible);
-            var poolDisc = poolAll.filter(function (p) {
-              return Number(p.oldPrice) > Number(p.price);
-            });
-            var pool = poolDisc.length > 0 ? poolDisc : poolAll;
-            var dayIndex = pktDayIndex(Date.now());
-            var pinned = pool.filter(function (p) { return p.dealPinned === true; });
-            var deal = null;
-            if (pinned.length > 0) {
-              var pinnedSorted = pinned.slice().sort(function (a, b) {
-                return String(a.id) < String(b.id) ? -1 : 1;
-              });
-              deal = pinnedSorted[dayIndex % pinnedSorted.length];
-            } else if (pool.length > 0) {
-              deal = pickForDay(pool, dayIndex);
-            }
-
-            window.__ldDealDayIndex = dayIndex;
-
-            if (!deal) {
-              box.innerHTML = '';
-              if (section) section.style.display = 'none';
-              return;
-            }
-            if (section) section.style.display = '';
-
-            var hasDisc = Number(deal.oldPrice) > Number(deal.price);
-            var disc = hasDisc ? Math.round((Number(deal.oldPrice) - Number(deal.price)) / Number(deal.oldPrice) * 100) : 0;
-            var save = hasDisc ? Math.round(Number(deal.oldPrice) - Number(deal.price)) : 0;
-            var img = (typeof ldImg === 'function')
-              ? ldImg(deal.img || deal.image || (deal.images && deal.images[0]) || '', 600)
-              : (deal.img || '');
-            var idJson = JSON.stringify(deal.id);
-            var name = String(deal.name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-            box.innerHTML =
-              '<div class="ld-deal-img"><img src="' + String(img).replace(/"/g, '&quot;') + '" alt="' + name + '"></div>' +
+        var __ldDealBox = document.getElementById('deal-of-the-day-inner');
+        if (__ldDealBox && window.products && window.products.length > 0 && window.__ldDealSig !== window.__ldProductsSignature) {
+          window.__ldDealSig = window.__ldProductsSignature;
+          var __ldPool = window.products.filter(function (p) { return p && Number(p.price) > 0 && Number(p.oldPrice) > Number(p.price); })
+            .map(function (p) { return { p: p, d: (Number(p.oldPrice) - Number(p.price)) / Number(p.oldPrice) }; })
+            .sort(function (a, b) { return b.d - a.d; })
+            .slice(0, 7)
+            .map(function (x) { return x.p; });
+          if (__ldPool.length > 0) {
+            var __ldNow = new Date();
+            var __ldDayNum = Math.floor((__ldNow - new Date(__ldNow.getFullYear(), 0, 0)) / 86400000);
+            var __ldDeal = __ldPool[__ldDayNum % __ldPool.length];
+            var __ldDisc = Math.round((Number(__ldDeal.oldPrice) - Number(__ldDeal.price)) / Number(__ldDeal.oldPrice) * 100);
+            var __ldSave = Math.round(Number(__ldDeal.oldPrice) - Number(__ldDeal.price));
+            var __ldImg = (typeof ldImg === 'function') ? ldImg(__ldDeal.img || __ldDeal.image || (__ldDeal.images && __ldDeal.images[0]) || '', 600) : (__ldDeal.img || '');
+            var __ldId = JSON.stringify(__ldDeal.id);
+            var __ldName = String(__ldDeal.name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            __ldDealBox.innerHTML =
+              '<div class="ld-deal-img"><img src="' + String(__ldImg).replace(/"/g, '&quot;') + '" alt="' + __ldName + '"></div>' +
               '<div class="ld-deal-info">' +
                 '<span class="ld-deal-badge" data-translate="dealOfTheDay">DEAL OF THE DAY</span>' +
-                (hasDisc ? '<span class="ld-deal-save"><span data-translate="save">Save</span> Rs ' + save + '</span>' : '') +
-                '<h3>' + name + '</h3>' +
-                '<div class="ld-deal-price"><span class="ld-deal-now">Rs ' + Number(deal.price) + '</span>' +
-                (hasDisc
-                  ? '<span class="ld-deal-was">Rs ' + Number(deal.oldPrice) + '</span>' +
-                    '<span class="ld-deal-off">' + disc + '% OFF</span>'
-                  : '') +
-                '</div>' +
+                '<span class="ld-deal-save"><span data-translate="save">Save</span> Rs ' + __ldSave + '</span>' +
+                '<h3>' + __ldName + '</h3>' +
+                '<div class="ld-deal-price"><span class="ld-deal-now">Rs ' + Number(__ldDeal.price) + '</span>' +
+                '<span class="ld-deal-was">Rs ' + Number(__ldDeal.oldPrice) + '</span>' +
+                '<span class="ld-deal-off">' + __ldDisc + '% OFF</span></div>' +
                 '<div class="ld-deal-count"><span class="ld-deal-count-label" data-translate="hurryDealEnds">Hurry &mdash; deal ends tonight</span>' +
                 '<div class="ld-deal-timer"><div class="ld-deal-t"><b id="ld-deal-hh">00</b><span data-translate="hours">Hours</span></div><span>:</span>' +
                 '<div class="ld-deal-t"><b id="ld-deal-mm">00</b><span data-translate="minutes">Minutes</span></div><span>:</span>' +
                 '<div class="ld-deal-t"><b id="ld-deal-ss">00</b><span data-translate="seconds">Seconds</span></div></div></div>' +
-                '<button class="ld-deal-btn" data-translate="shopNow" onclick="showProductDetail(' + idJson + ')">Shop Now &rarr;</button>' +
+                '<button class="ld-deal-btn" data-translate="shopNow" onclick="showProductDetail(' + __ldId + ')">Shop Now &rarr;</button>' +
                 '<span class="ld-deal-note">A new deal every day &mdash; check back tomorrow.</span>' +
               '</div>';
-
-            /* Countdown to 12:00 AM PKT; at midnight the new day's deal
-               renders itself without a reload. One shared interval. */
-            if (window.__ldDealTimer) clearInterval(window.__ldDealTimer);
-            var tick = function () {
-              var now = Date.now();
-              if (pktDayIndex(now) !== window.__ldDealDayIndex) {
-                window.ldRenderDealOfTheDay();
-                return;
+            (function(){
+              function tick(){
+                var n = new Date();
+                var end = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 0);
+                var s = Math.max(0, Math.floor((end - n) / 1000));
+                var hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
+                var hEl = document.getElementById('ld-deal-hh'),
+                    mEl = document.getElementById('ld-deal-mm'),
+                    sEl = document.getElementById('ld-deal-ss');
+                if(hEl) hEl.textContent = (hh < 10 ? '0' : '') + hh;
+                if(mEl) mEl.textContent = (mm < 10 ? '0' : '') + mm;
+                if(sEl) sEl.textContent = (ss < 10 ? '0' : '') + ss;
               }
-              var nextMidnight = (window.__ldDealDayIndex + 1) * 86400000 - 5 * 3600000;
-              var s = Math.max(0, Math.floor((nextMidnight - now) / 1000));
-              var hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
-              var hEl = document.getElementById('ld-deal-hh'),
-                  mEl = document.getElementById('ld-deal-mm'),
-                  sEl = document.getElementById('ld-deal-ss');
-              if (hEl) hEl.textContent = (hh < 10 ? '0' : '') + hh;
-              if (mEl) mEl.textContent = (mm < 10 ? '0' : '') + mm;
-              if (sEl) sEl.textContent = (ss < 10 ? '0' : '') + ss;
-            };
-            tick();
-            window.__ldDealTimer = setInterval(tick, 1000);
-          };
-        }
-        if (window.products && window.products.length > 0 &&
-            window.__ldDealSig !== window.__ldProductsSignature) {
-          window.__ldDealSig = window.__ldProductsSignature;
-          window.ldRenderDealOfTheDay();
+              tick();
+              setInterval(tick, 1000);
+            })();
+          }
         }
       } catch (e) { /* deal of the day must never break the page */ }
       /* SHOP BY CATEGORY SHOWCASE (additive, 2026-11-10): visual photo tiles
@@ -9434,6 +9562,9 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         minutes: "Minutes",
         seconds: "Seconds",
         hurryDealEnds: "Hurry — deal ends tonight",
+        installTitle: "Take Luma Deals Everywhere!",
+        installSubtitle: "Install our app for a faster and smoother shopping experience.",
+        installAppButton: "Install Luma Deals App",
         featuredProducts: "Featured Products",
         topSavings: "TOP SAVINGS",
         shopByCategory: "Shop by Category",
@@ -9519,6 +9650,9 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         minutes: "منٹ",
         seconds: "سیکنڈ",
         hurryDealEnds: "جلدی کریں — ڈیل آج رات ختم ہو رہی ہے",
+        installTitle: "لوما ڈیلز کو ہر جگہ لے جائیں!",
+        installSubtitle: "تیز اور ہموار خریداری کے تجربے کے لیے ہماری ایپ انسٹال کریں۔",
+        installAppButton: "لوما ڈیلز ایپ انسٹال کریں",
         featuredProducts: "نمایاں مصنوعات",
         topSavings: "بہترین بچت",
         shopByCategory: "زمرے کے لحاظ سے خریداری کریں",
