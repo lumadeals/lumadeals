@@ -1157,11 +1157,6 @@
       position:relative;
       width:min(74vw,308px);aspect-ratio:1/1;
       transform:translateY(11%);
-      animation:ldSplashStage 2.4s cubic-bezier(.22,1,.36,1) both;
-    }
-    @keyframes ldSplashStage{
-      from{transform:translateY(11%) scale(.965);}
-      to{transform:translateY(11%) scale(1);}
     }
     .ld-splash-layer{
       position:absolute;inset:0;width:100%;height:100%;
@@ -1171,71 +1166,55 @@
     /* 1) bag + handle (original pixels, text clipped away) falls in */
     .ld-splash-bag-wrap{
       position:absolute;inset:0;
-      animation:ldSplashFall 1.05s linear both;
+      animation:ldSplashFall 1s linear both;
       will-change:transform;
     }
     @keyframes ldSplashFall{
-      0%{transform:translateY(-54vh) rotate(-2deg) scale(.99,1.02);opacity:0;animation-timing-function:cubic-bezier(.55,.06,.85,.45);}
-      8%{opacity:1;}
-      52%{transform:translateY(0) rotate(.4deg) scale(1.035,.925);animation-timing-function:cubic-bezier(.25,.8,.35,1);}
-      66%{transform:translateY(-4.6%) rotate(-.5deg) scale(.994,1.016);animation-timing-function:cubic-bezier(.55,.06,.85,.45);}
-      78%{transform:translateY(0) rotate(.2deg) scale(1.014,.984);animation-timing-function:cubic-bezier(.25,.8,.35,1);}
-      87%{transform:translateY(-1.5%) rotate(-.15deg) scale(1,1.005);animation-timing-function:cubic-bezier(.55,.06,.85,.45);}
-      94%{transform:translateY(0) rotate(0deg) scale(1.004,.997);}
-      100%{transform:translateY(0) rotate(0deg) scale(1,1);opacity:1;}
+      0%{transform:translateY(-54vh) scale(1,1);opacity:0;animation-timing-function:cubic-bezier(.5,.05,.8,.4);}
+      10%{opacity:1;}
+      55%{transform:translateY(0) scale(1.02,.97);animation-timing-function:cubic-bezier(.25,.8,.35,1);}
+      70%{transform:translateY(-3.6%) scale(.997,1.008);animation-timing-function:cubic-bezier(.5,.05,.8,.4);}
+      82%{transform:translateY(0) scale(1.008,.992);animation-timing-function:cubic-bezier(.25,.8,.35,1);}
+      91%{transform:translateY(-1.2%) scale(1,1.003);animation-timing-function:cubic-bezier(.5,.05,.8,.4);}
+      100%{transform:translateY(0) scale(1,1);opacity:1;}
     }
     .ld-splash-bag{
       clip-path:inset(17.8% 34.3% 48.4% 34.2%);
-      filter:drop-shadow(0 22px 26px rgba(18,55,85,.20)) drop-shadow(0 6px 10px rgba(18,55,85,.16));
+      filter:drop-shadow(0 14px 18px rgba(20,60,90,.20));
     }
-    .ld-splash-sheen{
-      position:absolute;left:38.5%;top:33%;width:23%;height:17%;
-      border-radius:16%;overflow:hidden;pointer-events:none;
-    }
-    .ld-splash-sheen::before{
-      content:"";position:absolute;inset:0;
-      background:linear-gradient(125deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.08) 40%,rgba(255,255,255,0) 65%);
-    }
-    .ld-splash-sheen::after{
-      content:"";position:absolute;top:-25%;bottom:-25%;left:-80%;width:42%;
-      background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);
-      transform:skewX(-18deg);
-      animation:ldSplashSheen 1.15s cubic-bezier(.4,0,.2,1) 1.05s both;
-    }
-    @keyframes ldSplashSheen{from{left:-80%;}to{left:135%;}}
     /* flat bag-blue patch hiding the printed checkmark until it draws */
     .ld-splash-patch{
       position:absolute;left:42.2%;top:34.1%;width:15.6%;height:11.3%;
       background:#48B3F9;border-radius:18%;
-      animation:ldSplashPatchOut .2s ease 1.4s both;
+      animation:ldSplashPatchOut .18s ease 1.36s both;
     }
     @keyframes ldSplashPatchOut{to{opacity:0;}}
     /* 2) checkmark drawing along its original centreline */
     .ld-splash-check{
       position:absolute;inset:0;width:100%;height:100%;
-      filter:drop-shadow(0 3px 4px rgba(10,70,110,.28));
+      filter:drop-shadow(0 2px 3px rgba(10,70,110,.25));
     }
     .ld-splash-check path{
       fill:none;stroke:#FFFFFF;stroke-width:23;
       stroke-linecap:round;stroke-linejoin:round;
       stroke-dasharray:190;stroke-dashoffset:190;
-      animation:ldSplashDraw .52s cubic-bezier(.7,0,.25,1) .92s both;
+      animation:ldSplashDraw .5s cubic-bezier(.65,0,.35,1) .9s both;
     }
     @keyframes ldSplashDraw{to{stroke-dashoffset:0;}}
     /* soft ground shadow that grows as the bag lands */
     .ld-splash-shadow{
-      position:absolute;left:50%;top:51.6%;width:38%;height:5%;
+      position:absolute;left:50%;top:51.5%;width:34%;height:4.2%;
       transform:translateX(-50%) scaleX(.45);
-      background:radial-gradient(ellipse,rgba(15,45,70,.36) 0%,rgba(15,45,70,.12) 45%,rgba(15,45,70,0) 70%);
+      background:radial-gradient(ellipse,rgba(15,45,70,.30) 0%,rgba(15,45,70,0) 68%);
       filter:blur(3px);opacity:0;
-      animation:ldSplashShadow 1.05s linear both;
+      animation:ldSplashShadow 1s linear both;
     }
     @keyframes ldSplashShadow{
-      0%{transform:translateX(-50%) scaleX(.34);opacity:0;animation-timing-function:cubic-bezier(.55,.06,.85,.45);}
-      52%{transform:translateX(-50%) scaleX(1.06);opacity:1;animation-timing-function:cubic-bezier(.25,.8,.35,1);}
-      66%{transform:translateX(-50%) scaleX(.84);opacity:.72;animation-timing-function:cubic-bezier(.55,.06,.85,.45);}
-      78%{transform:translateX(-50%) scaleX(1.02);opacity:.98;animation-timing-function:cubic-bezier(.25,.8,.35,1);}
-      87%{transform:translateX(-50%) scaleX(.93);opacity:.88;}
+      0%{transform:translateX(-50%) scaleX(.38);opacity:0;animation-timing-function:cubic-bezier(.5,.05,.8,.4);}
+      55%{transform:translateX(-50%) scaleX(1.03);opacity:1;animation-timing-function:cubic-bezier(.25,.8,.35,1);}
+      70%{transform:translateX(-50%) scaleX(.88);opacity:.8;animation-timing-function:cubic-bezier(.5,.05,.8,.4);}
+      82%{transform:translateX(-50%) scaleX(1);opacity:.97;animation-timing-function:cubic-bezier(.25,.8,.35,1);}
+      91%{transform:translateX(-50%) scaleX(.95);opacity:.9;}
       100%{transform:translateX(-50%) scaleX(.98);opacity:.95;}
     }
     .ld-splash-fallback{
@@ -1256,7 +1235,6 @@
       <div class="ld-splash-shadow"></div>
       <div class="ld-splash-bag-wrap">
         <img class="ld-splash-layer ld-splash-bag" src="./images/assets/favicon.png" alt="">
-        <div class="ld-splash-sheen"></div>
         <div class="ld-splash-patch"></div>
         <svg class="ld-splash-check" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M447 406 L493 442 L577 364"/></svg>
       </div>
@@ -7264,7 +7242,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
   /* Sequence: fall+bounce .78s -> checkmark draw -> wordmark reveal ->
      brief hold -> fade to homepage. Page loads beneath the overlay. */
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var holdMs = reduced ? 700 : 2250;
+  var holdMs = reduced ? 700 : 2050;
   setTimeout(function () {
     splash.classList.add('ld-splash-out');
     setTimeout(function () { splash.remove(); }, 460);
