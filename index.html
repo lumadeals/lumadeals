@@ -2002,26 +2002,32 @@
         <div class="ld-deal-day-inner" id="deal-of-the-day-inner"></div>
       </section>
 
-      <!-- INSTALL APP BANNER (2026-12-11): premium glass banner wired to the
-           real PWA install flow (existing manifest.json + sw.js). Uses
-           beforeinstallprompt where supported; iPhone/iPad gets Share ->
-           Add to Home Screen instructions; the installed state only ever
-           shows from display-mode detection or the real appinstalled
-           event — never a fake success message. -->
+      <!-- INSTALL APP BANNER (2026-12-11): compact premium 3D/glass banner
+           wired to the real PWA install flow (existing manifest.json +
+           sw.js). Uses beforeinstallprompt where supported; iPhone/iPad
+           gets Share -> Add to Home Screen instructions; the installed
+           state only ever shows from display-mode detection or the real
+           appinstalled event — never a fake success message. -->
       <section class="ld-install" id="ld-install-banner" aria-label="Install the Luma Deals app">
         <style id="ld-install-css">
-          .ld-install{margin:26px 50px 8px;}
+          .ld-install{margin:22px 50px 16px;perspective:1200px;}
           .ld-install-inner{
-            position:relative;overflow:hidden;
-            display:flex;align-items:center;gap:26px;
-            padding:30px 34px;border-radius:24px;
-            background:linear-gradient(120deg,#14171A 0%,#182026 55%,#0d2b3a 100%);
-            border:1px solid rgba(59,180,236,.35);
-            box-shadow:0 18px 40px rgba(10,30,45,.35),inset 0 1px 0 rgba(255,255,255,.08),0 0 42px rgba(59,180,236,.20);
+            position:relative;
+            display:flex;align-items:center;gap:20px;
+            padding:20px 26px;border-radius:20px;
+            transform-style:preserve-3d;
+            transition:transform .3s ease;
+            will-change:transform;
           }
-          .ld-install-inner::before{
+          .ld-install-bg{
+            position:absolute;inset:0;border-radius:20px;overflow:hidden;
+            background:linear-gradient(120deg,#14171A 0%,#182026 55%,#0d2b3a 100%);
+            border:1px solid rgba(59,180,236,.40);
+            box-shadow:0 24px 44px -12px rgba(8,25,38,.55),0 10px 18px rgba(8,25,38,.35),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.55),0 0 34px rgba(59,180,236,.18);
+          }
+          .ld-install-bg::before{
             content:"";position:absolute;inset:0;pointer-events:none;
-            background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.09) 48%,transparent 62%);
+            background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.10) 48%,transparent 62%);
             transform:translateX(-120%);
             animation:ldInstallSheen 7s ease-in-out infinite;
           }
@@ -2029,103 +2035,148 @@
             0%,55%{transform:translateX(-120%);}
             85%,100%{transform:translateX(120%);}
           }
+          .ld-install-glare{
+            position:absolute;inset:0;pointer-events:none;opacity:0;
+            transition:opacity .3s ease;
+          }
           .ld-install-glow{
-            position:absolute;width:340px;height:340px;border-radius:50%;
-            right:-90px;top:-150px;pointer-events:none;
-            background:radial-gradient(circle,rgba(59,180,236,.45) 0%,rgba(59,180,236,0) 65%);
+            position:absolute;width:300px;height:300px;border-radius:50%;
+            right:-80px;top:-140px;pointer-events:none;
+            background:radial-gradient(circle,rgba(59,180,236,.50) 0%,rgba(59,180,236,0) 65%);
             filter:blur(6px);
             animation:ldInstallFloat 6s ease-in-out infinite;
           }
           .ld-install-glow::after{
-            content:"";position:absolute;width:200px;height:200px;border-radius:50%;
-            left:-420px;top:230px;
-            background:radial-gradient(circle,rgba(59,180,236,.30) 0%,rgba(59,180,236,0) 65%);
+            content:"";position:absolute;width:180px;height:180px;border-radius:50%;
+            left:-380px;top:200px;
+            background:radial-gradient(circle,rgba(59,180,236,.32) 0%,rgba(59,180,236,0) 65%);
           }
           @keyframes ldInstallFloat{
             0%,100%{transform:translateY(0);}
-            50%{transform:translateY(16px);}
+            50%{transform:translateY(14px);}
+          }
+          .ld-install-chip{
+            position:absolute;z-index:3;width:36px;height:36px;border-radius:12px;
+            display:flex;align-items:center;justify-content:center;color:#8fd8f8;
+            background:rgba(255,255,255,.10);
+            border:1px solid rgba(255,255,255,.24);
+            box-shadow:0 14px 24px rgba(0,0,0,.40),inset 0 1px 0 rgba(255,255,255,.30);
+            backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+            transform:translateZ(64px);
+            pointer-events:none;
+          }
+          .ld-install-chip svg{width:18px;height:18px;}
+          .ld-install-chip-a{top:-14px;right:26px;animation:ldInstallChipA 5s ease-in-out infinite;}
+          .ld-install-chip-b{bottom:-14px;left:26px;animation:ldInstallChipB 6s ease-in-out infinite;}
+          @keyframes ldInstallChipA{
+            0%,100%{transform:translateZ(64px) translateY(0) rotate(-6deg);}
+            50%{transform:translateZ(64px) translateY(-6px) rotate(4deg);}
+          }
+          @keyframes ldInstallChipB{
+            0%,100%{transform:translateZ(64px) translateY(0) rotate(5deg);}
+            50%{transform:translateZ(64px) translateY(6px) rotate(-4deg);}
           }
           .ld-install-logo{
-            position:relative;flex:0 0 auto;width:88px;height:88px;
+            position:relative;z-index:2;flex:0 0 auto;width:64px;height:64px;
             display:flex;align-items:center;justify-content:center;
-            border-radius:24px;
-            background:rgba(255,255,255,.08);
-            border:1px solid rgba(255,255,255,.20);
-            box-shadow:0 14px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);
+            border-radius:18px;
+            background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
+            border:1px solid rgba(255,255,255,.26);
+            box-shadow:0 18px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -6px 12px rgba(0,0,0,.25);
             backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-            transform:perspective(600px) rotateY(-8deg) rotateX(4deg);
+            transform:translateZ(48px) perspective(500px) rotateY(-14deg) rotateX(6deg);
             transition:transform .35s ease;
           }
           .ld-install-inner:hover .ld-install-logo{
-            transform:perspective(600px) rotateY(0deg) rotateX(0deg) translateY(-3px);
+            transform:translateZ(56px) perspective(500px) rotateY(0deg) rotateX(0deg) translateY(-3px);
           }
           .ld-install-logo img{
-            width:66px;height:66px;object-fit:contain;display:block;
-            filter:drop-shadow(0 6px 14px rgba(59,180,236,.45));
+            width:48px;height:48px;object-fit:contain;display:block;
+            filter:drop-shadow(0 6px 14px rgba(59,180,236,.50));
           }
-          .ld-install-copy{position:relative;flex:1;min-width:0;}
+          .ld-install-copy{position:relative;z-index:2;flex:1;min-width:0;transform:translateZ(30px);}
           .ld-install-copy h2{
-            margin:0 0 8px;color:#ffffff;font-size:26px;font-weight:800;line-height:1.25;
+            margin:0 0 4px;color:#ffffff;font-size:20px !important;font-weight:800;line-height:1.25;
+            text-shadow:0 2px 10px rgba(0,0,0,.45);
           }
           .ld-install-copy p{
-            margin:0;color:rgba(255,255,255,.78);font-size:15px;line-height:1.55;
+            margin:0;color:rgba(255,255,255,.78);font-size:13.5px !important;line-height:1.5;
           }
           .ld-install-status{
-            margin-top:10px;color:#8fd8f8;font-size:13px;font-weight:600;line-height:1.5;
+            margin-top:8px;color:#8fd8f8;font-size:12.5px !important;font-weight:600;line-height:1.5;
           }
           .ld-install-status:empty{display:none;}
           .ld-install-ios{
-            margin-top:14px;padding:12px 16px;border-radius:14px;
+            margin-top:10px;padding:10px 14px;border-radius:12px;
             background:rgba(255,255,255,.07);
             border:1px solid rgba(255,255,255,.16);
             backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
           }
-          .ld-install-ios p{color:rgba(255,255,255,.88);font-size:13.5px;}
+          .ld-install-ios p{color:rgba(255,255,255,.88);font-size:13px !important;}
           .ld-install-ios strong{color:#8fd8f8;}
-          .ld-install-ios.ld-install-pulse{
-            animation:ldInstallPulse .9s ease;
-          }
+          .ld-install-ios.ld-install-pulse{animation:ldInstallPulse .9s ease;}
           @keyframes ldInstallPulse{
             0%{box-shadow:0 0 0 0 rgba(59,180,236,.55);}
             100%{box-shadow:0 0 0 14px rgba(59,180,236,0);}
           }
           .ld-install-btn{
-            position:relative;flex:0 0 auto;
-            display:inline-flex;align-items:center;gap:10px;
+            position:relative;z-index:2;flex:0 0 auto;
+            display:inline-flex;align-items:center;gap:9px;
             border:none;cursor:pointer;
-            background:linear-gradient(135deg,#3BB4EC,#0e86b8);
-            color:#ffffff;font-size:15px;font-weight:800;
-            padding:15px 28px;border-radius:14px;
-            box-shadow:0 10px 24px rgba(14,134,184,.40),0 0 26px rgba(59,180,236,.35);
-            transition:transform .2s ease,filter .2s ease,box-shadow .2s ease;
+            background:linear-gradient(180deg,#4fc0f2 0%,#3BB4EC 45%,#0e86b8 100%);
+            color:#ffffff;font-size:14px !important;font-weight:800;
+            padding:12px 22px;border-radius:12px;
+            box-shadow:0 6px 0 #0a6d96,0 16px 26px rgba(14,134,184,.45),0 0 24px rgba(59,180,236,.35),inset 0 1px 0 rgba(255,255,255,.45);
+            transform:translateZ(40px);
+            transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
           }
-          .ld-install-btn:hover{transform:translateY(-2px);filter:brightness(1.07);}
-          .ld-install-btn:active{transform:scale(.98);}
-          .ld-install-btn svg{width:19px;height:19px;flex:0 0 19px;}
+          .ld-install-btn:hover{
+            transform:translateZ(40px) translateY(-2px);filter:brightness(1.07);
+            box-shadow:0 8px 0 #0a6d96,0 20px 30px rgba(14,134,184,.50),0 0 30px rgba(59,180,236,.45),inset 0 1px 0 rgba(255,255,255,.45);
+          }
+          .ld-install-btn:active{
+            transform:translateZ(40px) translateY(4px);
+            box-shadow:0 2px 0 #0a6d96,0 8px 16px rgba(14,134,184,.40),inset 0 1px 0 rgba(255,255,255,.45);
+          }
+          .ld-install-btn svg{width:17px;height:17px;flex:0 0 17px;}
           .ld-install-btn.ld-install-done{
             background:rgba(255,255,255,.08);
             border:1px solid rgba(59,180,236,.55);
             color:#8fd8f8;cursor:default;box-shadow:none;
           }
-          .ld-install-btn.ld-install-done:hover{transform:none;filter:none;}
+          .ld-install-btn.ld-install-done:hover{transform:translateZ(40px);filter:none;box-shadow:none;}
           @media (max-width:860px){
-            .ld-install{margin:18px 12px 8px;}
-            .ld-install-inner{flex-direction:column;text-align:center;gap:18px;padding:26px 22px;}
-            .ld-install-logo{width:76px;height:76px;border-radius:20px;}
-            .ld-install-logo img{width:56px;height:56px;}
-            .ld-install-copy h2{font-size:22px;}
-            .ld-install-copy p{font-size:14px;}
-            .ld-install-btn{width:100%;max-width:340px;justify-content:center;}
+            .ld-install{margin:24px 12px 18px;}
+            .ld-install-inner{flex-wrap:wrap;gap:14px;padding:16px 18px;border-radius:18px;}
+            .ld-install-bg{border-radius:18px;}
+            .ld-install-logo{width:52px;height:52px;border-radius:15px;}
+            .ld-install-logo img{width:40px;height:40px;}
+            .ld-install-copy h2{font-size:17px !important;}
+            .ld-install-copy p{font-size:12.5px !important;}
+            .ld-install-btn{flex:1 1 100%;justify-content:center;padding:11px 18px;font-size:13.5px !important;}
+            .ld-install-chip{width:30px;height:30px;border-radius:10px;}
+            .ld-install-chip svg{width:15px;height:15px;}
+            .ld-install-chip-a{top:-12px;right:16px;}
+            .ld-install-chip-b{bottom:-12px;left:16px;}
           }
           @media (prefers-reduced-motion:reduce){
-            .ld-install-inner::before,.ld-install-glow{animation:none;}
-            .ld-install-logo{transition:none;}
+            .ld-install-bg::before,.ld-install-glow,.ld-install-chip-a,.ld-install-chip-b{animation:none;}
+            .ld-install-inner,.ld-install-logo{transition:none;}
           }
         </style>
-        <div class="ld-install-inner">
-          <div class="ld-install-glow" aria-hidden="true"></div>
+        <div class="ld-install-inner" id="ld-install-inner">
+          <div class="ld-install-bg" aria-hidden="true">
+            <div class="ld-install-glow"></div>
+            <div class="ld-install-glare" id="ld-install-glare"></div>
+          </div>
+          <div class="ld-install-chip ld-install-chip-a" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+          </div>
+          <div class="ld-install-chip ld-install-chip-b" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h15l-1.5 9h-12z"/><path d="M6 8L5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/></svg>
+          </div>
           <div class="ld-install-logo">
-            <img src="./images/assets/favicon.png" alt="Luma Deals app logo" width="66" height="66" loading="lazy">
+            <img src="./images/assets/favicon.png" alt="Luma Deals app logo" width="48" height="48" loading="lazy">
           </div>
           <div class="ld-install-copy">
             <h2 data-translate="installTitle">Take Luma Deals Everywhere!</h2>
@@ -2146,6 +2197,32 @@
             var status = document.getElementById('ld-install-status');
             var iosBox = document.getElementById('ld-install-ios');
             if (!btn || !status) return;
+
+            /* 3D tilt + glare following the mouse (fine pointers only). */
+            var inner = document.getElementById('ld-install-inner');
+            var glare = document.getElementById('ld-install-glare');
+            var finePointer = window.matchMedia && window.matchMedia('(pointer:fine)').matches;
+            var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (inner && finePointer && !reducedMotion) {
+              inner.addEventListener('mousemove', function (e) {
+                var r = inner.getBoundingClientRect();
+                var x = (e.clientX - r.left) / r.width;
+                var y = (e.clientY - r.top) / r.height;
+                inner.style.transform =
+                  'rotateY(' + ((x - 0.5) * 7).toFixed(2) + 'deg)' +
+                  ' rotateX(' + ((0.5 - y) * 7).toFixed(2) + 'deg)';
+                if (glare) {
+                  glare.style.opacity = '1';
+                  glare.style.background =
+                    'radial-gradient(420px circle at ' + Math.round(x * 100) + '% ' +
+                    Math.round(y * 100) + '%, rgba(143,216,248,.22), rgba(143,216,248,0) 60%)';
+                }
+              });
+              inner.addEventListener('mouseleave', function () {
+                inner.style.transform = '';
+                if (glare) glare.style.opacity = '0';
+              });
+            }
 
             var ua = navigator.userAgent || '';
             var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
