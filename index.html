@@ -1192,7 +1192,7 @@
     .ld-splash-dust{
       position:absolute;border-radius:50%;pointer-events:none;
       will-change:transform,opacity;
-      background:radial-gradient(circle,rgba(178,170,154,.9) 0%,rgba(178,170,154,.4) 45%,rgba(178,170,154,0) 72%);
+      background:radial-gradient(circle,rgba(172,164,148,.75) 0%,rgba(172,164,148,.3) 45%,rgba(172,164,148,0) 72%);
       filter:blur(1.5px);
     }
     /* flat bag-blue patch hiding the printed checkmark until it draws */
@@ -7334,11 +7334,11 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
   var stage = splash.querySelector('.ld-splash-stage');
   function spawnDust(strength) {
     if (!stage || strength < 0.12) return;
-    var count = Math.round(12 + strength * 20);
+    var count = Math.round(18 + strength * 26);
     for (var i = 0; i < count; i++) {
       var p = document.createElement('div');
       p.className = 'ld-splash-dust';
-      var size = 14 + Math.random() * 38 * (0.5 + strength);
+      var size = 7 + Math.random() * 20 * (0.5 + strength);
       p.style.width = size + 'px';
       p.style.height = size * 0.72 + 'px';
       p.style.left = 'calc(50% - ' + (size / 2) + 'px)';
@@ -7347,7 +7347,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
       var dir = Math.random() < 0.5 ? -1 : 1;
       var billow = i % 3 === 0;
       var dx = dir * (30 + Math.random() * 130) * (0.4 + strength) * (billow ? 0.55 : 1);
-      var dy = billow ? -(26 + Math.random() * 44) * strength : -(4 + Math.random() * 26) * strength;
+      var dy = billow ? -(14 + Math.random() * 26) * strength : -(3 + Math.random() * 16) * strength;
       var anim = p.animate([
         { transform: 'translate(0,0) scale(.45)', opacity: 1 },
         { transform: 'translate(' + dx * 0.7 + 'px,' + dy + 'px) scale(1.2)', opacity: 0.75, offset: 0.45 },
