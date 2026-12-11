@@ -1178,19 +1178,21 @@
       pointer-events:none;overflow:visible;
     }
     .ld-splash-crack path{
-      fill:none;stroke:rgba(88,112,132,.55);stroke-width:2;
-      stroke-linecap:round;stroke-linejoin:round;
-      stroke-dasharray:130;stroke-dashoffset:130;
-      animation:ldSplashCrack .38s cubic-bezier(.2,.8,.3,1) both,
-                ldSplashCrackFade 1.5s ease .55s both;
+      fill:none;stroke-linecap:round;stroke-linejoin:round;
+      stroke-dasharray:170;stroke-dashoffset:170;
+      animation:ldSplashCrack .34s cubic-bezier(.2,.8,.3,1) both,
+                ldSplashCrackFade 1.9s ease .8s both;
       animation-play-state:paused,paused;
     }
+    .ld-splash-crack .ld-crack-main{stroke:rgba(70,92,112,.72);stroke-width:2.6;}
+    .ld-splash-crack .ld-crack-sub{stroke:rgba(96,120,140,.5);stroke-width:1.4;}
     @keyframes ldSplashCrack{to{stroke-dashoffset:0;}}
     @keyframes ldSplashCrackFade{to{opacity:0;}}
     #splash-screen.ld-check-go .ld-splash-crack path{animation-play-state:running,running;}
     .ld-splash-dust{
       position:absolute;border-radius:50%;pointer-events:none;
-      background:radial-gradient(circle,rgba(150,168,186,.85) 0%,rgba(150,168,186,.35) 45%,rgba(150,168,186,0) 72%);
+      will-change:transform,opacity;
+      background:radial-gradient(circle,rgba(178,170,154,.9) 0%,rgba(178,170,154,.4) 45%,rgba(178,170,154,0) 72%);
       filter:blur(1.5px);
     }
     /* flat bag-blue patch hiding the printed checkmark until it draws */
@@ -1238,7 +1240,7 @@
   <div id="splash-screen" aria-hidden="true">
     <div class="ld-splash-stage">
       <div class="ld-splash-shadow"></div>
-      <svg class="ld-splash-crack" viewBox="0 0 400 400" aria-hidden="true"><path d="M200 208 L176 207 L153 206 L130 203 L106 203"/><path d="M200 208 L187 203 L173 199 L157 195 L144 191"/><path d="M200 208 L193 203 L188 198 L181 194 L174 189"/><path d="M200 208 L202 203 L206 198 L207 193 L208 188"/><path d="M200 208 L212 203 L225 199 L236 194 L247 189"/><path d="M200 208 L224 207 L246 202 L270 200 L292 196"/><path d="M200 208 L219 208 L239 208 L258 208 L277 210"/><path d="M200 208 L186 210 L172 212 L157 213 L143 215"/></svg>
+      <svg class="ld-splash-crack" viewBox="0 0 400 400" aria-hidden="true"><path class="ld-crack-main" d="M200 208 L177 207 L148 205 L124 203 L104 202 L79 199"/><path class="ld-crack-sub" d="M148 205 L140 207 L131 209 L122 211 L113 213 L103 215"/><path class="ld-crack-sub" d="M124 203 L117 205 L112 206 L105 207 L98 207 L92 208"/><path class="ld-crack-main" d="M200 208 L185 205 L172 203 L156 200 L136 197 L121 194"/><path class="ld-crack-sub" d="M172 203 L170 201 L167 198 L163 196 L160 194 L157 192"/><path class="ld-crack-sub" d="M156 200 L151 199 L146 199 L140 199 L135 199 L130 199"/><path class="ld-crack-main" d="M200 208 L191 203 L183 200 L176 197 L170 193 L161 189"/><path class="ld-crack-sub" d="M183 200 L178 199 L173 198 L170 197 L165 196 L159 194"/><path class="ld-crack-sub" d="M176 197 L173 196 L170 195 L165 194 L162 194 L159 193"/><path class="ld-crack-main" d="M200 208 L198 204 L195 200 L191 196 L189 191 L187 187"/><path class="ld-crack-sub" d="M195 200 L196 199 L199 197 L201 195 L204 194 L207 192"/><path class="ld-crack-sub" d="M191 196 L192 194 L193 193 L194 192 L194 190 L194 189"/><path class="ld-crack-main" d="M200 208 L203 204 L204 199 L205 194 L208 189 L211 185"/><path class="ld-crack-sub" d="M204 199 L202 197 L199 195 L197 194 L195 192 L192 190"/><path class="ld-crack-sub" d="M205 194 L209 193 L212 193 L214 192 L216 191 L220 190"/><path class="ld-crack-main" d="M200 208 L210 205 L224 201 L239 198 L251 195 L269 193"/><path class="ld-crack-sub" d="M224 201 L227 197 L229 195 L233 192 L237 190 L242 187"/><path class="ld-crack-sub" d="M239 198 L243 197 L247 196 L251 195 L255 194 L260 193"/><path class="ld-crack-main" d="M200 208 L224 206 L248 203 L272 200 L291 196 L316 190"/><path class="ld-crack-sub" d="M248 203 L257 204 L267 205 L275 206 L287 207 L297 209"/><path class="ld-crack-sub" d="M272 200 L279 200 L287 201 L295 202 L302 202 L311 202"/><path class="ld-crack-main" d="M200 208 L216 208 L240 208 L255 208 L278 207 L297 208"/><path class="ld-crack-sub" d="M240 208 L245 210 L251 212 L257 215 L261 218 L265 220"/><path class="ld-crack-sub" d="M255 208 L261 209 L267 210 L271 211 L275 212 L280 213"/><path class="ld-crack-main" d="M200 208 L189 210 L174 211 L159 213 L140 214 L127 215"/><path class="ld-crack-sub" d="M174 211 L170 214 L168 216 L165 218 L161 220 L156 222"/><path class="ld-crack-sub" d="M159 213 L156 214 L152 216 L149 217 L147 219 L143 220"/><path class="ld-crack-main" d="M200 208 L189 206 L176 204 L163 201 L151 199 L139 197"/><path class="ld-crack-sub" d="M176 204 L172 204 L166 204 L160 204 L156 204 L150 203"/><path class="ld-crack-sub" d="M163 201 L160 201 L157 202 L153 202 L149 203 L146 204"/><path class="ld-crack-sub" d="M148 205 L153 201 L157 199 L167 196 L178 194 L191 192 L204 193 L217 194 L226 195 L239 198 L246 200"/><path class="ld-crack-sub" d="M253 211 L246 214 L241 217 L232 220 L220 220 L209 223 L197 224 L184 224 L174 220 L164 219 L155 216"/><path class="ld-crack-sub" d="M123 196 L140 191 L155 186 L172 183 L194 186 L215 187 L234 185 L256 191 L265 195"/><path class="ld-crack-sub" d="M276 219 L265 223 L252 227 L235 231 L214 233 L192 230 L172 232 L153 228 L134 224"/></svg>
       <div class="ld-splash-bag-wrap">
         <img class="ld-splash-layer ld-splash-bag" src="./images/assets/favicon.png" alt="">
         <div class="ld-splash-patch"></div>
@@ -7264,20 +7266,21 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
   /* Real gravity physics: acceleration, velocity stretch, impact
      squash spring, restitution bounce, shadow from height. */
   var vh = window.innerHeight || 800;
-  var GRAVITY = vh * 3.4;          /* px/s^2, scaled to screen */
-  var RESTITUTION = 0.36;          /* bounce energy kept */
-  var startY = -vh * 0.58;
+  var GRAVITY = vh * 4.3;          /* px/s^2, scaled to screen */
+  var RESTITUTION = 0.32;          /* bounce energy kept */
+  var startY = -vh * 0.72;
   var y = startY, vy = 0;
   var squash = 0, squashV = 0;
   var rot = -1.6, rotV = 0;
   var impacted = false, settled = false;
+  var shake = 0;
   var last = performance.now();
   bagWrap.style.opacity = '1';
   function frame(now) {
     var dt = Math.min((now - last) / 1000, 0.033);
     last = now;
     if (!settled) {
-      vy += GRAVITY * dt;
+      vy += (GRAVITY - vy * Math.abs(vy) * 0.00004) * dt; /* gravity + air drag */
       y += vy * dt;
       if (y >= 0) {
         y = 0;
@@ -7285,8 +7288,10 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
           impacted = true;
           splash.classList.add('ld-check-go');
         }
-        squashV = -vy * 0.00042;
+        squashV = -vy * 0.0005;
+        shake = Math.min(vy / (vh * 2.4), 1) * 5;
         spawnDust(Math.min(vy / (vh * 2), 1));
+        spawnDebris(Math.min(vy / (vh * 2), 1));
         rotV += (Math.random() * 14 - 7);
         if (vy > vh * 0.18) {
           vy = -vy * RESTITUTION;
@@ -7306,11 +7311,13 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
     var stretch = vy > 0 ? Math.min(vy / 9000, 0.05) : 0;
     var scaleY = 1 + squash + stretch;
     var scaleX = 1 - squash * 0.6 - stretch * 0.35;
+    shake *= Math.pow(0.0018, dt);
+    var shakeY = shake > 0.05 ? (Math.random() - 0.5) * 2 * shake : 0;
     bagWrap.style.transform =
-      'translateY(' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg)' +
+      'translateY(' + (y + shakeY).toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg)' +
       ' scale(' + scaleX.toFixed(4) + ',' + scaleY.toFixed(4) + ')';
     if (shadow) {
-      var h = Math.min(Math.max(-y / (vh * 0.58), 0), 1);
+      var h = Math.min(Math.max(-y / (vh * 0.72), 0), 1);
       shadow.style.transform = 'translateX(-50%) scaleX(' + (1.02 - 0.62 * h).toFixed(3) + ')';
       shadow.style.opacity = (0.95 - 0.8 * h).toFixed(3);
     }
@@ -7330,14 +7337,35 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
       p.style.top = 'calc(51.6% - ' + (size * 0.36) + 'px)';
       stage.appendChild(p);
       var dir = Math.random() < 0.5 ? -1 : 1;
-      var dx = dir * (30 + Math.random() * 120) * (0.4 + strength);
-      var dy = -(4 + Math.random() * 26) * strength;
+      var billow = i % 3 === 0;
+      var dx = dir * (30 + Math.random() * 130) * (0.4 + strength) * (billow ? 0.55 : 1);
+      var dy = billow ? -(26 + Math.random() * 44) * strength : -(4 + Math.random() * 26) * strength;
       var anim = p.animate([
         { transform: 'translate(0,0) scale(.45)', opacity: 1 },
         { transform: 'translate(' + dx * 0.7 + 'px,' + dy + 'px) scale(1.2)', opacity: 0.75, offset: 0.45 },
         { transform: 'translate(' + dx + 'px,' + (dy * 0.4 - 6) + 'px) scale(1.7)', opacity: 0 }
-      ], { duration: 650 + Math.random() * 550, easing: 'cubic-bezier(.16,.84,.3,1)' });
+      ], { duration: (billow ? 1100 : 650) + Math.random() * 600, easing: 'cubic-bezier(.16,.84,.3,1)' });
       anim.onfinish = (function (el) { return function () { el.remove(); }; })(p);
+    }
+  }
+  function spawnDebris(strength) {
+    if (!stage || strength < 0.25) return;
+    for (var i = 0; i < 10; i++) {
+      var c = document.createElement('div');
+      var s = 3 + Math.random() * 5;
+      c.style.cssText = 'position:absolute;width:' + s + 'px;height:' + (s * 0.7) + 'px;' +
+        'left:calc(50% - ' + (s / 2) + 'px);top:51.6%;background:rgba(105,125,145,.8);' +
+        'border-radius:1px;pointer-events:none;';
+      stage.appendChild(c);
+      var dir = Math.random() < 0.5 ? -1 : 1;
+      var dx = dir * (24 + Math.random() * 90) * strength;
+      var up = (30 + Math.random() * 60) * strength;
+      var anim = c.animate([
+        { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+        { transform: 'translate(' + dx * 0.6 + 'px,' + (-up) + 'px) rotate(' + (dir * 160) + 'deg)', opacity: 1, offset: 0.45 },
+        { transform: 'translate(' + dx + 'px,2px) rotate(' + (dir * 320) + 'deg)', opacity: 0 }
+      ], { duration: 520 + Math.random() * 320, easing: 'cubic-bezier(.3,.7,.4,1)' });
+      anim.onfinish = (function (el) { return function () { el.remove(); }; })(c);
     }
   }
   requestAnimationFrame(frame);
