@@ -1157,6 +1157,20 @@
       position:relative;
       width:min(66vw,272px);aspect-ratio:1/1;
       perspective:900px;
+      opacity:0;
+    }
+    #splash-screen.ld-splash-ready .ld-splash-stage{opacity:1;}
+    .ld-splash-bag-wrap,.ld-splash-shadow,.ld-splash-text-wrap,
+    .ld-splash-check path,.ld-splash-patch,.ld-splash-gloss::after{
+      animation-play-state:paused;
+    }
+    #splash-screen.ld-splash-ready .ld-splash-bag-wrap,
+    #splash-screen.ld-splash-ready .ld-splash-shadow,
+    #splash-screen.ld-splash-ready .ld-splash-text-wrap,
+    #splash-screen.ld-splash-ready .ld-splash-check path,
+    #splash-screen.ld-splash-ready .ld-splash-patch,
+    #splash-screen.ld-splash-ready .ld-splash-gloss::after{
+      animation-play-state:running;
     }
     .ld-splash-layer{
       position:absolute;inset:0;width:100%;height:100%;
@@ -1192,19 +1206,19 @@
       clip-path:inset(17.8% 34.3% 48.4% 34.2%);
       filter:brightness(.58) saturate(1.15);
     }
-    .ld-splash-ext-1{transform:translate(1.6px,1.6px);}
-    .ld-splash-ext-2{transform:translate(3.2px,3.2px);}
-    .ld-splash-ext-3{transform:translate(4.8px,4.8px);}
-    .ld-splash-ext-4{transform:translate(6.4px,6.4px);}
-    .ld-splash-ext-5{transform:translate(8px,8px);filter:brightness(.46) saturate(1.2) drop-shadow(0 18px 22px rgba(15,50,80,.30));}
+    .ld-splash-ext-1{transform:translate(1.8px,1.8px);}
+    .ld-splash-ext-2{transform:translate(3.6px,3.6px);}
+    .ld-splash-ext-3{transform:translate(5.4px,5.4px);}
+    .ld-splash-ext-4{transform:translate(7.2px,7.2px);}
+    .ld-splash-ext-5{transform:translate(9px,9px);filter:brightness(.46) saturate(1.2) drop-shadow(0 18px 22px rgba(15,50,80,.30));}
     /* glossy light sweep across the bag body after landing */
     .ld-splash-gloss{
-      position:absolute;left:37.5%;top:28.5%;width:25%;height:21.5%;
-      border-radius:9% 9% 12% 12%;overflow:hidden;pointer-events:none;
+      position:absolute;left:38%;top:33.5%;width:24%;height:16.5%;
+      border-radius:14% 14% 16% 16%;overflow:hidden;pointer-events:none;
     }
     .ld-splash-gloss::before{
       content:"";position:absolute;inset:0;
-      background:linear-gradient(125deg,rgba(255,255,255,.50) 0%,rgba(255,255,255,.14) 34%,rgba(255,255,255,0) 58%);
+      background:linear-gradient(125deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,.10) 38%,rgba(255,255,255,0) 62%);
     }
     .ld-splash-gloss::after{
       content:"";position:absolute;top:-20%;bottom:-20%;left:-70%;width:46%;
@@ -1244,9 +1258,9 @@
     @keyframes ldSplashDraw{to{stroke-dashoffset:0;}}
     /* soft ground shadow that grows as the bag lands */
     .ld-splash-shadow{
-      position:absolute;left:50%;top:52%;width:37%;height:4.6%;
+      position:absolute;left:50%;top:51.8%;width:40%;height:5.2%;
       transform:translateX(-50%) scaleX(.4);
-      background:radial-gradient(ellipse,rgba(15,45,70,.34) 0%,rgba(15,45,70,0) 68%);
+      background:radial-gradient(ellipse,rgba(15,45,70,.42) 0%,rgba(15,45,70,0) 68%);
       filter:blur(3px);opacity:0;
       animation:ldSplashShadow .82s cubic-bezier(.28,.84,.42,1) both;
     }
@@ -1277,13 +1291,13 @@
     }
     .ld-splash-text-ext{
       clip-path:inset(54.2% 22.5% 18.2% 23.6%);
-      filter:brightness(2.6) saturate(.25);
-      opacity:.55;
+      filter:brightness(2.1) saturate(.25);
+      opacity:.7;
     }
-    .ld-splash-text-ext-1{transform:translateY(1.6px);}
-    .ld-splash-text-ext-2{transform:translateY(3.2px);}
-    .ld-splash-text-ext-3{transform:translateY(4.8px);}
-    .ld-splash-text-ext-4{transform:translateY(6.4px);opacity:.4;}
+    .ld-splash-text-ext-1{transform:translateY(2px);}
+    .ld-splash-text-ext-2{transform:translateY(4px);}
+    .ld-splash-text-ext-3{transform:translateY(6px);}
+    .ld-splash-text-ext-4{transform:translateY(8px);opacity:.5;}
     .ld-splash-text-bevel{
       clip-path:inset(54.2% 22.5% 18.2% 23.6%);
       filter:brightness(3.2) saturate(.1);
@@ -7317,23 +7331,55 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
     (function () {
   var splash = document.getElementById('splash-screen');
   if (!splash) return;
-  var logoImg = document.getElementById('logo-img');
   var fallback = document.getElementById('logo-fallback');
-  if (logoImg && fallback) {
-    logoImg.addEventListener('error', function () {
-      var layers = splash.querySelectorAll('.ld-splash-layer,.ld-splash-bag-wrap,.ld-splash-shadow,.ld-splash-text-wrap');
-      for (var k = 0; k < layers.length; k++) layers[k].style.display = 'none';
-      fallback.style.display = 'flex';
-    });
-  }
-  /* Sequence: fall+bounce .78s -> checkmark draw -> wordmark reveal ->
-     brief hold -> fade to homepage. Page loads beneath the overlay. */
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var holdMs = reduced ? 700 : 2350;
-  setTimeout(function () {
-    splash.classList.add('ld-splash-out');
-    setTimeout(function () { splash.remove(); }, 460);
-  }, holdMs);
+  var started = false;
+
+  function finish(holdMs) {
+    setTimeout(function () {
+      splash.classList.add('ld-splash-out');
+      setTimeout(function () { splash.remove(); }, 460);
+    }, holdMs);
+  }
+  function showFallback() {
+    if (started) return;
+    started = true;
+    var layers = splash.querySelectorAll('.ld-splash-layer,.ld-splash-bag-wrap,.ld-splash-shadow,.ld-splash-text-wrap');
+    for (var k = 0; k < layers.length; k++) layers[k].style.display = 'none';
+    if (fallback) fallback.style.display = 'flex';
+    splash.classList.add('ld-splash-ready');
+    finish(900);
+  }
+  /* The original logo file has an opaque white background. Key that
+     white to transparency (alpha from distance to white; colours
+     untouched) so the extruded 3D layers show only the logo shapes. */
+  var img = new Image();
+  img.onload = function () {
+    if (started) return;
+    try {
+      var c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      var ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      var data = ctx.getImageData(0, 0, c.width, c.height);
+      var px = data.data;
+      for (var p = 0; p < px.length; p += 4) {
+        var m = Math.min(px[p], px[p + 1], px[p + 2]);
+        var a = (255 - m) * 3;
+        px[p + 3] = a > 255 ? 255 : a;
+      }
+      ctx.putImageData(data, 0, 0);
+      var url = c.toDataURL('image/png');
+      var layers = splash.querySelectorAll('.ld-splash-layer');
+      for (var k = 0; k < layers.length; k++) layers[k].src = url;
+    } catch (e) { /* keep original layers if canvas is unavailable */ }
+    started = true;
+    splash.classList.add('ld-splash-ready');
+    finish(reduced ? 700 : 2350);
+  };
+  img.onerror = showFallback;
+  img.src = './images/assets/favicon.png';
+  setTimeout(function () { if (!started) showFallback(); }, 1600);
 })();
 
   // Splash sequence timings live in the IIFE above; page content is
