@@ -1173,6 +1173,26 @@
       clip-path:inset(17.8% 34.3% 48.4% 34.2%);
       filter:drop-shadow(0 14px 18px rgba(20,60,90,.20));
     }
+    .ld-splash-crack{
+      position:absolute;inset:0;width:100%;height:100%;
+      pointer-events:none;overflow:visible;
+    }
+    .ld-splash-crack path{
+      fill:none;stroke:rgba(88,112,132,.55);stroke-width:2;
+      stroke-linecap:round;stroke-linejoin:round;
+      stroke-dasharray:130;stroke-dashoffset:130;
+      animation:ldSplashCrack .38s cubic-bezier(.2,.8,.3,1) both,
+                ldSplashCrackFade 1.5s ease .55s both;
+      animation-play-state:paused,paused;
+    }
+    @keyframes ldSplashCrack{to{stroke-dashoffset:0;}}
+    @keyframes ldSplashCrackFade{to{opacity:0;}}
+    #splash-screen.ld-check-go .ld-splash-crack path{animation-play-state:running,running;}
+    .ld-splash-dust{
+      position:absolute;border-radius:50%;pointer-events:none;
+      background:radial-gradient(circle,rgba(165,182,198,.55) 0%,rgba(165,182,198,0) 70%);
+      filter:blur(1.5px);
+    }
     /* flat bag-blue patch hiding the printed checkmark until it draws */
     .ld-splash-patch{
       position:absolute;left:42.2%;top:34.1%;width:15.6%;height:11.3%;
@@ -1218,6 +1238,7 @@
   <div id="splash-screen" aria-hidden="true">
     <div class="ld-splash-stage">
       <div class="ld-splash-shadow"></div>
+      <svg class="ld-splash-crack" viewBox="0 0 400 400" aria-hidden="true"><path d="M200 208 L176 207 L153 206 L130 203 L106 203"/><path d="M200 208 L187 203 L173 199 L157 195 L144 191"/><path d="M200 208 L193 203 L188 198 L181 194 L174 189"/><path d="M200 208 L202 203 L206 198 L207 193 L208 188"/><path d="M200 208 L212 203 L225 199 L236 194 L247 189"/><path d="M200 208 L224 207 L246 202 L270 200 L292 196"/><path d="M200 208 L219 208 L239 208 L258 208 L277 210"/><path d="M200 208 L186 210 L172 212 L157 213 L143 215"/></svg>
       <div class="ld-splash-bag-wrap">
         <img class="ld-splash-layer ld-splash-bag" src="./images/assets/favicon.png" alt="">
         <div class="ld-splash-patch"></div>
@@ -7265,6 +7286,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
           splash.classList.add('ld-check-go');
         }
         squashV = -vy * 0.00042;
+        spawnDust(Math.min(vy / (vh * 2), 1));
         rotV += (Math.random() * 14 - 7);
         if (vy > vh * 0.18) {
           vy = -vy * RESTITUTION;
@@ -7293,6 +7315,30 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
       shadow.style.opacity = (0.95 - 0.8 * h).toFixed(3);
     }
     if (!finished) requestAnimationFrame(frame);
+  }
+  var stage = splash.querySelector('.ld-splash-stage');
+  function spawnDust(strength) {
+    if (!stage || strength < 0.12) return;
+    var count = Math.round(8 + strength * 14);
+    for (var i = 0; i < count; i++) {
+      var p = document.createElement('div');
+      p.className = 'ld-splash-dust';
+      var size = 10 + Math.random() * 26 * (0.5 + strength);
+      p.style.width = size + 'px';
+      p.style.height = size * 0.72 + 'px';
+      p.style.left = 'calc(50% - ' + (size / 2) + 'px)';
+      p.style.top = 'calc(51.6% - ' + (size * 0.36) + 'px)';
+      stage.appendChild(p);
+      var dir = Math.random() < 0.5 ? -1 : 1;
+      var dx = dir * (30 + Math.random() * 120) * (0.4 + strength);
+      var dy = -(4 + Math.random() * 26) * strength;
+      var anim = p.animate([
+        { transform: 'translate(0,0) scale(.45)', opacity: 0.85 },
+        { transform: 'translate(' + dx * 0.7 + 'px,' + dy + 'px) scale(1.15)', opacity: 0.5, offset: 0.45 },
+        { transform: 'translate(' + dx + 'px,' + (dy * 0.4 - 6) + 'px) scale(1.7)', opacity: 0 }
+      ], { duration: 650 + Math.random() * 550, easing: 'cubic-bezier(.16,.84,.3,1)' });
+      anim.onfinish = (function (el) { return function () { el.remove(); }; })(p);
+    }
   }
   requestAnimationFrame(frame);
   setTimeout(fadeOut, 4500); /* safety: never trap the homepage */
