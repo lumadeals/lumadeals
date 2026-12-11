@@ -7273,7 +7273,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
   var y = startY, vy = 0;
   var squash = 0, squashV = 0;
   var rot = 0, rotV = 0;
-  var swayX = -12, swayV = 0; /* gravity pendulum swing */
+  var swayX = -8, swayV = 0; /* gravity pendulum swing */
   var tumbling = false, balancing = false, driftV = 0;
   var impacted = false, settled = false;
   var shake = 0;
@@ -7289,9 +7289,9 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
         y = 0;
         if (!impacted) {
           impacted = true;
-          tumbling = true;
-          rotV = 430;              /* gentle sideways tip */
-          driftV = 28;
+          balancing = true;        /* land on bottom, rock in place */
+          rotV = 155;
+          driftV = 0;
           splash.classList.add('ld-check-go');
         } else if (tumbling) {
           rotV *= 0.82;            /* ground friction */
@@ -7325,8 +7325,8 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
       if (Math.abs(rotV) < 150) { tumbling = false; balancing = true; }
     } else if (balancing) {
       /* regain balance: spring to nearest upright */
-      var target = Math.round(rot / 360) * 360;
-      rotV += (-46 * (rot - target) - 9.5 * rotV) * dt;
+      var target = 0;
+      rotV += (-92 * (rot - target) - 5.2 * rotV) * dt;
       rot += rotV * dt;
       swayV += (-30 * swayX - 6 * swayV) * dt;
       swayX += swayV * dt;
