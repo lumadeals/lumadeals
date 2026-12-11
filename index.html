@@ -2017,9 +2017,9 @@
 .ld-hero-cta span{font-size:18px;}
 .ld-hero-install{
   position:relative;display:inline-flex;align-items:center;gap:12px;
-  padding:10px 20px 10px 12px;border:1px solid rgba(255,255,255,.55);
+  padding:7px 16px 7px 9px;border:1px solid rgba(255,255,255,.55);
   border-radius:999px;cursor:pointer;color:#fff;
-  font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.2px;
+  font-family:inherit;font-size:13.5px;font-weight:800;letter-spacing:.2px;
   background:linear-gradient(160deg,#63c8f5 0%,#3bb4ec 42%,#1c86d6 100%);
   box-shadow:0 14px 30px rgba(28,134,214,.42),0 4px 10px rgba(20,23,26,.18),
     inset 0 1px 0 rgba(255,255,255,.65),inset 0 -3px 8px rgba(10,70,110,.35);
@@ -2040,13 +2040,16 @@
 .ld-hero-install:active{transform:translateY(1px) scale(.98);}
 .ld-hero-install:focus-visible{outline:3px solid rgba(59,180,236,.55);outline-offset:3px;}
 .ld-hero-install-logo{
-  position:relative;width:46px;height:46px;border-radius:50%;flex:0 0 auto;
-  background:#fff url('./images/assets/favicon.png') center 31% / 285% auto no-repeat;
-  border:1px solid rgba(255,255,255,.85);
-  box-shadow:0 0 0 3px rgba(255,255,255,.22),0 6px 16px rgba(28,134,214,.55),
-    0 0 22px rgba(59,180,236,.65),inset 0 2px 3px rgba(255,255,255,.9),
-    inset 0 -6px 10px rgba(28,134,214,.22);
+  position:relative;width:38px;height:38px;border-radius:50%;flex:0 0 auto;
+  background:#fff;
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 4px 10px rgba(28,134,214,.45),0 0 14px rgba(59,180,236,.45),
+    inset 0 1px 2px rgba(255,255,255,.9);
   overflow:hidden;
+}
+.ld-hero-install-logo img{
+  position:absolute;width:82px;height:82px;max-width:none;
+  left:-22px;top:-10px;display:block;pointer-events:none;
 }
 .ld-hero-install-logo::after{
   content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
@@ -2054,14 +2057,14 @@
 }
 .ld-hero-install-dl{
   display:inline-flex;align-items:center;justify-content:center;
-  width:30px;height:30px;border-radius:50%;flex:0 0 auto;margin-left:2px;
+  width:26px;height:26px;border-radius:50%;flex:0 0 auto;margin-left:2px;
   background:linear-gradient(160deg,rgba(255,255,255,.4),rgba(255,255,255,.12));
   border:1px solid rgba(255,255,255,.55);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 8px rgba(10,70,110,.3);
 }
-.ld-hero-install-dl svg{width:16px;height:16px;display:block;}
+.ld-hero-install-dl svg{width:14px;height:14px;display:block;}
 .ld-hero-install-text{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left;}
-.ld-hero-install-text small{font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;opacity:.85;}
+.ld-hero-install-text small{font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;opacity:.85;}
 .ld-hero-install-toast{
   position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);z-index:99998;
   max-width:min(92vw,420px);padding:14px 18px;border-radius:16px;
@@ -2071,9 +2074,10 @@
 }
 .ld-hero-install-toast.ld-show{opacity:1;transform:translate(-50%,0);}
 @media (max-width:640px){
-  .ld-hero-install{padding:9px 18px 9px 11px;font-size:14.5px;max-width:100%;gap:10px;}
-  .ld-hero-install-logo{width:42px;height:42px;}
-  .ld-hero-install-dl{width:28px;height:28px;}
+  .ld-hero-install{padding:7px 15px 7px 9px;font-size:13px;max-width:100%;gap:9px;}
+  .ld-hero-install-logo{width:36px;height:36px;}
+  .ld-hero-install-logo img{width:78px;height:78px;left:-21px;top:-9px;}
+  .ld-hero-install-dl{width:25px;height:25px;}
 }
 @media (prefers-reduced-motion:reduce){
   .ld-hero-install::before{animation:none;}
@@ -2166,7 +2170,7 @@
       <h1 data-translate="heroTitle">Luma Deals &mdash; Quality Products. <em>Honest Prices.</em> Delivered to You.</h1>
       <p class="ld-hero-sub" data-translate="heroSub">Handpicked electronics, fashion, home essentials and more &mdash; with cash on delivery across Pakistan.</p>
       <button class="ld-hero-install" id="ld-hero-install-btn" type="button" aria-label="Install Luma Deals App">
-        <span class="ld-hero-install-logo" aria-hidden="true"></span>
+        <span class="ld-hero-install-logo" aria-hidden="true"><img src="./images/assets/favicon.png" alt=""></span>
         <span class="ld-hero-install-text"><span data-translate="installAppHero">Install Luma Deals</span><small data-translate="installAppSmall">Get the App &bull; Faster Shopping</small></span>
         <span class="ld-hero-install-dl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
       </button>
