@@ -3222,6 +3222,44 @@ input:focus-visible {
   #luma-ai-voice.active, #luma-ai-dictate.recording { animation: none; }
 }
 </style>
+
+<style id="ld-ai-markdown">
+/* Markdown + sources in AI replies (universal upgrade) */
+.luma-ai-message.ai p { margin: 0 0 8px; }
+.luma-ai-message.ai p:last-child { margin-bottom: 0; }
+.luma-md-h { margin: 12px 0 6px; font-size: 16px; line-height: 1.35; }
+.luma-md-list { margin: 6px 0 10px; padding-left: 22px; }
+.luma-md-list li { margin: 3px 0; }
+.luma-md-code {
+  background: #0d2233; color: #d6f0ff; border-radius: 12px;
+  padding: 13px 15px; overflow-x: auto; font-size: 13px;
+  line-height: 1.55; margin: 10px 0; white-space: pre;
+}
+.luma-md-inline {
+  background: rgba(59,180,236,.14); border-radius: 6px;
+  padding: 1px 6px; font-size: .92em;
+}
+.luma-md-table {
+  border-collapse: collapse; margin: 10px 0; width: 100%;
+  font-size: 13.5px; display: block; overflow-x: auto;
+}
+.luma-md-table td {
+  border: 1px solid #dcebf4; padding: 7px 10px; text-align: left;
+}
+.luma-md-table tr:first-child td { background: rgba(59,180,236,.12); font-weight: 600; }
+.luma-ai-message.ai a { color: #1c86d6; }
+.luma-ai-sources {
+  align-self: flex-start; max-width: 88%;
+  font-size: 12.5px; color: #5b7a8c; line-height: 1.9;
+  padding: 2px 6px;
+}
+.luma-ai-sources a {
+  color: #1c86d6; text-decoration: none;
+  background: rgba(59,180,236,.10); border-radius: 999px;
+  padding: 3px 10px; margin: 2px 4px 2px 0; display: inline-block;
+}
+.luma-ai-sources a:hover { background: rgba(59,180,236,.22); }
+</style>
 </head>
 
 
@@ -3495,7 +3533,11 @@ function addLumaAIMessage(
     "luma-ai-message " + type;
 
 
-  message.textContent = text;
+  if (type === "ai" && text !== "Luma Deals AI is thinking...") {
+    message.innerHTML = lumaRenderMarkdown(text);
+  } else {
+    message.textContent = text;
+  }
 
 
   container.appendChild(message);
@@ -3724,6 +3766,9 @@ async function sendLumaAIMessage() {
 
     addLumaAIMessage(reply, "ai");
     lumaHaptic("receive");
+    if (Array.isArray(data.sources) && data.sources.length) {
+      addLumaAISources(data.sources);
+    }
 
     if (
       Array.isArray(data.products) &&
@@ -5357,6 +5402,82 @@ document.addEventListener("DOMContentLoaded", function () {
   const t = document.getElementById("luma-haptic-toggle");
   if (t) t.checked = lumaHapticsEnabled;
 });
+
+
+/* ============================================================
+   SAFE MARKDOWN RENDERER for AI replies (headings, bold,
+   italic, lists, tables, code blocks, links). HTML is escaped
+   first, so model output can never inject markup/scripts.
+   ============================================================ */
+function lumaRenderMarkdown(src) {
+  let text = String(src || "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const codeBlocks = [];
+  text = text.replace(/```(\w*)\n?([\s\S]*?)```/g, function (m, lang, code) {
+    codeBlocks.push('<pre class="luma-md-code"><code>' + code.replace(/\n$/, "") + "</code></pre>");
+    return "\u0001" + (codeBlocks.length - 1) + "\u0001";
+  });
+  const inline = (t) => t
+    .replace(/`([^`]+)`/g, '<code class="luma-md-inline">$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  const lines = text.split("\n");
+  let html = "", inList = null, inTable = false;
+  const closeList = () => { if (inList) { html += "</" + inList + ">"; inList = null; } };
+  const closeTable = () => { if (inTable) { html += "</tbody></table>"; inTable = false; } };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
+    const codeRef = trimmed.match(/^\u0001(\d+)\u0001$/);
+    if (codeRef) { closeList(); closeTable(); html += codeBlocks[+codeRef[1]]; continue; }
+    if (/^\|.*\|$/.test(trimmed)) {
+      const cells = trimmed.slice(1, -1).split("|").map(c => c.trim());
+      if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
+      closeList();
+      if (!inTable) { html += '<table class="luma-md-table"><tbody>'; inTable = true; }
+      html += "<tr>" + cells.map(c => "<td>" + inline(c) + "</td>").join("") + "</tr>";
+      continue;
+    }
+    closeTable();
+    const h = trimmed.match(/^(#{1,4})\s+(.*)$/);
+    if (h) { closeList(); const lvl = Math.min(h[1].length + 2, 6);
+      html += "<h" + lvl + ' class="luma-md-h">' + inline(h[2]) + "</h" + lvl + ">"; continue; }
+    const ul = trimmed.match(/^[-*•]\s+(.*)$/);
+    if (ul) { if (inList !== "ul") { closeList(); html += '<ul class="luma-md-list">'; inList = "ul"; }
+      html += "<li>" + inline(ul[1]) + "</li>"; continue; }
+    const ol = trimmed.match(/^\d+[.)]\s+(.*)$/);
+    if (ol) { if (inList !== "ol") { closeList(); html += '<ol class="luma-md-list">'; inList = "ol"; }
+      html += "<li>" + inline(ol[1]) + "</li>"; continue; }
+    closeList();
+    if (!trimmed) continue;
+    html += "<p>" + inline(trimmed) + "</p>";
+  }
+  closeList(); closeTable();
+  return html || "<p></p>";
+}
+
+function addLumaAISources(sources) {
+  const container = document.getElementById("luma-ai-messages");
+  if (!container) return;
+  const wrap = document.createElement("div");
+  wrap.className = "luma-ai-sources";
+  const label = document.createElement("span");
+  label.textContent = "Sources: ";
+  wrap.appendChild(label);
+  sources.slice(0, 6).forEach(function (src, i) {
+    if (!src || !/^https?:\/\//.test(src.url || "")) return;
+    const a = document.createElement("a");
+    a.href = src.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = (i + 1) + ". " + String(src.title || src.url).slice(0, 60);
+    wrap.appendChild(a);
+  });
+  container.appendChild(wrap);
+  container.scrollTop = container.scrollHeight;
+}
 
 </script>
 <div id="luma-history-backdrop" onclick="lumaHistoryToggle(false)"></div>
