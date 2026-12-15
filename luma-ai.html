@@ -3333,6 +3333,38 @@ input:focus-visible {
   .luma-history-title { color: #14171A !important; }
 }
 </style>
+
+<style id="ld-ai-voice-dock">
+/* Voice dock: in-flow inside the chat column, directly above
+   the composer. Captions/status can never fall below the
+   input, overlap bottom nav, or drift with sidebar state. */
+#luma-voice-dock {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 6px; padding: 4px 14px 8px; box-sizing: border-box;
+  width: 100%; max-width: 860px; margin: 0 auto;
+  pointer-events: none;
+}
+#luma-voice-dock:empty { display: none; }
+#luma-voice-dock #luma-live-caption,
+#luma-voice-dock #luma-ai-voice-status {
+  position: static !important;
+  left: auto !important; right: auto !important;
+  top: auto !important; bottom: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  width: auto !important;
+  max-width: min(680px, 100%) !important;
+  z-index: auto !important;
+}
+#luma-voice-dock #luma-live-caption:not(.show) { display: none !important; }
+#luma-voice-dock #luma-ai-voice-status:not(.show) { display: none !important; }
+@media (max-width: 900px) {
+  /* Composer is fixed on mobile: reserve its height so the
+     dock (caption + status) sits fully above it. */
+  #luma-voice-dock { padding: 2px 10px 104px; }
+  #luma-voice-dock:empty { padding-bottom: 0; }
+}
+</style>
 </head>
 
 
@@ -3514,6 +3546,10 @@ input:focus-visible {
   <div class="luma-ai-message ai">👋 Hi! I'm <strong>Luma Deals AI</strong>.<br>How can I help you today?</div>
 
   </div>
+
+  <!-- LIVE VOICE DOCK: status + captions live inside the
+       conversation column, above the composer, in normal flow -->
+  <div id="luma-voice-dock" aria-live="polite"></div>
 
   <!-- MESSAGE INPUT -->
 <div class="luma-ai-input-area">
@@ -3967,7 +4003,8 @@ function showLumaVoiceStatus(text) {
   if (!status) {
     status = document.createElement("div");
     status.id = "luma-ai-voice-status";
-    document.body.appendChild(status);
+    (document.getElementById("luma-voice-dock") || document.body)
+      .appendChild(status);
   }
 
   const isListening = text.includes("Listening");
@@ -5433,6 +5470,9 @@ function lumaHistoryToggle(open) {
   }
 }
 document.addEventListener("DOMContentLoaded", function () {
+  const dock = document.getElementById("luma-voice-dock");
+  const caption = document.getElementById("luma-live-caption");
+  if (dock && caption) dock.appendChild(caption);
   const sidebar = document.querySelector(".luma-ai-sidebar");
   if (sidebar) {
     /* Portal to <body>: .luma-ai-page (z-index:1) otherwise caps
