@@ -3000,6 +3000,228 @@ input:focus-visible {
   text-overflow: ellipsis !important;
 }
 </style>
+
+<style id="ld-ai-chat-voice-fix">
+/* ============================================================
+   Luma Deals AI — chat spacing + phrase captions + call /
+   dictation composer (user spec 2026-12-15).
+   Additive layer only: backend, history and voice logic
+   untouched.
+   ============================================================ */
+
+/* --- 1. Message spacing: real flex column with gap --- */
+#luma-ai-messages {
+  display: flex !important;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 20px 18px !important;
+}
+.luma-ai-message {
+  margin: 0 !important;
+  max-width: 82%;
+  padding: 13px 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+.luma-ai-message.ai,
+.luma-ai-message.error { align-self: flex-start; }
+.luma-ai-message.user { align-self: flex-end; margin-left: 0 !important; }
+.luma-ai-products { margin: 2px 0 6px; align-self: stretch; }
+@media (min-width: 901px) {
+  #luma-ai-messages { gap: 16px; padding: 26px 30px 20px !important; }
+  .luma-ai-message { max-width: 74%; }
+}
+
+/* --- 2. Phrase captions: wrap to readable lines --- */
+#luma-live-caption {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  text-align: center;
+  line-height: 1.45;
+  padding: 12px 18px;
+  border-radius: 18px;
+}
+
+/* --- 3+4. Composer: call phone / dictation mic / send --- */
+.luma-ai-input-area { gap: 9px; align-items: center; }
+#luma-ai-voice { /* voice CALL button */
+  flex: 0 0 auto;
+  width: 48px !important; height: 48px !important;
+  min-width: 48px !important; min-height: 48px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(145deg, #3bb4ec, #1c86d6) !important;
+  box-shadow: 0 8px 20px rgba(59,180,236,.38);
+  display: flex; align-items: center; justify-content: center;
+}
+#luma-ai-voice.active { /* in call -> End Call (red) */
+  background: linear-gradient(145deg, #f4534e, #d92d20) !important;
+  box-shadow: 0 8px 22px rgba(217,45,32,.42);
+}
+#luma-ai-voice svg path { fill: #ffffff !important; }
+#luma-ai-dictate { /* voice TYPING mic, visually distinct */
+  flex: 0 0 auto;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(59,180,236,.45);
+  background: rgba(59,180,236,.10);
+  color: #1c86d6;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .18s ease, color .18s ease, transform .12s ease;
+}
+#luma-ai-dictate:hover { background: rgba(59,180,236,.2); }
+#luma-ai-dictate:active { transform: scale(.93); }
+#luma-ai-dictate.recording {
+  background: #d92d20;
+  border-color: #d92d20;
+  color: #ffffff;
+  animation: lumaDictatePulse 1.3s infinite;
+}
+@keyframes lumaDictatePulse {
+  0% { box-shadow: 0 0 0 0 rgba(217,45,32,.45); }
+  70% { box-shadow: 0 0 0 12px rgba(217,45,32,0); }
+  100% { box-shadow: 0 0 0 0 rgba(217,45,32,0); }
+}
+#luma-ai-input { min-width: 0; }
+@media (max-width: 900px) {
+  #luma-ai-voice {
+    width: 46px !important; height: 46px !important;
+    min-width: 46px !important; min-height: 46px !important;
+  }
+  #luma-ai-dictate { width: 44px; height: 44px; }
+  .luma-ai-input-area { gap: 7px; }
+}
+</style>
+
+<style id="ld-ai-history">
+/* Chat history sidebar + mobile slide-out (2026-12-15) */
+#luma-history-search {
+  width: 100%; box-sizing: border-box;
+  padding: 10px 13px; margin: 2px 0 10px;
+  border: 1.5px solid #dcebf4; border-radius: 12px;
+  font-size: 13.5px; outline: none; background: #f6fbfe; color: #14171A;
+}
+#luma-history-search:focus { border-color: #3bb4ec; background: #fff; }
+#luma-history-list {
+  display: flex; flex-direction: column; gap: 4px;
+  max-height: 42vh; overflow-y: auto; margin-bottom: 14px;
+  scrollbar-width: thin;
+}
+.luma-history-item {
+  display: flex; align-items: center; gap: 2px;
+  border-radius: 11px; padding: 2px 4px 2px 6px;
+}
+.luma-history-item:hover { background: rgba(59,180,236,.10); }
+.luma-history-item.active { background: rgba(59,180,236,.18); }
+.luma-history-title {
+  flex: 1; min-width: 0; text-align: left;
+  background: none; border: none; cursor: pointer;
+  font-size: 13.5px; color: #14171A; padding: 8px 6px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.luma-history-action {
+  flex: 0 0 auto; width: 30px; height: 30px;
+  border: none; border-radius: 8px; background: transparent;
+  cursor: pointer; font-size: 13px; color: #5b7a8c;
+  -webkit-tap-highlight-color: transparent;
+}
+.luma-history-action:hover { background: rgba(59,180,236,.16); color: #1c86d6; }
+.luma-history-action.danger:hover { background: rgba(217,45,32,.12); }
+.luma-history-empty {
+  font-size: 13px; color: #7d97a8; padding: 10px 8px; line-height: 1.5;
+}
+#luma-history-open {
+  display: none;
+  width: 42px; height: 42px; border-radius: 12px;
+  border: 1.5px solid rgba(59,180,236,.45);
+  background: rgba(59,180,236,.10); color: #1c86d6;
+  cursor: pointer; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+#luma-history-backdrop { display: none; }
+@media (max-width: 900px) {
+  #luma-history-open { display: flex; }
+  .luma-ai-sidebar {
+    position: fixed !important; top: 0; left: 0; bottom: 0;
+    width: min(320px, 86vw); z-index: 1200;
+    flex-direction: column !important; align-items: stretch !important;
+    overflow-y: auto !important; overflow-x: hidden !important;
+    padding: 18px 14px !important;
+    transform: translateX(-105%);
+    transition: transform .28s ease;
+    box-shadow: 0 0 44px rgba(10,40,60,.28);
+    background: #ffffff !important;
+  }
+  body.luma-history-open .luma-ai-sidebar { transform: translateX(0); }
+  .luma-ai-sidebar .luma-ai-side-brand,
+  .luma-ai-sidebar .luma-ai-side-label { display: block !important; }
+  .luma-ai-sidebar .luma-ai-side-brand { display: flex !important; }
+  .luma-ai-sidebar .luma-ai-side-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.4px;
+    text-transform: uppercase; color: #7d97a8; margin: 14px 4px 8px;
+  }
+  .luma-ai-sidebar .luma-ai-side-nav {
+    flex-direction: column !important; overflow: visible !important;
+  }
+  #luma-history-list { max-height: 46vh; }
+  #luma-history-backdrop {
+    position: fixed; inset: 0; z-index: 1190;
+    background: rgba(8,28,42,.45);
+  }
+  body.luma-history-open #luma-history-backdrop { display: block; }
+}
+</style>
+
+<style id="ld-ai-haptics">
+/* Haptic setting + call-state animation sync (2026-12-15) */
+.luma-haptic-setting {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 12px 6px 4px; margin-top: 8px;
+  font-size: 13.5px; color: #33566b; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.luma-haptic-setting input { display: none; }
+.luma-haptic-switch {
+  flex: 0 0 auto; width: 46px; height: 27px; border-radius: 999px;
+  background: #cfdde8; position: relative;
+  transition: background .22s ease;
+}
+.luma-haptic-switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 21px; height: 21px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 7px rgba(10,40,60,.28);
+  transition: transform .22s ease;
+}
+.luma-haptic-setting input:checked + .luma-haptic-switch {
+  background: linear-gradient(145deg, #3bb4ec, #1c86d6);
+}
+.luma-haptic-setting input:checked + .luma-haptic-switch::after {
+  transform: translateX(19px);
+}
+/* Call button: smooth state transitions + live pulse in call,
+   visually synced with the call-start/end haptics. */
+#luma-ai-voice {
+  transition: background .3s ease, box-shadow .3s ease, transform .15s ease;
+}
+#luma-ai-voice:active { transform: scale(.92); }
+#luma-ai-voice.active {
+  animation: lumaCallPulse 1.8s ease-in-out infinite;
+}
+@keyframes lumaCallPulse {
+  0%, 100% { box-shadow: 0 8px 22px rgba(217,45,32,.42), 0 0 0 0 rgba(217,45,32,.35); }
+  50% { box-shadow: 0 8px 22px rgba(217,45,32,.42), 0 0 0 11px rgba(217,45,32,0); }
+}
+#luma-ai-dictate:active, #luma-ai-send:active,
+.luma-history-item:active { transform: scale(.985); }
+.luma-ai-message { transition: transform .15s ease; }
+@media (prefers-reduced-motion: reduce) {
+  #luma-ai-voice.active, #luma-ai-dictate.recording { animation: none; }
+}
+</style>
 </head>
 
 
@@ -3037,13 +3259,24 @@ input:focus-visible {
     </div>
 
 
-    <button
-      type="button"
-      class="back-button"
-      onclick="window.history.back()"
-    >
-      ← Back
-    </button>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button
+        type="button"
+        id="luma-history-open"
+        aria-label="Open chat history"
+        title="Chat history"
+        onclick="lumaHistoryToggle(true)"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 7 7 7 7 0 0 1-7-7H4a9 9 0 1 0 9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z" fill="currentColor"/></svg>
+      </button>
+      <button
+        type="button"
+        class="back-button"
+        onclick="lumaHaptic('tap');window.history.back()"
+      >
+        ← Back
+      </button>
+    </div>
 
   </header>
 
@@ -3070,6 +3303,20 @@ input:focus-visible {
     >
       + New chat
     </button>
+
+    <div class="luma-ai-side-label">Chat History</div>
+
+    <input
+      id="luma-history-search"
+      type="search"
+      placeholder="Search conversations..."
+      aria-label="Search conversations"
+      oninput="lumaHistoryRender()"
+    >
+
+    <div id="luma-history-list" aria-live="polite">
+      <div class="luma-history-empty">Loading history...</div>
+    </div>
 
     <div class="luma-ai-side-label">Shortcuts</div>
 
@@ -3099,6 +3346,13 @@ input:focus-visible {
         onclick="window.location.href='/?page=wishlist'"
       >Wishlist</button>
     </nav>
+
+    <label class="luma-haptic-setting">
+      <span>Haptic feedback</span>
+      <input type="checkbox" id="luma-haptic-toggle" checked
+             onchange="lumaHapticSetEnabled(this.checked)">
+      <span class="luma-haptic-switch" aria-hidden="true"></span>
+    </label>
 
     <div class="luma-ai-side-foot">Powered by Luma Deals</div>
 
@@ -3146,10 +3400,7 @@ input:focus-visible {
   <!-- CHAT MESSAGES -->
   <div id="luma-ai-messages">
 
-  <div class="luma-ai-message ai">
-  👋 Hi! I'm <strong>Luma Deals AI</strong>.<br>
-  How can I help you today?
-  </div>
+  <div class="luma-ai-message ai">👋 Hi! I'm <strong>Luma Deals AI</strong>.<br>How can I help you today?</div>
 
   </div>
 
@@ -3160,20 +3411,11 @@ input:focus-visible {
   type="button"
   id="luma-ai-voice"
   onclick="toggleLumaVoice()"
-  aria-label="Voice"
-  title="Voice"
+  aria-label="Start voice call with Luma Deals AI"
+  title="Start voice call"
   style="background:none; border:none; cursor:pointer; padding:0 10px; display:flex; align-items:center; justify-content:center;"
 >
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-    <path
-      d="M12 15c1.66 0 3-1.34 3-3V6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3z"
-      fill="#3BB4EC"
-    />
-    <path
-      d="M17 12c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V22h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"
-      fill="#3BB4EC"
-    />
-  </svg>
+  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill="#ffffff"/></svg>
 </button>
 
   <input
@@ -3183,6 +3425,16 @@ input:focus-visible {
     maxlength="2000"
     autocomplete="off"
   >
+
+  <button
+    type="button"
+    id="luma-ai-dictate"
+    onclick="toggleLumaDictation()"
+    aria-label="Voice typing: speak to write your message"
+    title="Voice typing"
+  >
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15c1.66 0 3-1.34 3-3V6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3z" fill="currentColor"/><path d="M17 12c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V22h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" fill="currentColor"/></svg>
+  </button>
 
   <button
     type="button"
@@ -3247,6 +3499,14 @@ function addLumaAIMessage(
 
 
   container.appendChild(message);
+
+  /* Auto-save real conversation turns (not the thinking
+     placeholder, not errors) to chat history. */
+  if ((type === "user" || type === "ai") &&
+      text !== "Luma Deals AI is thinking..." &&
+      !window.__lumaRestoringChat) {
+    lumaHistoryRecord(type === "user" ? "user" : "model", text);
+  }
 
 
   container.scrollTop =
@@ -3393,7 +3653,7 @@ async function sendLumaAIMessage() {
 
   input.value = "";
 
-
+  lumaHaptic("send");
   addLumaAIMessage(
     message,
     "user"
@@ -3463,6 +3723,7 @@ async function sendLumaAIMessage() {
       "Sorry, I could not generate a reply. Please try again.";
 
     addLumaAIMessage(reply, "ai");
+    lumaHaptic("receive");
 
     if (
       Array.isArray(data.products) &&
@@ -3514,6 +3775,7 @@ async function sendLumaAIMessage() {
       "Sorry, AI is temporarily unavailable. Please try again.",
       "error"
     );
+    lumaHaptic("error");
 
   } finally {
 
@@ -3634,35 +3896,34 @@ function lumaAIShortcut(query) {
   if (!input) return;
 
   input.value = query;
-
+  lumaHaptic("select");
   sendLumaAIMessage();
 }
 
 
 /* Start a fresh chat: clear history + messages, restore greeting. */
 function lumaAINewChat() {
-
-  const container =
-    document.getElementById(
-      "luma-ai-messages"
-    );
-
-  if (!container) return;
-
+  lumaHaptic("tap");
+  lumaCurrentChatId = null;
+  try { localStorage.removeItem(LUMA_CURRENT_KEY); } catch (e) {}
   lumaAIHistory = [];
-
+  const container = document.getElementById("luma-ai-messages");
+  if (!container) return;
   container.innerHTML =
     '<div class="luma-ai-message ai">👋 Hi! I\'m <strong>Luma Deals AI</strong>.<br>How can I help you today?</div>';
-
   container.scrollTop = 0;
+  lumaHistoryRender();
+  lumaHistoryToggle(false);
 }
 
 
 async function toggleLumaVoice() {
   if (lumaVoiceActive) {
+    lumaHaptic("callEnd");
     stopLumaVoice();
     return;
   }
+  lumaHaptic("callStart");
 
   await startLumaVoice();
 }
@@ -3869,16 +4130,15 @@ async function toggleLumaVoice() {
 
     voiceButton.classList.add("active");
 
-    voiceButton.innerHTML = `
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-    <rect x="6" y="6" width="12" height="12" rx="2" fill="#ffffff"/>
-  </svg>
-`;
+    voiceButton.innerHTML = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="transform:rotate(135deg)"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill="#ffffff"/></svg>`;
+    voiceButton.setAttribute("aria-label", "End voice call");
+    voiceButton.title = "End call";
 
 
     showLumaVoiceStatus(
-      "🎙️ Listening..."
+      "🎙️ Listening... tap the red phone to end call"
     );
+    lumaHaptic("listening");
 
 
   } catch (error) {
@@ -4143,75 +4403,74 @@ function arrayBufferToBase64(buffer) {
    splits off as a lone "," and never makes the caption blank out
    and restart. That was the bug that kept it feeling unsettled.
    ========================================= */
-let lumaCaptionWords = [];
+let lumaCaptionPhrases = [];
 let lumaCaptionShown = 0;
 let lumaCaptionPrefix = "";
-let lumaCaptionTypeTimer = null;
+let lumaCaptionTimer = null;
 
-function lumaTypeCaption(prefix, fullText) {
+/* Split a transcript into complete, meaningful phrases:
+   break on sentence punctuation, otherwise every ~7 words,
+   so a caption update is always a readable chunk — never
+   a single word and never a half word. */
+function lumaSplitPhrases(text) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (!clean) return [];
+  const parts = clean.match(/[^.!?؟۔؛,،]+[.!?؟۔؛,،]?/g) || [clean];
+  const phrases = [];
+  for (const part of parts) {
+    const words = part.trim().split(/\s+/).filter(Boolean);
+    for (let i = 0; i < words.length; i += 7) {
+      phrases.push(words.slice(i, i + 7).join(" "));
+    }
+  }
+  return phrases;
+}
+
+function lumaRenderCaption() {
   const caption = document.getElementById("luma-live-caption");
   if (!caption) return;
+  /* Show the latest two phrases: readable, stable, and the
+     newest speech is always visible without a wall of text. */
+  const visible = lumaCaptionPhrases.slice(
+    Math.max(0, lumaCaptionShown - 2),
+    lumaCaptionShown
+  );
+  caption.textContent = lumaCaptionPrefix + visible.join(" ");
+  caption.classList.add("show");
+}
 
-  const words = fullText.split(/\s+/).filter(Boolean);
-  if (!words.length) return;
-
-  // A word is the same word even if it gains punctuation
-  // ("Hello" -> "Hello,", "today" -> "today?"). Compare ignoring
-  // trailing punctuation (Latin and Urdu) so a comma, period or
-  // question mark never splits off as a lone word and never
-  // forces the caption to blank out and restart.
-  const base = (w) => w.replace(/[.,!?;:؟،۔؛]+$/, "");
+function lumaTypeCaption(prefix, fullText) {
+  const phrases = lumaSplitPhrases(fullText);
+  if (!phrases.length) return;
 
   if (lumaCaptionPrefix !== prefix) {
-    // Different speaker ("You:" <-> "Luma Deals AI:"): clean restart.
-    lumaCaptionWords = words;
-    lumaCaptionShown = 0;
+    /* New speaker: clean restart with the first full phrase. */
     lumaCaptionPrefix = prefix;
-  } else {
-    // Same speaker: merge the new words into the queue.
-    // Count the leading words that are unchanged (punctuation
-    // aside). Everything up to that point is already correct and
-    // stays shown; the queue becomes the new words, so a word that
-    // gained punctuation is replaced in place instead of splitting,
-    // and a correction that shortens the text drops the stale words.
-    let common = 0;
-    while (
-      common < lumaCaptionWords.length &&
-      common < words.length &&
-      base(lumaCaptionWords[common]) === base(words[common])
-    ) {
-      common++;
-    }
-    lumaCaptionWords = words;
-    if (lumaCaptionShown > common) {
-      lumaCaptionShown = common;
-    }
-  }
-
-  // Show the first word right away so the caption never sits empty
-  // while someone is talking; the rest reveal one by one, slowly.
-  if (lumaCaptionShown === 0 && lumaCaptionWords.length > 0) {
+    lumaCaptionPhrases = phrases;
     lumaCaptionShown = 1;
+  } else {
+    /* Same speaker: keep what is already shown, extend the
+       queue with the new complete phrases. If the recognizer
+       corrected earlier words, re-sync to the new text. */
+    lumaCaptionPhrases = phrases;
+    if (lumaCaptionShown > phrases.length) {
+      lumaCaptionShown = phrases.length;
+    }
+    if (lumaCaptionShown === 0) lumaCaptionShown = 1;
   }
-  caption.textContent =
-    lumaCaptionPrefix +
-    lumaCaptionWords.slice(0, lumaCaptionShown).join(" ");
+  lumaRenderCaption();
 
-  caption.classList.add("show");
-
-  if (lumaCaptionTypeTimer) return; // already typing
-
-  lumaCaptionTypeTimer = setInterval(function () {
-    if (lumaCaptionShown >= lumaCaptionWords.length) {
-      clearInterval(lumaCaptionTypeTimer);
-      lumaCaptionTypeTimer = null;
+  if (lumaCaptionTimer) return;
+  /* Advance one complete phrase at a natural speaking pace. */
+  lumaCaptionTimer = setInterval(function () {
+    if (lumaCaptionShown >= lumaCaptionPhrases.length) {
+      clearInterval(lumaCaptionTimer);
+      lumaCaptionTimer = null;
       return;
     }
     lumaCaptionShown++;
-    caption.textContent =
-      lumaCaptionPrefix +
-      lumaCaptionWords.slice(0, lumaCaptionShown).join(" ");
-  }, 800);
+    lumaRenderCaption();
+  }, 1100);
 }
 
 async function handleLumaLiveMessage(message) {
@@ -4587,6 +4846,22 @@ source.connect(
 
     lumaNextAudioTime += audioBuffer.duration;
 
+    if (lumaVoiceActive) {
+      if (!window.__lumaWasSpeaking) lumaHaptic("speaking");
+      window.__lumaWasSpeaking = true;
+      showLumaVoiceStatus("🔊 AI Speaking...");
+      clearTimeout(window.__lumaSpeakTimer);
+      const remainMs =
+        Math.max(0, (lumaNextAudioTime - lumaPlaybackContext.currentTime) * 1000);
+      window.__lumaSpeakTimer = setTimeout(function () {
+        window.__lumaWasSpeaking = false;
+        if (lumaVoiceActive) {
+          lumaHaptic("listening");
+          showLumaVoiceStatus("🎙️ Listening... tap the red phone to end call");
+        }
+      }, remainMs + 250);
+    }
+
   } catch (error) {
     console.error(
       "Luma audio playback error:",
@@ -4678,12 +4953,9 @@ function stopLumaVoice() {
       "active"
     );
 
-    voiceButton.innerHTML = `
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-    <path d="M12 15c1.66 0 3-1.34 3-3V6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3z" fill="#3BB4EC"/>
-    <path d="M17 12c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V22h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" fill="#3BB4EC"/>
-  </svg>
-`;
+    voiceButton.innerHTML = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill="#ffffff"/></svg>`;
+    voiceButton.setAttribute("aria-label", "Start voice call with Luma Deals AI");
+    voiceButton.title = "Start voice call";
 
     voiceButton.disabled =
       false;
@@ -4693,7 +4965,401 @@ function stopLumaVoice() {
   hideLumaVoiceStatus();
 }
 
+/* =========================================
+   VOICE TYPING (dictation) — separate from
+   the voice CALL button. Speech becomes text
+   in the input box; nothing is sent until the
+   user reviews/edits and taps Send.
+   English + Urdu: language auto-selects from
+   what is already typed (Urdu script -> ur-PK,
+   otherwise en-US, which also handles Roman
+   Urdu). Tap mic again to stop.
+   ========================================= */
+let lumaDictation = null;
+let lumaDictating = false;
+
+function lumaDictationLang() {
+  const input = document.getElementById("luma-ai-input");
+  const typed = input ? input.value : "";
+  if (/[\u0600-\u06FF]/.test(typed)) return "ur-PK";
+  if ((navigator.language || "").toLowerCase().startsWith("ur")) return "ur-PK";
+  return "en-US";
+}
+
+function setLumaDictationUI(on) {
+  const btn = document.getElementById("luma-ai-dictate");
+  if (!btn) return;
+  btn.classList.toggle("recording", on);
+  btn.setAttribute("aria-label",
+    on ? "Stop voice typing" : "Voice typing: speak to write your message");
+  btn.title = on ? "Listening... tap to stop" : "Voice typing";
+}
+
+function toggleLumaDictation() {
+  if (lumaDictating && lumaDictation) {
+    lumaHaptic("micOff");
+    lumaDictation.stop();
+    return;
+  }
+  lumaHaptic("micOn");
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const input = document.getElementById("luma-ai-input");
+  if (!SR || !input) {
+    alert("Voice typing is not supported in this browser. Please use Chrome.");
+    return;
+  }
+  if (lumaVoiceActive) {
+    alert("Please end the voice call first, then use voice typing.");
+    return;
+  }
+  const rec = new SR();
+  rec.lang = lumaDictationLang();
+  rec.interimResults = true;
+  rec.continuous = true;
+  const baseText = input.value ? input.value.replace(/\s+$/, "") + " " : "";
+  let finalText = "";
+  rec.onresult = function (event) {
+    let interim = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const transcript = event.results[i][0].transcript;
+      if (event.results[i].isFinal) finalText += transcript + " ";
+      else interim += transcript;
+    }
+    input.value = (baseText + finalText + interim).replace(/\s+/g, " ").trimStart();
+    input.focus();
+  };
+  rec.onerror = function (event) {
+    if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+      alert("Microphone permission was denied. Please allow microphone access for voice typing.");
+    }
+  };
+  rec.onend = function () {
+    lumaDictating = false;
+    lumaDictation = null;
+    setLumaDictationUI(false);
+    const inputEl = document.getElementById("luma-ai-input");
+    if (inputEl) inputEl.focus();
+  };
+  lumaDictation = rec;
+  lumaDictating = true;
+  setLumaDictationUI(true);
+  try { rec.start(); } catch (e) { setLumaDictationUI(false); lumaDictating = false; }
+}
+
+
+/* ============================================================
+   CHAT HISTORY SYSTEM (ChatGPT-style)
+   - Every conversation auto-saves (user + AI, timestamps).
+   - Signed-in: Firestore users/{uid}/aiChats/{chatId} in the
+     EXISTING Luma Deals Firebase project; only own UID path.
+   - Guests: localStorage, migrated to Firestore after login.
+   - If Firestore rules deny, local history keeps working and
+     cloud sync starts once the owner adds the aiChats rule.
+   ============================================================ */
+let lumaCurrentChatId = null;
+let lumaChatsCache = [];
+let lumaHistoryUID = null;
+let lumaFirestore = null;
+let lumaHistoryCloudOK = false;
+const LUMA_GUEST_KEY = "lumaAIChatsGuestV1";
+const LUMA_CURRENT_KEY = "lumaAICurrentChatV1";
+
+function lumaChatTitle(firstText) {
+  const t = String(firstText || "New conversation").replace(/\s+/g, " ").trim();
+  return t.length > 42 ? t.slice(0, 42).trim() + "…" : (t || "New conversation");
+}
+function lumaNewChatId() {
+  return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function lumaGuestLoad() {
+  try { return JSON.parse(localStorage.getItem(LUMA_GUEST_KEY) || "[]"); }
+  catch (e) { return []; }
+}
+function lumaGuestSave() {
+  try { localStorage.setItem(LUMA_GUEST_KEY, JSON.stringify(lumaChatsCache.slice(0, 60))); }
+  catch (e) {}
+}
+function lumaSortChats() {
+  lumaChatsCache.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+}
+
+async function lumaHistoryFirebase() {
+  if (lumaFirestore) return lumaFirestore;
+  const appMod = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+  const authMod = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js");
+  const fsMod = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+  let app;
+  try { app = appMod.getApp(); }
+  catch (e) {
+    app = appMod.initializeApp({
+      apiKey: "AIzaSyA6Ly0Ufm4cInCjM9ZUK1zRV6zxRlK0jMI",
+      authDomain: "luma-deals.firebaseapp.com",
+      projectId: "luma-deals",
+      storageBucket: "luma-deals.firebasestorage.app",
+      messagingSenderId: "572054053043",
+      appId: "1:572054053043:web:fdd6e36d53d339bd6b90c6"
+    });
+  }
+  lumaFirestore = { db: fsMod.getFirestore(app), fs: fsMod,
+                    auth: authMod.getAuth(app), authMod };
+  return lumaFirestore;
+}
+
+function lumaChatRef(id) {
+  const { db, fs } = lumaFirestore;
+  return fs.doc(db, "users", lumaHistoryUID, "aiChats", id);
+}
+
+async function lumaCloudSaveChat(chat) {
+  if (!lumaHistoryUID || !lumaFirestore) return false;
+  try {
+    await lumaFirestore.fs.setDoc(lumaChatRef(chat.id), {
+      title: chat.title,
+      createdAt: chat.createdAt,
+      updatedAt: chat.updatedAt,
+      messages: chat.messages.slice(-200)
+    });
+    lumaHistoryCloudOK = true;
+    return true;
+  } catch (e) {
+    console.warn("Chat history cloud save unavailable:", e.code || e.message);
+    return false;
+  }
+}
+
+async function lumaCloudLoadChats() {
+  const { db, fs } = lumaFirestore;
+  const q = fs.query(
+    fs.collection(db, "users", lumaHistoryUID, "aiChats"),
+    fs.orderBy("updatedAt", "desc"),
+    fs.limit(60)
+  );
+  const snap = await fs.getDocs(q);
+  return snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+}
+
+/* Record one turn into the current conversation and persist. */
+function lumaHistoryRecord(role, text) {
+  const now = Date.now();
+  let chat = lumaChatsCache.find(c => c.id === lumaCurrentChatId);
+  if (!chat) {
+    chat = { id: lumaNewChatId(), title: lumaChatTitle(text),
+             createdAt: now, updatedAt: now, messages: [] };
+    lumaCurrentChatId = chat.id;
+    lumaChatsCache.unshift(chat);
+    try { localStorage.setItem(LUMA_CURRENT_KEY, chat.id); } catch (e) {}
+  }
+  const last = chat.messages[chat.messages.length - 1];
+  if (last && last.role === role && last.text === text && now - last.ts < 3000) return;
+  chat.messages.push({ role, text, ts: now });
+  chat.updatedAt = now;
+  lumaSortChats();
+  lumaGuestSave();
+  lumaCloudSaveChat(chat);
+  lumaHistoryRender();
+}
+
+function lumaHistoryRender() {
+  const list = document.getElementById("luma-history-list");
+  if (!list) return;
+  const q = (document.getElementById("luma-history-search")?.value || "")
+    .toLowerCase().trim();
+  const chats = lumaChatsCache.filter(c =>
+    !q || c.title.toLowerCase().includes(q) ||
+    c.messages.some(m => m.text.toLowerCase().includes(q)));
+  if (!chats.length) {
+    list.innerHTML = '<div class="luma-history-empty">' +
+      (q ? "No conversations match your search."
+         : "No conversations yet. Start chatting and it will be saved here.") +
+      "</div>";
+    return;
+  }
+  list.innerHTML = "";
+  for (const chat of chats) {
+    const row = document.createElement("div");
+    row.className = "luma-history-item" +
+      (chat.id === lumaCurrentChatId ? " active" : "");
+    const title = document.createElement("button");
+    title.type = "button";
+    title.className = "luma-history-title";
+    title.textContent = chat.title;
+    title.title = chat.title;
+    title.onclick = () => lumaHistoryOpen(chat.id);
+    const rename = document.createElement("button");
+    rename.type = "button";
+    rename.className = "luma-history-action";
+    rename.textContent = "✎";
+    rename.title = "Rename conversation";
+    rename.setAttribute("aria-label", "Rename conversation");
+    rename.onclick = (e) => { e.stopPropagation(); lumaHistoryRename(chat.id); };
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "luma-history-action danger";
+    del.textContent = "🗑";
+    del.title = "Delete conversation";
+    del.setAttribute("aria-label", "Delete conversation");
+    del.onclick = (e) => { e.stopPropagation(); lumaHistoryDelete(chat.id); };
+    row.append(title, rename, del);
+    list.appendChild(row);
+  }
+}
+
+function lumaHistoryOpen(id) {
+  lumaHaptic("select");
+  const chat = lumaChatsCache.find(c => c.id === id);
+  if (!chat) return;
+  lumaCurrentChatId = id;
+  try { localStorage.setItem(LUMA_CURRENT_KEY, id); } catch (e) {}
+  lumaAIHistory = chat.messages.map(m => ({ role: m.role, text: m.text })).slice(-20);
+  const container = document.getElementById("luma-ai-messages");
+  container.innerHTML = "";
+  window.__lumaRestoringChat = true;
+  for (const m of chat.messages) {
+    addLumaAIMessage(m.text, m.role === "user" ? "user" : "ai");
+  }
+  window.__lumaRestoringChat = false;
+  container.scrollTop = container.scrollHeight;
+  lumaHistoryRender();
+  lumaHistoryToggle(false);
+}
+
+async function lumaHistoryRename(id) {
+  const chat = lumaChatsCache.find(c => c.id === id);
+  if (!chat) return;
+  const name = prompt("Rename conversation:", chat.title);
+  if (!name || !name.trim()) return;
+  chat.title = name.trim().slice(0, 80);
+  lumaHaptic("success");
+  chat.updatedAt = Date.now();
+  lumaSortChats(); lumaGuestSave(); lumaCloudSaveChat(chat);
+  lumaHistoryRender();
+}
+
+async function lumaHistoryDelete(id) {
+  const chat = lumaChatsCache.find(c => c.id === id);
+  if (!chat) return;
+  if (!confirm('Delete "' + chat.title + '"? This cannot be undone.')) return;
+  lumaHaptic("delete");
+  lumaChatsCache = lumaChatsCache.filter(c => c.id !== id);
+  lumaGuestSave();
+  if (lumaHistoryUID && lumaFirestore) {
+    try { await lumaFirestore.fs.deleteDoc(lumaChatRef(id)); }
+    catch (e) { console.warn("Cloud delete unavailable:", e.code || e.message); }
+  }
+  if (lumaCurrentChatId === id) lumaAINewChat();
+  lumaHistoryRender();
+}
+
+function lumaHistoryToggle(open) {
+  const was = document.body.classList.contains("luma-history-open");
+  document.body.classList.toggle("luma-history-open", !!open);
+  if (was !== !!open && window.innerWidth <= 900) {
+    lumaHaptic(open ? "open" : "close");
+  }
+}
+
+/* Boot: guest history instantly, then auth + cloud merge. */
+async function lumaHistoryBoot() {
+  lumaChatsCache = lumaGuestLoad();
+  lumaSortChats();
+  lumaHistoryRender();
+  const savedCurrent = (() => {
+    try { return localStorage.getItem(LUMA_CURRENT_KEY); } catch (e) { return null; }
+  })();
+  if (savedCurrent && lumaChatsCache.some(c => c.id === savedCurrent)) {
+    lumaHistoryOpen(savedCurrent);
+  }
+  try {
+    const { auth, authMod } = await lumaHistoryFirebase();
+    authMod.onAuthStateChanged(auth, async (user) => {
+      lumaHistoryUID = user ? user.uid : null;
+      if (!user) { lumaHistoryRender(); return; }
+      /* Migrate guest chats, then load cloud (cloud wins on id). */
+      const guestChats = lumaChatsCache.slice();
+      try {
+        const cloud = await lumaCloudLoadChats();
+        lumaHistoryCloudOK = true;
+        const byId = new Map(cloud.map(c => [c.id, c]));
+        for (const g of guestChats) {
+          if (!byId.has(g.id)) {
+            byId.set(g.id, g);
+            await lumaCloudSaveChat(g);
+          }
+        }
+        lumaChatsCache = Array.from(byId.values());
+        lumaSortChats();
+        lumaGuestSave();
+        lumaHistoryRender();
+        if (lumaCurrentChatId &&
+            lumaChatsCache.some(c => c.id === lumaCurrentChatId) &&
+            !document.querySelector(".luma-ai-message.user")) {
+          lumaHistoryOpen(lumaCurrentChatId);
+        }
+      } catch (e) {
+        console.warn("Chat history cloud load unavailable:", e.code || e.message);
+        lumaHistoryRender();
+      }
+    });
+  } catch (e) {
+    console.warn("Chat history Firebase unavailable:", e.message);
+  }
+}
+document.addEventListener("DOMContentLoaded", lumaHistoryBoot);
+
+
+/* ============================================================
+   PREMIUM HAPTIC FEEDBACK (Vibration API)
+   Short, subtle, professional patterns. Graceful no-op on
+   unsupported devices/browsers (incl. iOS Safari). User
+   ON/OFF setting persisted; never breaks the app; never
+   fires repeatedly during streaming/caption updates.
+   ============================================================ */
+const LUMA_HAPTIC_KEY = "lumaAIHapticsV1";
+let lumaHapticsEnabled = (() => {
+  try { return localStorage.getItem(LUMA_HAPTIC_KEY) !== "off"; }
+  catch (e) { return true; }
+})();
+const LUMA_HAPTIC_PATTERNS = {
+  tap:        12,                 // light control tap
+  send:       18,                 // message sent
+  receive:    [14, 40, 14],       // AI response completed
+  callStart:  [35, 60, 35],       // call connecting/started
+  listening:  16,                 // AI listening
+  speaking:   [10, 35, 22],       // AI starts speaking
+  callEnd:    [55, 45, 25],       // call ended
+  micOn:      22,
+  micOff:     [16, 35, 16],
+  select:     10,
+  open:       14,
+  close:      10,
+  delete:     [30, 45, 30],
+  success:    [16, 45, 28],
+  error:      [45, 50, 45]
+};
+let __lumaLastHapticAt = 0;
+function lumaHaptic(name) {
+  if (!lumaHapticsEnabled) return;
+  const now = Date.now();
+  if (now - __lumaLastHapticAt < 90) return;   // anti-buzz guard
+  __lumaLastHapticAt = now;
+  try {
+    if (navigator && typeof navigator.vibrate === "function") {
+      navigator.vibrate(LUMA_HAPTIC_PATTERNS[name] || 12);
+    }
+  } catch (e) { /* unsupported: silent no-op */ }
+}
+function lumaHapticSetEnabled(on) {
+  lumaHapticsEnabled = !!on;
+  try { localStorage.setItem(LUMA_HAPTIC_KEY, on ? "on" : "off"); } catch (e) {}
+  if (on) lumaHaptic("success");
+}
+document.addEventListener("DOMContentLoaded", function () {
+  const t = document.getElementById("luma-haptic-toggle");
+  if (t) t.checked = lumaHapticsEnabled;
+});
+
 </script>
+<div id="luma-history-backdrop" onclick="lumaHistoryToggle(false)"></div>
 <div id="luma-live-caption"></div>
 </body>
 </html>
