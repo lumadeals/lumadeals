@@ -3175,6 +3175,53 @@ input:focus-visible {
   body.luma-history-open #luma-history-backdrop { display: block; }
 }
 </style>
+
+<style id="ld-ai-haptics">
+/* Haptic setting + call-state animation sync (2026-12-15) */
+.luma-haptic-setting {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 12px 6px 4px; margin-top: 8px;
+  font-size: 13.5px; color: #33566b; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.luma-haptic-setting input { display: none; }
+.luma-haptic-switch {
+  flex: 0 0 auto; width: 46px; height: 27px; border-radius: 999px;
+  background: #cfdde8; position: relative;
+  transition: background .22s ease;
+}
+.luma-haptic-switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 21px; height: 21px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 7px rgba(10,40,60,.28);
+  transition: transform .22s ease;
+}
+.luma-haptic-setting input:checked + .luma-haptic-switch {
+  background: linear-gradient(145deg, #3bb4ec, #1c86d6);
+}
+.luma-haptic-setting input:checked + .luma-haptic-switch::after {
+  transform: translateX(19px);
+}
+/* Call button: smooth state transitions + live pulse in call,
+   visually synced with the call-start/end haptics. */
+#luma-ai-voice {
+  transition: background .3s ease, box-shadow .3s ease, transform .15s ease;
+}
+#luma-ai-voice:active { transform: scale(.92); }
+#luma-ai-voice.active {
+  animation: lumaCallPulse 1.8s ease-in-out infinite;
+}
+@keyframes lumaCallPulse {
+  0%, 100% { box-shadow: 0 8px 22px rgba(217,45,32,.42), 0 0 0 0 rgba(217,45,32,.35); }
+  50% { box-shadow: 0 8px 22px rgba(217,45,32,.42), 0 0 0 11px rgba(217,45,32,0); }
+}
+#luma-ai-dictate:active, #luma-ai-send:active,
+.luma-history-item:active { transform: scale(.985); }
+.luma-ai-message { transition: transform .15s ease; }
+@media (prefers-reduced-motion: reduce) {
+  #luma-ai-voice.active, #luma-ai-dictate.recording { animation: none; }
+}
+</style>
 </head>
 
 
@@ -3225,7 +3272,7 @@ input:focus-visible {
       <button
         type="button"
         class="back-button"
-        onclick="window.history.back()"
+        onclick="lumaHaptic('tap');window.history.back()"
       >
         ← Back
       </button>
@@ -3299,6 +3346,13 @@ input:focus-visible {
         onclick="window.location.href='/?page=wishlist'"
       >Wishlist</button>
     </nav>
+
+    <label class="luma-haptic-setting">
+      <span>Haptic feedback</span>
+      <input type="checkbox" id="luma-haptic-toggle" checked
+             onchange="lumaHapticSetEnabled(this.checked)">
+      <span class="luma-haptic-switch" aria-hidden="true"></span>
+    </label>
 
     <div class="luma-ai-side-foot">Powered by Luma Deals</div>
 
@@ -3599,7 +3653,7 @@ async function sendLumaAIMessage() {
 
   input.value = "";
 
-
+  lumaHaptic("send");
   addLumaAIMessage(
     message,
     "user"
@@ -3669,6 +3723,7 @@ async function sendLumaAIMessage() {
       "Sorry, I could not generate a reply. Please try again.";
 
     addLumaAIMessage(reply, "ai");
+    lumaHaptic("receive");
 
     if (
       Array.isArray(data.products) &&
@@ -3720,6 +3775,7 @@ async function sendLumaAIMessage() {
       "Sorry, AI is temporarily unavailable. Please try again.",
       "error"
     );
+    lumaHaptic("error");
 
   } finally {
 
@@ -3840,13 +3896,14 @@ function lumaAIShortcut(query) {
   if (!input) return;
 
   input.value = query;
-
+  lumaHaptic("select");
   sendLumaAIMessage();
 }
 
 
 /* Start a fresh chat: clear history + messages, restore greeting. */
 function lumaAINewChat() {
+  lumaHaptic("tap");
   lumaCurrentChatId = null;
   try { localStorage.removeItem(LUMA_CURRENT_KEY); } catch (e) {}
   lumaAIHistory = [];
@@ -3862,9 +3919,11 @@ function lumaAINewChat() {
 
 async function toggleLumaVoice() {
   if (lumaVoiceActive) {
+    lumaHaptic("callEnd");
     stopLumaVoice();
     return;
   }
+  lumaHaptic("callStart");
 
   await startLumaVoice();
 }
@@ -4079,6 +4138,7 @@ async function toggleLumaVoice() {
     showLumaVoiceStatus(
       "🎙️ Listening... tap the red phone to end call"
     );
+    lumaHaptic("listening");
 
 
   } catch (error) {
@@ -4787,12 +4847,16 @@ source.connect(
     lumaNextAudioTime += audioBuffer.duration;
 
     if (lumaVoiceActive) {
+      if (!window.__lumaWasSpeaking) lumaHaptic("speaking");
+      window.__lumaWasSpeaking = true;
       showLumaVoiceStatus("🔊 AI Speaking...");
       clearTimeout(window.__lumaSpeakTimer);
       const remainMs =
         Math.max(0, (lumaNextAudioTime - lumaPlaybackContext.currentTime) * 1000);
       window.__lumaSpeakTimer = setTimeout(function () {
+        window.__lumaWasSpeaking = false;
         if (lumaVoiceActive) {
+          lumaHaptic("listening");
           showLumaVoiceStatus("🎙️ Listening... tap the red phone to end call");
         }
       }, remainMs + 250);
@@ -4933,9 +4997,11 @@ function setLumaDictationUI(on) {
 
 function toggleLumaDictation() {
   if (lumaDictating && lumaDictation) {
+    lumaHaptic("micOff");
     lumaDictation.stop();
     return;
   }
+  lumaHaptic("micOn");
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const input = document.getElementById("luma-ai-input");
   if (!SR || !input) {
@@ -5139,6 +5205,7 @@ function lumaHistoryRender() {
 }
 
 function lumaHistoryOpen(id) {
+  lumaHaptic("select");
   const chat = lumaChatsCache.find(c => c.id === id);
   if (!chat) return;
   lumaCurrentChatId = id;
@@ -5162,6 +5229,7 @@ async function lumaHistoryRename(id) {
   const name = prompt("Rename conversation:", chat.title);
   if (!name || !name.trim()) return;
   chat.title = name.trim().slice(0, 80);
+  lumaHaptic("success");
   chat.updatedAt = Date.now();
   lumaSortChats(); lumaGuestSave(); lumaCloudSaveChat(chat);
   lumaHistoryRender();
@@ -5171,6 +5239,7 @@ async function lumaHistoryDelete(id) {
   const chat = lumaChatsCache.find(c => c.id === id);
   if (!chat) return;
   if (!confirm('Delete "' + chat.title + '"? This cannot be undone.')) return;
+  lumaHaptic("delete");
   lumaChatsCache = lumaChatsCache.filter(c => c.id !== id);
   lumaGuestSave();
   if (lumaHistoryUID && lumaFirestore) {
@@ -5182,7 +5251,11 @@ async function lumaHistoryDelete(id) {
 }
 
 function lumaHistoryToggle(open) {
+  const was = document.body.classList.contains("luma-history-open");
   document.body.classList.toggle("luma-history-open", !!open);
+  if (was !== !!open && window.innerWidth <= 900) {
+    lumaHaptic(open ? "open" : "close");
+  }
 }
 
 /* Boot: guest history instantly, then auth + cloud merge. */
@@ -5232,6 +5305,58 @@ async function lumaHistoryBoot() {
   }
 }
 document.addEventListener("DOMContentLoaded", lumaHistoryBoot);
+
+
+/* ============================================================
+   PREMIUM HAPTIC FEEDBACK (Vibration API)
+   Short, subtle, professional patterns. Graceful no-op on
+   unsupported devices/browsers (incl. iOS Safari). User
+   ON/OFF setting persisted; never breaks the app; never
+   fires repeatedly during streaming/caption updates.
+   ============================================================ */
+const LUMA_HAPTIC_KEY = "lumaAIHapticsV1";
+let lumaHapticsEnabled = (() => {
+  try { return localStorage.getItem(LUMA_HAPTIC_KEY) !== "off"; }
+  catch (e) { return true; }
+})();
+const LUMA_HAPTIC_PATTERNS = {
+  tap:        12,                 // light control tap
+  send:       18,                 // message sent
+  receive:    [14, 40, 14],       // AI response completed
+  callStart:  [35, 60, 35],       // call connecting/started
+  listening:  16,                 // AI listening
+  speaking:   [10, 35, 22],       // AI starts speaking
+  callEnd:    [55, 45, 25],       // call ended
+  micOn:      22,
+  micOff:     [16, 35, 16],
+  select:     10,
+  open:       14,
+  close:      10,
+  delete:     [30, 45, 30],
+  success:    [16, 45, 28],
+  error:      [45, 50, 45]
+};
+let __lumaLastHapticAt = 0;
+function lumaHaptic(name) {
+  if (!lumaHapticsEnabled) return;
+  const now = Date.now();
+  if (now - __lumaLastHapticAt < 90) return;   // anti-buzz guard
+  __lumaLastHapticAt = now;
+  try {
+    if (navigator && typeof navigator.vibrate === "function") {
+      navigator.vibrate(LUMA_HAPTIC_PATTERNS[name] || 12);
+    }
+  } catch (e) { /* unsupported: silent no-op */ }
+}
+function lumaHapticSetEnabled(on) {
+  lumaHapticsEnabled = !!on;
+  try { localStorage.setItem(LUMA_HAPTIC_KEY, on ? "on" : "off"); } catch (e) {}
+  if (on) lumaHaptic("success");
+}
+document.addEventListener("DOMContentLoaded", function () {
+  const t = document.getElementById("luma-haptic-toggle");
+  if (t) t.checked = lumaHapticsEnabled;
+});
 
 </script>
 <div id="luma-history-backdrop" onclick="lumaHistoryToggle(false)"></div>
