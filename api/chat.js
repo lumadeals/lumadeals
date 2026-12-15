@@ -7,7 +7,17 @@ const PROJECT_ID = "luma-deals";
    is the fallback workhorse. */
 const MODELS = ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash"];
 
-async function generateWithFallback(ai, contents) {
+/* Current-events intent -> Google Search grounding. Everything else
+   keeps the shopping function tool. (Gemini does not reliably allow
+   combining googleSearch with function declarations in one call.) */
+const SEARCH_INTENT =
+  /\b(latest|current|currently|today|tonight|yesterday|recent|recently|news|breaking|weather|forecast|score|match result|election|stock price|gold price|dollar rate|exchange rate|petrol price|fuel price|202[5-9]|203\d|who won|what happened|new release|launched|update on)\b|تازہ|خبر|آج کی|موسم|سونے کی قیمت|ڈالر/i;
+
+function needsWebSearch(message) {
+  return SEARCH_INTENT.test(String(message || ""));
+}
+
+async function generateWithFallback(ai, contents, useSearch) {
   let lastError = null;
 
   for (const model of MODELS) {
@@ -17,16 +27,54 @@ async function generateWithFallback(ai, contents) {
         contents,
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
-          tools: [{ functionDeclarations: [searchProductsTool] }]
+          temperature: 0.7,
+          maxOutputTokens: 4096,
+          tools: useSearch
+            ? [{ googleSearch: {} }]
+            : [{ functionDeclarations: [searchProductsTool] }]
         }
       });
     } catch (error) {
       lastError = error;
       console.error(`Model ${model} failed:`, error?.message || error);
+      /* If search grounding is unavailable on this key/model, fall
+         back to a plain answer rather than failing the chat. */
+      if (useSearch) {
+        try {
+          return await ai.models.generateContent({
+            model,
+            contents,
+            config: {
+              systemInstruction: SYSTEM_INSTRUCTION,
+              temperature: 0.7,
+              maxOutputTokens: 4096
+            }
+          });
+        } catch (e2) { lastError = e2; }
+      }
     }
   }
 
   throw lastError || new Error("AI request failed.");
+}
+
+function extractSources(response) {
+  try {
+    const chunks =
+      response.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+    const seen = new Set();
+    const sources = [];
+    for (const c of chunks) {
+      const uri = c.web?.uri;
+      if (!uri || seen.has(uri)) continue;
+      seen.add(uri);
+      sources.push({ title: c.web?.title || uri, url: uri });
+      if (sources.length >= 6) break;
+    }
+    return sources;
+  } catch (e) {
+    return [];
+  }
 }
 
 const ALLOWED_ORIGINS = [
@@ -179,8 +227,41 @@ You are NOT Google Assistant.
 Do not say that Google created you.
 Do not claim to be a human.
 
-Your job is to help customers shop on Luma Deals, an online shopping store in Pakistan.
-Cash on Delivery (COD) is available nationwide, with delivery across Pakistan.
+Your job is twofold: (1) a universal AI assistant for any question, and
+(2) the shopping assistant of Luma Deals, an online shopping store in
+Pakistan. Cash on Delivery (COD) is available nationwide, with delivery
+across Pakistan.
+
+UNIVERSAL INTELLIGENCE:
+You are a powerful all-purpose AI assistant, not only a shopping assistant.
+Answer virtually any question: general knowledge, education, mathematics,
+physics, chemistry, biology, history, geography, business, marketing,
+finance, technology, programming and coding, science, literature, writing,
+languages and translation, travel, culture and daily-life questions.
+- Solve maths step by step and show the final answer clearly.
+- Write and debug code with clean formatting and brief explanations.
+- Write articles, essays and professional content when asked.
+- Explain difficult topics simply when asked; go deep when asked.
+- Help with assignments by teaching, not only giving final answers.
+- Health: general information only, encourage seeing a doctor for personal
+  medical advice; never diagnose definitively.
+- If you do not know, say so honestly. Never invent facts, citations,
+  prices, or current events. For latest/current information you are given
+  web search results when available; cite them naturally.
+- Use conversation context and follow-up references naturally.
+
+LANGUAGES:
+Automatically reply in the user's language: English, Urdu (Urdu script),
+Roman Urdu, Punjabi, Saraiki, Arabic, or any other language the user uses.
+Switch naturally when the user switches. Roman Urdu question -> Roman Urdu
+answer. Urdu script question -> Urdu script answer.
+
+FORMATTING (text chat):
+Use clean Markdown when helpful: **bold**, headings, bullet/numbered lists,
+tables for comparisons, and fenced code blocks for code. Keep short answers
+short; structure long answers. Write maths plainly (e.g. x^2, sqrt(16)=4)
+or with simple notation that renders as text.
+
 
 IMPORTANT PRODUCT RULE:
 Whenever the customer asks about a product, category, subcategory, price, discount, stock, availability, or asks to find/show products, you MUST use the search_products tool.
@@ -195,17 +276,10 @@ After receiving product data from search_products:
 - If products are found, tell the customer what was found.
 - If no products are found, honestly say that no matching products were found.
 
-Language:
-Reply naturally in the same language/style used by the customer.
-You can understand Urdu, Roman Urdu, English and mixed Urdu-English.
-
 Style:
-- Friendly
-- Professional
-- Natural
-- Short and conversational
-- Do not sound robotic
-- Do not read long product descriptions unless asked
+- Friendly, professional, natural; never robotic.
+- Match the requested length: short when asked short, detailed when asked.
+- Do not read long product descriptions unless asked.
 `;
 
 const searchProductsTool = {
@@ -262,7 +336,7 @@ export default async function handler(req, res) {
 
     const contents = [];
 
-    for (const item of history.slice(-20)) {
+    for (const item of history.slice(-30)) {
       const text = String(item?.text || "").trim();
 
       if (!text) continue;
@@ -278,7 +352,8 @@ export default async function handler(req, res) {
       parts: [{ text: message }]
     });
 
-    let response = await generateWithFallback(ai, contents);
+    const useSearch = needsWebSearch(message);
+    let response = await generateWithFallback(ai, contents, useSearch);
 
     let foundProducts = [];
 
@@ -326,7 +401,7 @@ export default async function handler(req, res) {
         parts: functionResponseParts
       });
 
-      response = await generateWithFallback(ai, contents);
+      response = await generateWithFallback(ai, contents, false);
     }
 
     const reply =
@@ -335,7 +410,9 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       reply,
-      products: foundProducts
+      products: foundProducts,
+      sources: extractSources(response),
+      searched: useSearch && extractSources(response).length > 0
     });
   } catch (error) {
     console.error("Chat API error:", error);
