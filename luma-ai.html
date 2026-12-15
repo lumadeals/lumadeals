@@ -3000,6 +3000,102 @@ input:focus-visible {
   text-overflow: ellipsis !important;
 }
 </style>
+
+<style id="ld-ai-chat-voice-fix">
+/* ============================================================
+   Luma Deals AI — chat spacing + phrase captions + call /
+   dictation composer (user spec 2026-12-15).
+   Additive layer only: backend, history and voice logic
+   untouched.
+   ============================================================ */
+
+/* --- 1. Message spacing: real flex column with gap --- */
+#luma-ai-messages {
+  display: flex !important;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 20px 18px !important;
+}
+.luma-ai-message {
+  margin: 0 !important;
+  max-width: 82%;
+  padding: 13px 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+.luma-ai-message.ai,
+.luma-ai-message.error { align-self: flex-start; }
+.luma-ai-message.user { align-self: flex-end; margin-left: 0 !important; }
+.luma-ai-products { margin: 2px 0 6px; align-self: stretch; }
+@media (min-width: 901px) {
+  #luma-ai-messages { gap: 16px; padding: 26px 30px 20px !important; }
+  .luma-ai-message { max-width: 74%; }
+}
+
+/* --- 2. Phrase captions: wrap to readable lines --- */
+#luma-live-caption {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  text-align: center;
+  line-height: 1.45;
+  padding: 12px 18px;
+  border-radius: 18px;
+}
+
+/* --- 3+4. Composer: call phone / dictation mic / send --- */
+.luma-ai-input-area { gap: 9px; align-items: center; }
+#luma-ai-voice { /* voice CALL button */
+  flex: 0 0 auto;
+  width: 48px !important; height: 48px !important;
+  min-width: 48px !important; min-height: 48px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(145deg, #3bb4ec, #1c86d6) !important;
+  box-shadow: 0 8px 20px rgba(59,180,236,.38);
+  display: flex; align-items: center; justify-content: center;
+}
+#luma-ai-voice.active { /* in call -> End Call (red) */
+  background: linear-gradient(145deg, #f4534e, #d92d20) !important;
+  box-shadow: 0 8px 22px rgba(217,45,32,.42);
+}
+#luma-ai-voice svg path { fill: #ffffff !important; }
+#luma-ai-dictate { /* voice TYPING mic, visually distinct */
+  flex: 0 0 auto;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(59,180,236,.45);
+  background: rgba(59,180,236,.10);
+  color: #1c86d6;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .18s ease, color .18s ease, transform .12s ease;
+}
+#luma-ai-dictate:hover { background: rgba(59,180,236,.2); }
+#luma-ai-dictate:active { transform: scale(.93); }
+#luma-ai-dictate.recording {
+  background: #d92d20;
+  border-color: #d92d20;
+  color: #ffffff;
+  animation: lumaDictatePulse 1.3s infinite;
+}
+@keyframes lumaDictatePulse {
+  0% { box-shadow: 0 0 0 0 rgba(217,45,32,.45); }
+  70% { box-shadow: 0 0 0 12px rgba(217,45,32,0); }
+  100% { box-shadow: 0 0 0 0 rgba(217,45,32,0); }
+}
+#luma-ai-input { min-width: 0; }
+@media (max-width: 900px) {
+  #luma-ai-voice {
+    width: 46px !important; height: 46px !important;
+    min-width: 46px !important; min-height: 46px !important;
+  }
+  #luma-ai-dictate { width: 44px; height: 44px; }
+  .luma-ai-input-area { gap: 7px; }
+}
+</style>
 </head>
 
 
@@ -3146,10 +3242,7 @@ input:focus-visible {
   <!-- CHAT MESSAGES -->
   <div id="luma-ai-messages">
 
-  <div class="luma-ai-message ai">
-  👋 Hi! I'm <strong>Luma Deals AI</strong>.<br>
-  How can I help you today?
-  </div>
+  <div class="luma-ai-message ai">👋 Hi! I'm <strong>Luma Deals AI</strong>.<br>How can I help you today?</div>
 
   </div>
 
@@ -3160,20 +3253,11 @@ input:focus-visible {
   type="button"
   id="luma-ai-voice"
   onclick="toggleLumaVoice()"
-  aria-label="Voice"
-  title="Voice"
+  aria-label="Start voice call with Luma Deals AI"
+  title="Start voice call"
   style="background:none; border:none; cursor:pointer; padding:0 10px; display:flex; align-items:center; justify-content:center;"
 >
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-    <path
-      d="M12 15c1.66 0 3-1.34 3-3V6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3z"
-      fill="#3BB4EC"
-    />
-    <path
-      d="M17 12c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V22h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"
-      fill="#3BB4EC"
-    />
-  </svg>
+  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill="#ffffff"/></svg>
 </button>
 
   <input
@@ -3183,6 +3267,16 @@ input:focus-visible {
     maxlength="2000"
     autocomplete="off"
   >
+
+  <button
+    type="button"
+    id="luma-ai-dictate"
+    onclick="toggleLumaDictation()"
+    aria-label="Voice typing: speak to write your message"
+    title="Voice typing"
+  >
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15c1.66 0 3-1.34 3-3V6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3z" fill="currentColor"/><path d="M17 12c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V22h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" fill="currentColor"/></svg>
+  </button>
 
   <button
     type="button"
@@ -3869,15 +3963,13 @@ async function toggleLumaVoice() {
 
     voiceButton.classList.add("active");
 
-    voiceButton.innerHTML = `
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-    <rect x="6" y="6" width="12" height="12" rx="2" fill="#ffffff"/>
-  </svg>
-`;
+    voiceButton.innerHTML = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="transform:rotate(135deg)"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill="#ffffff"/></svg>`;
+    voiceButton.setAttribute("aria-label", "End voice call");
+    voiceButton.title = "End call";
 
 
     showLumaVoiceStatus(
-      "🎙️ Listening..."
+      "🎙️ Listening... tap the red phone to end call"
     );
 
 
@@ -4143,75 +4235,74 @@ function arrayBufferToBase64(buffer) {
    splits off as a lone "," and never makes the caption blank out
    and restart. That was the bug that kept it feeling unsettled.
    ========================================= */
-let lumaCaptionWords = [];
+let lumaCaptionPhrases = [];
 let lumaCaptionShown = 0;
 let lumaCaptionPrefix = "";
-let lumaCaptionTypeTimer = null;
+let lumaCaptionTimer = null;
 
-function lumaTypeCaption(prefix, fullText) {
+/* Split a transcript into complete, meaningful phrases:
+   break on sentence punctuation, otherwise every ~7 words,
+   so a caption update is always a readable chunk — never
+   a single word and never a half word. */
+function lumaSplitPhrases(text) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (!clean) return [];
+  const parts = clean.match(/[^.!?؟۔؛,،]+[.!?؟۔؛,،]?/g) || [clean];
+  const phrases = [];
+  for (const part of parts) {
+    const words = part.trim().split(/\s+/).filter(Boolean);
+    for (let i = 0; i < words.length; i += 7) {
+      phrases.push(words.slice(i, i + 7).join(" "));
+    }
+  }
+  return phrases;
+}
+
+function lumaRenderCaption() {
   const caption = document.getElementById("luma-live-caption");
   if (!caption) return;
+  /* Show the latest two phrases: readable, stable, and the
+     newest speech is always visible without a wall of text. */
+  const visible = lumaCaptionPhrases.slice(
+    Math.max(0, lumaCaptionShown - 2),
+    lumaCaptionShown
+  );
+  caption.textContent = lumaCaptionPrefix + visible.join(" ");
+  caption.classList.add("show");
+}
 
-  const words = fullText.split(/\s+/).filter(Boolean);
-  if (!words.length) return;
-
-  // A word is the same word even if it gains punctuation
-  // ("Hello" -> "Hello,", "today" -> "today?"). Compare ignoring
-  // trailing punctuation (Latin and Urdu) so a comma, period or
-  // question mark never splits off as a lone word and never
-  // forces the caption to blank out and restart.
-  const base = (w) => w.replace(/[.,!?;:؟،۔؛]+$/, "");
+function lumaTypeCaption(prefix, fullText) {
+  const phrases = lumaSplitPhrases(fullText);
+  if (!phrases.length) return;
 
   if (lumaCaptionPrefix !== prefix) {
-    // Different speaker ("You:" <-> "Luma Deals AI:"): clean restart.
-    lumaCaptionWords = words;
-    lumaCaptionShown = 0;
+    /* New speaker: clean restart with the first full phrase. */
     lumaCaptionPrefix = prefix;
-  } else {
-    // Same speaker: merge the new words into the queue.
-    // Count the leading words that are unchanged (punctuation
-    // aside). Everything up to that point is already correct and
-    // stays shown; the queue becomes the new words, so a word that
-    // gained punctuation is replaced in place instead of splitting,
-    // and a correction that shortens the text drops the stale words.
-    let common = 0;
-    while (
-      common < lumaCaptionWords.length &&
-      common < words.length &&
-      base(lumaCaptionWords[common]) === base(words[common])
-    ) {
-      common++;
-    }
-    lumaCaptionWords = words;
-    if (lumaCaptionShown > common) {
-      lumaCaptionShown = common;
-    }
-  }
-
-  // Show the first word right away so the caption never sits empty
-  // while someone is talking; the rest reveal one by one, slowly.
-  if (lumaCaptionShown === 0 && lumaCaptionWords.length > 0) {
+    lumaCaptionPhrases = phrases;
     lumaCaptionShown = 1;
+  } else {
+    /* Same speaker: keep what is already shown, extend the
+       queue with the new complete phrases. If the recognizer
+       corrected earlier words, re-sync to the new text. */
+    lumaCaptionPhrases = phrases;
+    if (lumaCaptionShown > phrases.length) {
+      lumaCaptionShown = phrases.length;
+    }
+    if (lumaCaptionShown === 0) lumaCaptionShown = 1;
   }
-  caption.textContent =
-    lumaCaptionPrefix +
-    lumaCaptionWords.slice(0, lumaCaptionShown).join(" ");
+  lumaRenderCaption();
 
-  caption.classList.add("show");
-
-  if (lumaCaptionTypeTimer) return; // already typing
-
-  lumaCaptionTypeTimer = setInterval(function () {
-    if (lumaCaptionShown >= lumaCaptionWords.length) {
-      clearInterval(lumaCaptionTypeTimer);
-      lumaCaptionTypeTimer = null;
+  if (lumaCaptionTimer) return;
+  /* Advance one complete phrase at a natural speaking pace. */
+  lumaCaptionTimer = setInterval(function () {
+    if (lumaCaptionShown >= lumaCaptionPhrases.length) {
+      clearInterval(lumaCaptionTimer);
+      lumaCaptionTimer = null;
       return;
     }
     lumaCaptionShown++;
-    caption.textContent =
-      lumaCaptionPrefix +
-      lumaCaptionWords.slice(0, lumaCaptionShown).join(" ");
-  }, 800);
+    lumaRenderCaption();
+  }, 1100);
 }
 
 async function handleLumaLiveMessage(message) {
@@ -4587,6 +4678,18 @@ source.connect(
 
     lumaNextAudioTime += audioBuffer.duration;
 
+    if (lumaVoiceActive) {
+      showLumaVoiceStatus("🔊 AI Speaking...");
+      clearTimeout(window.__lumaSpeakTimer);
+      const remainMs =
+        Math.max(0, (lumaNextAudioTime - lumaPlaybackContext.currentTime) * 1000);
+      window.__lumaSpeakTimer = setTimeout(function () {
+        if (lumaVoiceActive) {
+          showLumaVoiceStatus("🎙️ Listening... tap the red phone to end call");
+        }
+      }, remainMs + 250);
+    }
+
   } catch (error) {
     console.error(
       "Luma audio playback error:",
@@ -4678,12 +4781,9 @@ function stopLumaVoice() {
       "active"
     );
 
-    voiceButton.innerHTML = `
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-    <path d="M12 15c1.66 0 3-1.34 3-3V6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3z" fill="#3BB4EC"/>
-    <path d="M17 12c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V22h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" fill="#3BB4EC"/>
-  </svg>
-`;
+    voiceButton.innerHTML = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill="#ffffff"/></svg>`;
+    voiceButton.setAttribute("aria-label", "Start voice call with Luma Deals AI");
+    voiceButton.title = "Start voice call";
 
     voiceButton.disabled =
       false;
@@ -4691,6 +4791,85 @@ function stopLumaVoice() {
 
 
   hideLumaVoiceStatus();
+}
+
+/* =========================================
+   VOICE TYPING (dictation) — separate from
+   the voice CALL button. Speech becomes text
+   in the input box; nothing is sent until the
+   user reviews/edits and taps Send.
+   English + Urdu: language auto-selects from
+   what is already typed (Urdu script -> ur-PK,
+   otherwise en-US, which also handles Roman
+   Urdu). Tap mic again to stop.
+   ========================================= */
+let lumaDictation = null;
+let lumaDictating = false;
+
+function lumaDictationLang() {
+  const input = document.getElementById("luma-ai-input");
+  const typed = input ? input.value : "";
+  if (/[\u0600-\u06FF]/.test(typed)) return "ur-PK";
+  if ((navigator.language || "").toLowerCase().startsWith("ur")) return "ur-PK";
+  return "en-US";
+}
+
+function setLumaDictationUI(on) {
+  const btn = document.getElementById("luma-ai-dictate");
+  if (!btn) return;
+  btn.classList.toggle("recording", on);
+  btn.setAttribute("aria-label",
+    on ? "Stop voice typing" : "Voice typing: speak to write your message");
+  btn.title = on ? "Listening... tap to stop" : "Voice typing";
+}
+
+function toggleLumaDictation() {
+  if (lumaDictating && lumaDictation) {
+    lumaDictation.stop();
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const input = document.getElementById("luma-ai-input");
+  if (!SR || !input) {
+    alert("Voice typing is not supported in this browser. Please use Chrome.");
+    return;
+  }
+  if (lumaVoiceActive) {
+    alert("Please end the voice call first, then use voice typing.");
+    return;
+  }
+  const rec = new SR();
+  rec.lang = lumaDictationLang();
+  rec.interimResults = true;
+  rec.continuous = true;
+  const baseText = input.value ? input.value.replace(/\s+$/, "") + " " : "";
+  let finalText = "";
+  rec.onresult = function (event) {
+    let interim = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const transcript = event.results[i][0].transcript;
+      if (event.results[i].isFinal) finalText += transcript + " ";
+      else interim += transcript;
+    }
+    input.value = (baseText + finalText + interim).replace(/\s+/g, " ").trimStart();
+    input.focus();
+  };
+  rec.onerror = function (event) {
+    if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+      alert("Microphone permission was denied. Please allow microphone access for voice typing.");
+    }
+  };
+  rec.onend = function () {
+    lumaDictating = false;
+    lumaDictation = null;
+    setLumaDictationUI(false);
+    const inputEl = document.getElementById("luma-ai-input");
+    if (inputEl) inputEl.focus();
+  };
+  lumaDictation = rec;
+  lumaDictating = true;
+  setLumaDictationUI(true);
+  try { rec.start(); } catch (e) { setLumaDictationUI(false); lumaDictating = false; }
 }
 
 </script>
