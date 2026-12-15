@@ -3260,6 +3260,30 @@ input:focus-visible {
 }
 .luma-ai-sources a:hover { background: rgba(59,180,236,.22); }
 </style>
+
+<style id="ld-ai-caption-sync">
+/* Caption sits in the call interface above the composer,
+   never over the history drawer or other UI. */
+#luma-live-caption {
+  z-index: 900 !important;
+  bottom: 168px;
+  max-width: min(680px, calc(100vw - 32px));
+  transition: opacity .25s ease, transform .25s ease;
+}
+#luma-live-caption:not(.show) { opacity: 0; pointer-events: none; }
+#luma-live-caption.caption-user {
+  background: rgba(20,60,86,.92) !important;
+  color: #dff3ff !important;
+  border: 1px solid rgba(59,180,236,.5);
+}
+#luma-live-caption.caption-ai {
+  background: rgba(255,255,255,.96) !important;
+  color: #10222f !important;
+}
+@media (max-width: 900px) {
+  #luma-live-caption { bottom: 158px; }
+}
+</style>
 </head>
 
 
@@ -4170,6 +4194,7 @@ async function toggleLumaVoice() {
 
 
     lumaVoiceActive = true;
+    lumaClearCaption();
 
     voiceButton.disabled = false;
 
@@ -4448,15 +4473,23 @@ function arrayBufferToBase64(buffer) {
    splits off as a lone "," and never makes the caption blank out
    and restart. That was the bug that kept it feeling unsettled.
    ========================================= */
+/* ============================================================
+   AUDIO-SYNCHRONIZED LIVE CAPTIONS
+   - AI captions reveal by the ACTUAL audio playback clock:
+     each phrase gets a target time on the playback timeline
+     (adaptive seconds-per-word from scheduled audio duration
+     vs transcribed words). Text never runs ahead of voice.
+   - User captions render immediately as partial transcripts
+     stream in (progressive, real-time).
+   - Call end clears everything; no caption survives a call.
+   ============================================================ */
+let lumaCaptionMode = null;        // "user" | "ai"
 let lumaCaptionPhrases = [];
 let lumaCaptionShown = 0;
-let lumaCaptionPrefix = "";
 let lumaCaptionTimer = null;
+let lumaCaptionTurnStart = null;   // AudioContext time AI speech began
+let lumaCaptionAudioEnd = 0;       // scheduled end on playback clock
 
-/* Split a transcript into complete, meaningful phrases:
-   break on sentence punctuation, otherwise every ~7 words,
-   so a caption update is always a readable chunk — never
-   a single word and never a half word. */
 function lumaSplitPhrases(text) {
   const clean = String(text || "").replace(/\s+/g, " ").trim();
   if (!clean) return [];
@@ -4464,58 +4497,102 @@ function lumaSplitPhrases(text) {
   const phrases = [];
   for (const part of parts) {
     const words = part.trim().split(/\s+/).filter(Boolean);
-    for (let i = 0; i < words.length; i += 7) {
-      phrases.push(words.slice(i, i + 7).join(" "));
+    for (let i = 0; i < words.length; i += 6) {
+      phrases.push(words.slice(i, i + 6).join(" "));
     }
   }
   return phrases;
 }
 
-function lumaRenderCaption() {
-  const caption = document.getElementById("luma-live-caption");
+function lumaCaptionEl() {
+  return document.getElementById("luma-live-caption");
+}
+
+function lumaRenderCaptionText(prefix, text, mode) {
+  const caption = lumaCaptionEl();
   if (!caption) return;
-  /* Show the latest two phrases: readable, stable, and the
-     newest speech is always visible without a wall of text. */
-  const visible = lumaCaptionPhrases.slice(
-    Math.max(0, lumaCaptionShown - 2),
-    lumaCaptionShown
-  );
-  caption.textContent = lumaCaptionPrefix + visible.join(" ");
+  caption.textContent = prefix + text;
   caption.classList.add("show");
+  caption.classList.toggle("caption-user", mode === "user");
+  caption.classList.toggle("caption-ai", mode === "ai");
+}
+
+function lumaClearCaption() {
+  if (lumaCaptionTimer) { clearInterval(lumaCaptionTimer); lumaCaptionTimer = null; }
+  lumaCaptionMode = null;
+  lumaCaptionPhrases = [];
+  lumaCaptionShown = 0;
+  lumaCaptionTurnStart = null;
+  lumaCaptionAudioEnd = 0;
+  const caption = lumaCaptionEl();
+  if (caption) {
+    caption.textContent = "";
+    caption.classList.remove("show", "caption-user", "caption-ai");
+  }
+}
+
+/* Called by playLumaAudio for every scheduled chunk: this is
+   the ground truth timeline captions sync against. */
+function lumaCaptionAudioScheduled(startAt, duration) {
+  if (lumaCaptionTurnStart === null || startAt > lumaCaptionAudioEnd + 1.2) {
+    lumaCaptionTurnStart = startAt;   // new AI speaking turn
+    if (lumaCaptionMode !== "ai") { lumaCaptionShown = 0; }
+  }
+  lumaCaptionAudioEnd = Math.max(lumaCaptionAudioEnd, startAt + duration);
+}
+
+function lumaCaptionTick() {
+  if (!lumaVoiceActive || lumaCaptionMode !== "ai") return;
+  if (!lumaPlaybackContext || lumaCaptionTurnStart === null) return;
+  const now = lumaPlaybackContext.currentTime;
+  if (now < lumaCaptionTurnStart) return;      // voice not started yet
+  const totalWords = lumaCaptionPhrases
+    .reduce((n, ph) => n + ph.split(/\s+/).length, 0) || 1;
+  const audioDur = Math.max(0.4, lumaCaptionAudioEnd - lumaCaptionTurnStart);
+  /* Adaptive pace: scheduled audio seconds per transcribed word,
+     clamped to natural speech. As more audio/text arrives the
+     estimate self-corrects; captions track the voice. */
+  const secPerWord = Math.min(0.55, Math.max(0.2, audioDur / totalWords));
+  let elapsedWords = (now - lumaCaptionTurnStart) / secPerWord;
+  let shown = 0, acc = 0;
+  for (const ph of lumaCaptionPhrases) {
+    acc += ph.split(/\s+/).length;
+    if (elapsedWords >= acc - ph.split(/\s+/).length * 0.35) shown++;
+    else break;
+  }
+  shown = Math.max(1, Math.min(shown, lumaCaptionPhrases.length));
+  if (shown !== lumaCaptionShown) {
+    lumaCaptionShown = shown;
+    const visible = lumaCaptionPhrases.slice(Math.max(0, shown - 2), shown);
+    lumaRenderCaptionText("Luma Deals AI: ", visible.join(" "), "ai");
+  }
 }
 
 function lumaTypeCaption(prefix, fullText) {
-  const phrases = lumaSplitPhrases(fullText);
-  if (!phrases.length) return;
-
-  if (lumaCaptionPrefix !== prefix) {
-    /* New speaker: clean restart with the first full phrase. */
-    lumaCaptionPrefix = prefix;
-    lumaCaptionPhrases = phrases;
-    lumaCaptionShown = 1;
-  } else {
-    /* Same speaker: keep what is already shown, extend the
-       queue with the new complete phrases. If the recognizer
-       corrected earlier words, re-sync to the new text. */
-    lumaCaptionPhrases = phrases;
-    if (lumaCaptionShown > phrases.length) {
-      lumaCaptionShown = phrases.length;
-    }
-    if (lumaCaptionShown === 0) lumaCaptionShown = 1;
+  if (!lumaVoiceActive) return;               // never outside a call
+  const isUser = prefix.indexOf("You") === 0;
+  if (isUser) {
+    /* Real-time user speech: show the partial transcript now,
+       latest words window, clearly marked as the user. This
+       also handles interruption while AI is speaking. */
+    lumaCaptionMode = "user";
+    lumaCaptionTurnStart = null;
+    const words = String(fullText || "").trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return;
+    lumaRenderCaptionText("You: ", words.slice(-16).join(" "), "user");
+    return;
   }
-  lumaRenderCaption();
-
-  if (lumaCaptionTimer) return;
-  /* Advance one complete phrase at a natural speaking pace. */
-  lumaCaptionTimer = setInterval(function () {
-    if (lumaCaptionShown >= lumaCaptionPhrases.length) {
-      clearInterval(lumaCaptionTimer);
-      lumaCaptionTimer = null;
-      return;
-    }
-    lumaCaptionShown++;
-    lumaRenderCaption();
-  }, 1100);
+  /* AI speech: queue phrases; the audio clock reveals them. */
+  if (lumaCaptionMode !== "ai") {
+    lumaCaptionMode = "ai";
+    lumaCaptionShown = 0;
+  }
+  lumaCaptionPhrases = lumaSplitPhrases(fullText);
+  if (!lumaCaptionPhrases.length) return;
+  if (!lumaCaptionTimer) {
+    lumaCaptionTimer = setInterval(lumaCaptionTick, 100);
+  }
+  lumaCaptionTick();
 }
 
 async function handleLumaLiveMessage(message) {
@@ -4683,6 +4760,18 @@ async function handleLumaLiveMessage(message) {
 
       }
 
+      /* Turn complete: remaining phrases flush as the last
+         audio plays out, then back to Listening. */
+      setTimeout(function () {
+        if (lumaVoiceActive && lumaCaptionMode === "ai") {
+          lumaCaptionShown = lumaCaptionPhrases.length;
+          const visible = lumaCaptionPhrases.slice(-2);
+          if (visible.length) {
+            lumaRenderCaptionText("Luma Deals AI: ", visible.join(" "), "ai");
+          }
+        }
+      }, Math.max(0, (lumaCaptionAudioEnd -
+        (lumaPlaybackContext ? lumaPlaybackContext.currentTime : 0)) * 1000));
       showLumaVoiceStatus(
         "🎙️ Listening..."
       );
@@ -4721,24 +4810,6 @@ if (
 }
 
 
-/* =====================================
-   FINAL USER TRANSCRIPTION
-   ===================================== */
-
-if (
-  serverContent.inputTranscription &&
-  serverContent.inputTranscription.text
-) {
-  const text =
-    serverContent.inputTranscription.text.trim();
-
-  const caption =
-    document.getElementById("luma-live-caption");
-
-  if (caption && text) {
-    lumaTypeCaption("You: ", text);
-  }
-  }
     /* =====================================
        AI LIVE CAPTION
        ===================================== */
@@ -4888,6 +4959,7 @@ source.connect(
     }
 
     source.start(lumaNextAudioTime);
+    lumaCaptionAudioScheduled(lumaNextAudioTime, audioBuffer.duration);
 
     lumaNextAudioTime += audioBuffer.duration;
 
@@ -4922,6 +4994,9 @@ source.connect(
 function stopLumaVoice() {
 
   lumaVoiceActive = false;
+  lumaClearCaption();
+  clearTimeout(window.__lumaSpeakTimer);
+  window.__lumaWasSpeaking = false;
 
 
   if (lumaAudioProcessor) {
