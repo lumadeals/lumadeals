@@ -5440,25 +5440,30 @@ let lumaHapticsEnabled = (() => {
   catch (e) { return true; }
 })();
 const LUMA_HAPTIC_PATTERNS = {
-  tap:        12,                 // light control tap
-  send:       18,                 // message sent
-  receive:    [14, 40, 14],       // AI response completed
-  callStart:  [35, 60, 35],       // call connecting/started
-  listening:  16,                 // AI listening
-  speaking:   [10, 35, 22],       // AI starts speaking
-  callEnd:    [55, 45, 25],       // call ended
-  micOn:      22,
-  micOff:     [16, 35, 16],
-  select:     10,
-  open:       14,
-  close:      10,
-  delete:     [30, 45, 30],
-  success:    [16, 45, 28],
-  error:      [45, 50, 45]
+  tap:        10,                 // light control tap
+  send:       15,                 // message sent
+  receive:    [12, 45, 12],       // AI response completed
+  callStart:  [25, 55, 40],       // voice mode opens (gentle swell)
+  listening:  14,                 // AI listening
+  speaking:   [9, 40, 20],        // AI starts responding
+  callEnd:    [45, 50, 20],       // call ended
+  micOn:      18,
+  micOff:     [14, 40, 14],
+  select:     9,
+  open:       12,
+  close:      9,
+  delete:     [26, 50, 26],
+  success:    [14, 50, 24],
+  error:      [40, 55, 40]
 };
+/* navigator.vibrate() is independent of media/ringtone volume:
+   it works at zero volume and in Silent mode wherever Android's
+   own vibration setting permits. It cannot (and must not) bypass
+   a system-level vibration OFF setting. */
 let __lumaLastHapticAt = 0;
 function lumaHaptic(name) {
   if (!lumaHapticsEnabled) return;
+  if (document.visibilityState === "hidden") return;
   const now = Date.now();
   if (now - __lumaLastHapticAt < 90) return;   // anti-buzz guard
   __lumaLastHapticAt = now;
