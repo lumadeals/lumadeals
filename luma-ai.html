@@ -3284,6 +3284,55 @@ input:focus-visible {
   #luma-live-caption { bottom: 158px; }
 }
 </style>
+
+<style id="ld-ai-sidebar-fix">
+/* Sidebar toggle/visibility fix (2026-12-15):
+   - backdrop BELOW sidebar (was painting over it = faded look)
+   - solid premium white sidebar, high-contrast text, no blur
+   - history button stays above backdrop so it can toggle */
+.luma-ai-sidebar {
+  background: #ffffff !important;
+  color: #14171A !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-right: 1px solid #dcebf4;
+}
+.luma-ai-sidebar .luma-ai-side-label { color: #5b7a8c !important; opacity: 1 !important; }
+.luma-ai-sidebar .luma-ai-side-foot { color: #7d97a8 !important; opacity: 1 !important; }
+.luma-ai-sidebar .luma-ai-side-brand-text strong { color: #14171A !important; }
+.luma-ai-sidebar .luma-ai-side-brand-text span { color: #5b7a8c !important; }
+#luma-history-open { position: relative; z-index: 1400; }
+@media (max-width: 900px) {
+  #luma-history-open {
+    position: fixed !important; top: 74px; right: 118px; z-index: 1400;
+    background: #ffffff !important;
+    box-shadow: 0 4px 16px rgba(10,40,60,.16);
+  }
+}
+@media (max-width: 900px) {
+  .luma-ai-sidebar {
+    z-index: 1300 !important;
+    background: #ffffff !important;
+    box-shadow: 12px 0 44px rgba(10,40,60,.30) !important;
+    transition: transform .3s cubic-bezier(.32,.72,.24,1) !important;
+    visibility: hidden;
+  }
+  body.luma-history-open .luma-ai-sidebar {
+    transform: translateX(0) !important;
+    visibility: visible;
+  }
+  #luma-history-backdrop {
+    z-index: 1000 !important;
+    background: rgba(8,28,42,.42) !important;
+  }
+  .luma-ai-sidebar .luma-ai-side-nav button {
+    color: #14171A !important; background: #f1f7fb !important;
+    border: 1px solid #dcebf4 !important; opacity: 1 !important;
+  }
+  .luma-history-title { color: #14171A !important; }
+}
+</style>
 </head>
 
 
@@ -3327,7 +3376,7 @@ input:focus-visible {
         id="luma-history-open"
         aria-label="Open chat history"
         title="Chat history"
-        onclick="lumaHistoryToggle(true)"
+        onclick="event.stopPropagation();lumaHistoryToggle()"
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 7 7 7 7 0 0 1-7-7H4a9 9 0 1 0 9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z" fill="currentColor"/></svg>
       </button>
@@ -5371,12 +5420,30 @@ async function lumaHistoryDelete(id) {
 }
 
 function lumaHistoryToggle(open) {
+  /* No argument = flip. Explicit true/false = set.
+     State lives only on <body> class; backdrop clicks close,
+     button clicks flip, sidebar clicks never propagate out. */
   const was = document.body.classList.contains("luma-history-open");
-  document.body.classList.toggle("luma-history-open", !!open);
-  if (was !== !!open && window.innerWidth <= 900) {
-    lumaHaptic(open ? "open" : "close");
+  const next = (open === undefined) ? !was : !!open;
+  document.body.classList.toggle("luma-history-open", next);
+  const btn = document.getElementById("luma-history-open");
+  if (btn) btn.setAttribute("aria-expanded", String(next));
+  if (was !== next && window.innerWidth <= 900) {
+    lumaHaptic(next ? "open" : "close");
   }
 }
+document.addEventListener("DOMContentLoaded", function () {
+  const sidebar = document.querySelector(".luma-ai-sidebar");
+  if (sidebar) {
+    /* Portal to <body>: .luma-ai-page (z-index:1) otherwise caps
+       the drawer below the backdrop (faded + taps stolen). */
+    if (window.innerWidth <= 900) document.body.appendChild(sidebar);
+    sidebar.addEventListener("click", function (e) { e.stopPropagation(); });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") lumaHistoryToggle(false);
+  });
+});
 
 /* Boot: guest history instantly, then auth + cloud merge. */
 async function lumaHistoryBoot() {
