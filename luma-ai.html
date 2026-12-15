@@ -3096,6 +3096,85 @@ input:focus-visible {
   .luma-ai-input-area { gap: 7px; }
 }
 </style>
+
+<style id="ld-ai-history">
+/* Chat history sidebar + mobile slide-out (2026-12-15) */
+#luma-history-search {
+  width: 100%; box-sizing: border-box;
+  padding: 10px 13px; margin: 2px 0 10px;
+  border: 1.5px solid #dcebf4; border-radius: 12px;
+  font-size: 13.5px; outline: none; background: #f6fbfe; color: #14171A;
+}
+#luma-history-search:focus { border-color: #3bb4ec; background: #fff; }
+#luma-history-list {
+  display: flex; flex-direction: column; gap: 4px;
+  max-height: 42vh; overflow-y: auto; margin-bottom: 14px;
+  scrollbar-width: thin;
+}
+.luma-history-item {
+  display: flex; align-items: center; gap: 2px;
+  border-radius: 11px; padding: 2px 4px 2px 6px;
+}
+.luma-history-item:hover { background: rgba(59,180,236,.10); }
+.luma-history-item.active { background: rgba(59,180,236,.18); }
+.luma-history-title {
+  flex: 1; min-width: 0; text-align: left;
+  background: none; border: none; cursor: pointer;
+  font-size: 13.5px; color: #14171A; padding: 8px 6px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.luma-history-action {
+  flex: 0 0 auto; width: 30px; height: 30px;
+  border: none; border-radius: 8px; background: transparent;
+  cursor: pointer; font-size: 13px; color: #5b7a8c;
+  -webkit-tap-highlight-color: transparent;
+}
+.luma-history-action:hover { background: rgba(59,180,236,.16); color: #1c86d6; }
+.luma-history-action.danger:hover { background: rgba(217,45,32,.12); }
+.luma-history-empty {
+  font-size: 13px; color: #7d97a8; padding: 10px 8px; line-height: 1.5;
+}
+#luma-history-open {
+  display: none;
+  width: 42px; height: 42px; border-radius: 12px;
+  border: 1.5px solid rgba(59,180,236,.45);
+  background: rgba(59,180,236,.10); color: #1c86d6;
+  cursor: pointer; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+#luma-history-backdrop { display: none; }
+@media (max-width: 900px) {
+  #luma-history-open { display: flex; }
+  .luma-ai-sidebar {
+    position: fixed !important; top: 0; left: 0; bottom: 0;
+    width: min(320px, 86vw); z-index: 1200;
+    flex-direction: column !important; align-items: stretch !important;
+    overflow-y: auto !important; overflow-x: hidden !important;
+    padding: 18px 14px !important;
+    transform: translateX(-105%);
+    transition: transform .28s ease;
+    box-shadow: 0 0 44px rgba(10,40,60,.28);
+    background: #ffffff !important;
+  }
+  body.luma-history-open .luma-ai-sidebar { transform: translateX(0); }
+  .luma-ai-sidebar .luma-ai-side-brand,
+  .luma-ai-sidebar .luma-ai-side-label { display: block !important; }
+  .luma-ai-sidebar .luma-ai-side-brand { display: flex !important; }
+  .luma-ai-sidebar .luma-ai-side-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.4px;
+    text-transform: uppercase; color: #7d97a8; margin: 14px 4px 8px;
+  }
+  .luma-ai-sidebar .luma-ai-side-nav {
+    flex-direction: column !important; overflow: visible !important;
+  }
+  #luma-history-list { max-height: 46vh; }
+  #luma-history-backdrop {
+    position: fixed; inset: 0; z-index: 1190;
+    background: rgba(8,28,42,.45);
+  }
+  body.luma-history-open #luma-history-backdrop { display: block; }
+}
+</style>
 </head>
 
 
@@ -3133,13 +3212,24 @@ input:focus-visible {
     </div>
 
 
-    <button
-      type="button"
-      class="back-button"
-      onclick="window.history.back()"
-    >
-      ← Back
-    </button>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button
+        type="button"
+        id="luma-history-open"
+        aria-label="Open chat history"
+        title="Chat history"
+        onclick="lumaHistoryToggle(true)"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 7 7 7 7 0 0 1-7-7H4a9 9 0 1 0 9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z" fill="currentColor"/></svg>
+      </button>
+      <button
+        type="button"
+        class="back-button"
+        onclick="window.history.back()"
+      >
+        ← Back
+      </button>
+    </div>
 
   </header>
 
@@ -3166,6 +3256,20 @@ input:focus-visible {
     >
       + New chat
     </button>
+
+    <div class="luma-ai-side-label">Chat History</div>
+
+    <input
+      id="luma-history-search"
+      type="search"
+      placeholder="Search conversations..."
+      aria-label="Search conversations"
+      oninput="lumaHistoryRender()"
+    >
+
+    <div id="luma-history-list" aria-live="polite">
+      <div class="luma-history-empty">Loading history...</div>
+    </div>
 
     <div class="luma-ai-side-label">Shortcuts</div>
 
@@ -3341,6 +3445,14 @@ function addLumaAIMessage(
 
 
   container.appendChild(message);
+
+  /* Auto-save real conversation turns (not the thinking
+     placeholder, not errors) to chat history. */
+  if ((type === "user" || type === "ai") &&
+      text !== "Luma Deals AI is thinking..." &&
+      !window.__lumaRestoringChat) {
+    lumaHistoryRecord(type === "user" ? "user" : "model", text);
+  }
 
 
   container.scrollTop =
@@ -3735,20 +3847,16 @@ function lumaAIShortcut(query) {
 
 /* Start a fresh chat: clear history + messages, restore greeting. */
 function lumaAINewChat() {
-
-  const container =
-    document.getElementById(
-      "luma-ai-messages"
-    );
-
-  if (!container) return;
-
+  lumaCurrentChatId = null;
+  try { localStorage.removeItem(LUMA_CURRENT_KEY); } catch (e) {}
   lumaAIHistory = [];
-
+  const container = document.getElementById("luma-ai-messages");
+  if (!container) return;
   container.innerHTML =
     '<div class="luma-ai-message ai">👋 Hi! I\'m <strong>Luma Deals AI</strong>.<br>How can I help you today?</div>';
-
   container.scrollTop = 0;
+  lumaHistoryRender();
+  lumaHistoryToggle(false);
 }
 
 
@@ -4872,7 +4980,261 @@ function toggleLumaDictation() {
   try { rec.start(); } catch (e) { setLumaDictationUI(false); lumaDictating = false; }
 }
 
+
+/* ============================================================
+   CHAT HISTORY SYSTEM (ChatGPT-style)
+   - Every conversation auto-saves (user + AI, timestamps).
+   - Signed-in: Firestore users/{uid}/aiChats/{chatId} in the
+     EXISTING Luma Deals Firebase project; only own UID path.
+   - Guests: localStorage, migrated to Firestore after login.
+   - If Firestore rules deny, local history keeps working and
+     cloud sync starts once the owner adds the aiChats rule.
+   ============================================================ */
+let lumaCurrentChatId = null;
+let lumaChatsCache = [];
+let lumaHistoryUID = null;
+let lumaFirestore = null;
+let lumaHistoryCloudOK = false;
+const LUMA_GUEST_KEY = "lumaAIChatsGuestV1";
+const LUMA_CURRENT_KEY = "lumaAICurrentChatV1";
+
+function lumaChatTitle(firstText) {
+  const t = String(firstText || "New conversation").replace(/\s+/g, " ").trim();
+  return t.length > 42 ? t.slice(0, 42).trim() + "…" : (t || "New conversation");
+}
+function lumaNewChatId() {
+  return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function lumaGuestLoad() {
+  try { return JSON.parse(localStorage.getItem(LUMA_GUEST_KEY) || "[]"); }
+  catch (e) { return []; }
+}
+function lumaGuestSave() {
+  try { localStorage.setItem(LUMA_GUEST_KEY, JSON.stringify(lumaChatsCache.slice(0, 60))); }
+  catch (e) {}
+}
+function lumaSortChats() {
+  lumaChatsCache.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+}
+
+async function lumaHistoryFirebase() {
+  if (lumaFirestore) return lumaFirestore;
+  const appMod = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+  const authMod = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js");
+  const fsMod = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+  let app;
+  try { app = appMod.getApp(); }
+  catch (e) {
+    app = appMod.initializeApp({
+      apiKey: "AIzaSyA6Ly0Ufm4cInCjM9ZUK1zRV6zxRlK0jMI",
+      authDomain: "luma-deals.firebaseapp.com",
+      projectId: "luma-deals",
+      storageBucket: "luma-deals.firebasestorage.app",
+      messagingSenderId: "572054053043",
+      appId: "1:572054053043:web:fdd6e36d53d339bd6b90c6"
+    });
+  }
+  lumaFirestore = { db: fsMod.getFirestore(app), fs: fsMod,
+                    auth: authMod.getAuth(app), authMod };
+  return lumaFirestore;
+}
+
+function lumaChatRef(id) {
+  const { db, fs } = lumaFirestore;
+  return fs.doc(db, "users", lumaHistoryUID, "aiChats", id);
+}
+
+async function lumaCloudSaveChat(chat) {
+  if (!lumaHistoryUID || !lumaFirestore) return false;
+  try {
+    await lumaFirestore.fs.setDoc(lumaChatRef(chat.id), {
+      title: chat.title,
+      createdAt: chat.createdAt,
+      updatedAt: chat.updatedAt,
+      messages: chat.messages.slice(-200)
+    });
+    lumaHistoryCloudOK = true;
+    return true;
+  } catch (e) {
+    console.warn("Chat history cloud save unavailable:", e.code || e.message);
+    return false;
+  }
+}
+
+async function lumaCloudLoadChats() {
+  const { db, fs } = lumaFirestore;
+  const q = fs.query(
+    fs.collection(db, "users", lumaHistoryUID, "aiChats"),
+    fs.orderBy("updatedAt", "desc"),
+    fs.limit(60)
+  );
+  const snap = await fs.getDocs(q);
+  return snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+}
+
+/* Record one turn into the current conversation and persist. */
+function lumaHistoryRecord(role, text) {
+  const now = Date.now();
+  let chat = lumaChatsCache.find(c => c.id === lumaCurrentChatId);
+  if (!chat) {
+    chat = { id: lumaNewChatId(), title: lumaChatTitle(text),
+             createdAt: now, updatedAt: now, messages: [] };
+    lumaCurrentChatId = chat.id;
+    lumaChatsCache.unshift(chat);
+    try { localStorage.setItem(LUMA_CURRENT_KEY, chat.id); } catch (e) {}
+  }
+  const last = chat.messages[chat.messages.length - 1];
+  if (last && last.role === role && last.text === text && now - last.ts < 3000) return;
+  chat.messages.push({ role, text, ts: now });
+  chat.updatedAt = now;
+  lumaSortChats();
+  lumaGuestSave();
+  lumaCloudSaveChat(chat);
+  lumaHistoryRender();
+}
+
+function lumaHistoryRender() {
+  const list = document.getElementById("luma-history-list");
+  if (!list) return;
+  const q = (document.getElementById("luma-history-search")?.value || "")
+    .toLowerCase().trim();
+  const chats = lumaChatsCache.filter(c =>
+    !q || c.title.toLowerCase().includes(q) ||
+    c.messages.some(m => m.text.toLowerCase().includes(q)));
+  if (!chats.length) {
+    list.innerHTML = '<div class="luma-history-empty">' +
+      (q ? "No conversations match your search."
+         : "No conversations yet. Start chatting and it will be saved here.") +
+      "</div>";
+    return;
+  }
+  list.innerHTML = "";
+  for (const chat of chats) {
+    const row = document.createElement("div");
+    row.className = "luma-history-item" +
+      (chat.id === lumaCurrentChatId ? " active" : "");
+    const title = document.createElement("button");
+    title.type = "button";
+    title.className = "luma-history-title";
+    title.textContent = chat.title;
+    title.title = chat.title;
+    title.onclick = () => lumaHistoryOpen(chat.id);
+    const rename = document.createElement("button");
+    rename.type = "button";
+    rename.className = "luma-history-action";
+    rename.textContent = "✎";
+    rename.title = "Rename conversation";
+    rename.setAttribute("aria-label", "Rename conversation");
+    rename.onclick = (e) => { e.stopPropagation(); lumaHistoryRename(chat.id); };
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "luma-history-action danger";
+    del.textContent = "🗑";
+    del.title = "Delete conversation";
+    del.setAttribute("aria-label", "Delete conversation");
+    del.onclick = (e) => { e.stopPropagation(); lumaHistoryDelete(chat.id); };
+    row.append(title, rename, del);
+    list.appendChild(row);
+  }
+}
+
+function lumaHistoryOpen(id) {
+  const chat = lumaChatsCache.find(c => c.id === id);
+  if (!chat) return;
+  lumaCurrentChatId = id;
+  try { localStorage.setItem(LUMA_CURRENT_KEY, id); } catch (e) {}
+  lumaAIHistory = chat.messages.map(m => ({ role: m.role, text: m.text })).slice(-20);
+  const container = document.getElementById("luma-ai-messages");
+  container.innerHTML = "";
+  window.__lumaRestoringChat = true;
+  for (const m of chat.messages) {
+    addLumaAIMessage(m.text, m.role === "user" ? "user" : "ai");
+  }
+  window.__lumaRestoringChat = false;
+  container.scrollTop = container.scrollHeight;
+  lumaHistoryRender();
+  lumaHistoryToggle(false);
+}
+
+async function lumaHistoryRename(id) {
+  const chat = lumaChatsCache.find(c => c.id === id);
+  if (!chat) return;
+  const name = prompt("Rename conversation:", chat.title);
+  if (!name || !name.trim()) return;
+  chat.title = name.trim().slice(0, 80);
+  chat.updatedAt = Date.now();
+  lumaSortChats(); lumaGuestSave(); lumaCloudSaveChat(chat);
+  lumaHistoryRender();
+}
+
+async function lumaHistoryDelete(id) {
+  const chat = lumaChatsCache.find(c => c.id === id);
+  if (!chat) return;
+  if (!confirm('Delete "' + chat.title + '"? This cannot be undone.')) return;
+  lumaChatsCache = lumaChatsCache.filter(c => c.id !== id);
+  lumaGuestSave();
+  if (lumaHistoryUID && lumaFirestore) {
+    try { await lumaFirestore.fs.deleteDoc(lumaChatRef(id)); }
+    catch (e) { console.warn("Cloud delete unavailable:", e.code || e.message); }
+  }
+  if (lumaCurrentChatId === id) lumaAINewChat();
+  lumaHistoryRender();
+}
+
+function lumaHistoryToggle(open) {
+  document.body.classList.toggle("luma-history-open", !!open);
+}
+
+/* Boot: guest history instantly, then auth + cloud merge. */
+async function lumaHistoryBoot() {
+  lumaChatsCache = lumaGuestLoad();
+  lumaSortChats();
+  lumaHistoryRender();
+  const savedCurrent = (() => {
+    try { return localStorage.getItem(LUMA_CURRENT_KEY); } catch (e) { return null; }
+  })();
+  if (savedCurrent && lumaChatsCache.some(c => c.id === savedCurrent)) {
+    lumaHistoryOpen(savedCurrent);
+  }
+  try {
+    const { auth, authMod } = await lumaHistoryFirebase();
+    authMod.onAuthStateChanged(auth, async (user) => {
+      lumaHistoryUID = user ? user.uid : null;
+      if (!user) { lumaHistoryRender(); return; }
+      /* Migrate guest chats, then load cloud (cloud wins on id). */
+      const guestChats = lumaChatsCache.slice();
+      try {
+        const cloud = await lumaCloudLoadChats();
+        lumaHistoryCloudOK = true;
+        const byId = new Map(cloud.map(c => [c.id, c]));
+        for (const g of guestChats) {
+          if (!byId.has(g.id)) {
+            byId.set(g.id, g);
+            await lumaCloudSaveChat(g);
+          }
+        }
+        lumaChatsCache = Array.from(byId.values());
+        lumaSortChats();
+        lumaGuestSave();
+        lumaHistoryRender();
+        if (lumaCurrentChatId &&
+            lumaChatsCache.some(c => c.id === lumaCurrentChatId) &&
+            !document.querySelector(".luma-ai-message.user")) {
+          lumaHistoryOpen(lumaCurrentChatId);
+        }
+      } catch (e) {
+        console.warn("Chat history cloud load unavailable:", e.code || e.message);
+        lumaHistoryRender();
+      }
+    });
+  } catch (e) {
+    console.warn("Chat history Firebase unavailable:", e.message);
+  }
+}
+document.addEventListener("DOMContentLoaded", lumaHistoryBoot);
+
 </script>
+<div id="luma-history-backdrop" onclick="lumaHistoryToggle(false)"></div>
 <div id="luma-live-caption"></div>
 </body>
 </html>
