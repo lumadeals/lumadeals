@@ -4411,7 +4411,7 @@ async function confirmDelete(items){
   localStorage.setItem("ldFailedImageCleanup", JSON.stringify([...new Set(failedImgs)]));
   refreshRetry(); renderDel();
   delStatus("Deleted "+done+" product(s) permanently."+
-    (failedImgs.length?" "+failedImgs.length+" image(s) need cleanup retry.":" All Cloudinary images deleted.")+
+    (done===0?"":failedImgs.length?" "+failedImgs.length+" image(s) need cleanup retry.":" All Cloudinary images deleted.")+
     (errors.length?" Errors: "+errors.join("; "):""), errors.length===0);
 }
 $("del-loadBtn").onclick = loadDel;
