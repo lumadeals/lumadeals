@@ -1238,6 +1238,16 @@
       .ld-splash-patch{display:none;}
     }
   </style>
+  <script>
+    /* Splash once per session; never when returning from Seller Center / Our Sellers */
+    try {
+      var __fromMarket = /\/(seller|sellers)\.html/.test(document.referrer || "");
+      if (__fromMarket || sessionStorage.getItem('ldSplashSeen')) {
+        document.write('<style>#splash-screen{display:none!important}</style>');
+      }
+      sessionStorage.setItem('ldSplashSeen','1');
+    } catch(e) {}
+  </script>
   <div id="splash-screen" aria-hidden="true">
     <div class="ld-splash-stage">
       <div class="ld-splash-shadow"></div>
