@@ -311,8 +311,11 @@ window.submitApplication = async () => {
   }
   $("btn-apply").disabled = true;
   try {
-    const clash = await getDocs(query(collection(db,"sellers"), where("slug","==",data.slug)));
-    if(clash.docs.some(d => d.id !== me.uid)){ err("apply-err","That store name URL is already taken — choose a slightly different store name."); return; }
+    try {
+      const clash = await getDocs(query(collection(db,"sellers"),
+        where("slug","==",data.slug), where("status","==","approved")));
+      if(clash.docs.some(d => d.id !== me.uid)){ err("apply-err","That store name URL is already taken — choose a slightly different store name."); return; }
+    } catch(e) { /* slug check is best-effort under security rules */ }
     await setDoc(doc(db,"sellers",me.uid), data);
     location.reload();
   } catch(e){ err("apply-err", e.message); }
@@ -335,7 +338,7 @@ async function loadDashboard(){
   const [pSnap, oSnap, nSnap] = await Promise.all([
     getDocs(query(collection(db,"products"), where("sellerId","==",me.uid))),
     getDocs(query(collection(db,"orders"), where("sellerIds","array-contains",me.uid))),
-    getDocs(query(collection(db,"notifications"), where("userId","==",me.uid)))
+    getDocs(query(collection(db,"notifications"), where("userId","==",me.uid))).catch(()=>({docs:[]}))
   ]);
   myProducts = pSnap.docs.map(d => ({ id:d.id, ...d.data() }));
   myOrders = oSnap.docs.map(d => ({ id:d.id, ...d.data() }))

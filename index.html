@@ -6485,6 +6485,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
 
             // MARKETPLACE: sellers fulfilling this order
             sellerIds: [...new Set(cart.map(item => item.sellerId || "luma-deals"))],
+            sellerStatuses: {},
 
             productIds:
               cart.map(item =>
