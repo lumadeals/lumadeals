@@ -142,7 +142,9 @@ export default async function handler(req, res) {
   /* Read product first (name + images) */
   const getRes = await fetch(fsUrl(docPath), { headers: authHeaders });
   if (getRes.status === 404) return res.status(404).json({ error: "Product not found" });
-  if (!getRes.ok) return res.status(502).json({ error: `Firestore read failed (${getRes.status})` });
+  if (!getRes.ok) return res.status(502).json({ error: getRes.status === 429
+    ? "Firestore daily quota finished (free plan). Wait for quota reset (next day) or upgrade Firebase to Blaze, then delete again. Product NOT deleted."
+    : `Firestore read failed (${getRes.status})` });
   const doc = await getRes.json();
   const name = doc.fields?.name?.stringValue || doc.fields?.title?.stringValue || "";
   const imageUrls = collectImageUrls(doc);
