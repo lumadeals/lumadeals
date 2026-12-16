@@ -105,7 +105,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;b
         <option>Electronics</option><option>Beauty</option><option>Fashion</option><option>Boutique</option>
         <option>Home &amp; Living</option><option>Hand Made</option><option>Toys &amp; Kids</option><option>General Store</option>
       </select>
-      <label>Store description</label><textarea id="ap-desc" placeholder="What do you sell? Why should customers trust your store?"></textarea>
+      <label>Store description (max 70 words)</label><textarea id="ap-desc" placeholder="What do you sell? Why should customers trust your store?"></textarea><div class="mut" id="ap-desc-count">0 / 70 words</div>
       <div class="row">
         <div><label>Store logo</label><input type="file" accept="image/*" onchange="uploadImg(this,'ap-logo-url','ap-logo-prev')"><div class="thumbs" id="ap-logo-prev"></div><input type="hidden" id="ap-logo-url"></div>
         <div><label>Cover image</label><input type="file" accept="image/*" onchange="uploadImg(this,'ap-cover-url','ap-cover-prev')"><div class="thumbs" id="ap-cover-prev"></div><input type="hidden" id="ap-cover-url"></div>
@@ -206,7 +206,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;b
         <label>Category</label><select id="st-cat">
           <option>Electronics</option><option>Beauty</option><option>Fashion</option><option>Boutique</option>
           <option>Home &amp; Living</option><option>Hand Made</option><option>Toys &amp; Kids</option><option>General Store</option></select>
-        <label>Description</label><textarea id="st-desc"></textarea>
+        <label>Description (max 70 words)</label><textarea id="st-desc"></textarea><div class="mut" id="st-desc-count">0 / 70 words</div>
         <div class="row">
           <div><label>Logo</label><input type="file" accept="image/*" onchange="uploadImg(this,'st-logo-url','st-logo-prev')"><div class="thumbs" id="st-logo-prev"></div><input type="hidden" id="st-logo-url"></div>
           <div><label>Cover</label><input type="file" accept="image/*" onchange="uploadImg(this,'st-cover-url','st-cover-prev')"><div class="thumbs" id="st-cover-prev"></div><input type="hidden" id="st-cover-url"></div>
@@ -312,6 +312,17 @@ async function cloudUpload(file){
   return d.secure_url;
 }
 
+
+const wordCount = t => (t.trim() ? t.trim().split(/\s+/).length : 0);
+function descCounter(id, countId){
+  const el = $(id), c = $(countId); if(!el || !c) return;
+  const update = () => { const n = wordCount(el.value);
+    c.textContent = n + " / 70 words" + (n > 70 ? " — too long, please shorten" : "");
+    c.style.color = n > 70 ? "#c0392b" : ""; c.style.fontWeight = n > 70 ? "700" : ""; };
+  el.addEventListener("input", update); update();
+}
+descCounter("ap-desc","ap-desc-count"); descCounter("st-desc","st-desc-count");
+
 window.submitApplication = async () => {
   err("apply-err","");
   const storeName = $("ap-store").value.trim();
@@ -326,6 +337,7 @@ window.submitApplication = async () => {
     status: "pending", verified: false, featured: false, commissionRate: 10,
     createdAt: serverTimestamp(), updatedAt: serverTimestamp()
   };
+  if(wordCount(data.description) > 70){ err("apply-err","Store description must be 70 words or less."); return; }
   if(!data.fullName || !data.phone || !data.address || !data.storeName || !data.slug){
     err("apply-err","Please complete name, phone, address and store name."); return;
   }
@@ -504,7 +516,7 @@ function renderProducts(){
 
 function fillStore(){
   $("st-name").value = seller.storeName||""; $("st-slug").value = "lumadeals.shop/sellers.html?store=" + (seller.slug||"");
-  $("st-cat").value = seller.category||"General Store"; $("st-desc").value = seller.description||"";
+  $("st-cat").value = seller.category||"General Store"; $("st-desc").value = seller.description||""; $("st-desc").dispatchEvent(new Event("input"));
   $("st-logo-url").value = seller.logo||""; $("st-cover-url").value = seller.cover||"";
   $("st-logo-prev").innerHTML = seller.logo?'<img src="'+esc(seller.logo)+'" alt="">':"";
   $("st-cover-prev").innerHTML = seller.cover?'<img src="'+esc(seller.cover)+'" alt="">':"";
@@ -512,6 +524,7 @@ function fillStore(){
   $("st-view").href = "/sellers.html?store=" + encodeURIComponent(seller.slug||"");
 }
 window.saveStore = async () => {
+  if(wordCount($("st-desc").value) > 70){ alert("Store description must be 70 words or less."); return; }
   try {
     await updateDoc(doc(db,"sellers",me.uid), {
       storeName: $("st-name").value.trim() || seller.storeName,
