@@ -487,6 +487,8 @@ window.saveProduct = async status => {
     name: title, title, description: $("pr-desc").value.trim(),
     category: $("pr-cat").value, subcategory: $("pr-subcat").value.trim(), sku: $("pr-sku").value.trim(),
     price, oldPrice: oldPrice>price?oldPrice:0, stock,
+    discount: oldPrice>price ? Math.round((1-price/oldPrice)*100)+'%' : '',
+    verified: seller.verified===true,
     images: productImgs, img: productImgs[0]||"", image: productImgs[0]||"",
     sellerId: me.uid, storeName: seller.storeName, storeSlug: seller.slug,
     status, rejectionReason: "", updatedAt: serverTimestamp()

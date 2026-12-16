@@ -4438,7 +4438,9 @@
     }
 
     function productCardHTML(p, index, gridVisible) {
-      const rawDiscount = String(p.discount ?? '').trim();
+      const computedDiscount = (Number(p.oldPrice) > Number(p.price) && Number(p.price) > 0)
+        ? Math.round((1 - Number(p.price) / Number(p.oldPrice)) * 100) + '%' : '';
+      const rawDiscount = String(p.discount ?? '').trim() || computedDiscount;
       const discountValue = rawDiscount.replace(/\\s*off\\s*$/i, '').trim();
       /* A zero discount ("0%" / "0") is no discount: hide the badge and pill. */
       const discountNum = Number(discountValue.replace(/%/g, '').trim());
