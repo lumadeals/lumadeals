@@ -14198,7 +14198,7 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
             + '<div style="color:#5b7a8c;font-size:12px">'+esc(s.category||'')+'</div></div></div>'
             + '<a href="/sellers.html?store='+encodeURIComponent(s.slug||'')+'" style="display:block;text-align:center;margin-top:13px;background:linear-gradient(180deg,#54c2f2,#3BB4EC);color:#fff;border-radius:999px;padding:10px;font-weight:700;font-size:13px;text-decoration:none">Visit Store</a></article>';
         }).join('');
-        document.getElementById('ld-sellers-home').style.display='block';
+        /* Discover Our Sellers hidden for now (marketplace coming soon) */
       }catch(e){ /* section stays hidden */ }
     }
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(load,1200);});
