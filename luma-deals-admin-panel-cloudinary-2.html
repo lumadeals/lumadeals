@@ -579,6 +579,23 @@ Create a professional product with pricing, discount, reviews and Cloudinary ima
   <button type="button" class="btn" id="toggleBulkBtn" style="margin-top:10px"> Open Bulk Add (up to 10 products)</button>
 </div>
 
+
+<!-- MARKETPLACE: Seller Products approval (separate) -->
+<div class="card" style="margin-bottom:18px">
+  <div class="ct">Seller Products</div>
+  <p class="help">Products submitted by marketplace sellers, separate from Markaz imports. Approve to publish on the seller store and Luma Deals.</p>
+  <button type="button" class="btn" id="sp-toggleBtn" style="margin-top:10px">Open Seller Products</button>
+</div>
+<section id="sp-section" style="display:none">
+  <div class="title"><h2>Seller Products</h2><p>Pending seller products first. Approve or reject each product.</p></div>
+  <div class="card">
+    <button type="button" class="btn" id="sp-refreshBtn">Refresh</button>
+    <button type="button" class="btn" id="sp-closeBtn">Back</button>
+    <div id="sp-status" class="status" style="display:none;margin-top:12px"></div>
+    <div id="sp-list" style="margin-top:14px"></div>
+  </div>
+</section>
+
 <!-- PART 1: toggle card -->
 <div class="card" style="margin-bottom:18px">
   <div class="ct"> Markaz Product Importer</div>
@@ -4448,6 +4465,49 @@ $("del-retryBtn").onclick = async () => {
   } catch(e){ delStatus("Retry failed: "+e.message, false); }
 };
 refreshRetry();
+</script>
+
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, updateDoc, addDoc, serverTimestamp, query, where } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+const auth=getAuth(getApp()), db=getFirestore(getApp());
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function spStatus(m,ok){const e=$("sp-status");e.style.display="block";e.textContent=m;e.style.background=ok?"#e8f8ef":"#fdecea";e.style.color=ok?"#0a7d4f":"#c0392b";e.style.padding="12px";e.style.borderRadius="10px";e.style.fontWeight="600";}
+async function loadSP(){
+  if(!auth.currentUser){spStatus("Please login as admin first.",false);return;}
+  spStatus("Loading seller products…",true);
+  try{
+    const snap=await getDocs(query(collection(db,"products"),where("status","in",["pending","draft","rejected","approved"])));
+    let list=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.sellerId);
+    const order={pending:0,draft:1,rejected:2,approved:3};
+    list.sort((a,b)=>(order[a.status]??9)-(order[b.status]??9));
+    $("sp-list").innerHTML=list.length?list.map(p=>
+      '<div style="display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #e3edf4;border-radius:14px;margin-bottom:10px;background:#fff;flex-wrap:wrap">'+
+      '<img src="'+esc(p.img||p.image||(p.images||[])[0]||"")+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:12px;background:#eef3f7">'+
+      '<div style="flex:1;min-width:180px"><b>'+esc(p.name||p.title)+'</b>'+
+      '<div style="color:#5b7a8c;font-size:12.5px;margin-top:3px">Sold by <b>'+esc(p.storeName||"Seller")+'</b> · '+esc(p.category||"")+' · Rs '+esc(p.price)+(p.oldPrice>p.price?' (was Rs '+esc(p.oldPrice)+')':'')+' · Stock '+esc(p.stock)+' · Status: <b>'+esc(p.status)+'</b></div>'+
+      '<div style="color:#5b7a8c;font-size:12.5px;margin-top:4px">'+esc((p.description||"").slice(0,160))+'</div></div>'+
+      (p.status!=="approved"?'<button type="button" class="btn sp-approve" data-id="'+esc(p.id)+'" data-seller="'+esc(p.sellerId)+'" data-name="'+esc(p.name||p.title)+'" style="width:auto;background:#0a7d4f;color:#fff">Approve</button>':"")+
+      (p.status!=="rejected"?'<button type="button" class="btn sp-reject" data-id="'+esc(p.id)+'" data-seller="'+esc(p.sellerId)+'" data-name="'+esc(p.name||p.title)+'" style="width:auto;background:#c0392b;color:#fff">Reject</button>':"")+
+      '</div>').join(""):'<p style="color:#5b7a8c">No seller products yet.</p>';
+    document.querySelectorAll(".sp-approve").forEach(b=>b.onclick=()=>decide(b,"approved"));
+    document.querySelectorAll(".sp-reject").forEach(b=>b.onclick=()=>decide(b,"rejected"));
+    spStatus(list.length+" seller product(s), "+list.filter(p=>p.status==="pending").length+" pending.",true);
+  }catch(e){spStatus("Load failed: "+e.message,false);}
+}
+async function decide(btn,status){
+  const reason=status==="rejected"?(prompt("Rejection reason (seller will see it):")||""):"";
+  try{
+    await updateDoc(doc(db,"products",btn.dataset.id),{status,rejectionReason:reason,updatedAt:serverTimestamp()});
+    try{await addDoc(collection(db,"notifications"),{userId:btn.dataset.seller,title:status==="approved"?"Product approved":"Product rejected",message:(btn.dataset.name||"Your product")+(status==="approved"?" is now live on Luma Deals.":" was not approved. "+reason),read:false,createdAt:serverTimestamp()});}catch(e){}
+    spStatus("Product "+status+".",true); loadSP();
+  }catch(e){spStatus("Failed: "+e.message,false);}
+}
+$("sp-toggleBtn").onclick=()=>{$("sp-section").style.display="block";$("sp-section").scrollIntoView({behavior:"smooth"});loadSP();};
+$("sp-refreshBtn").onclick=loadSP;
+$("sp-closeBtn").onclick=()=>{$("sp-section").style.display="none";};
 </script>
 </body>
 </html>
