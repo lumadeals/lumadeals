@@ -88,6 +88,8 @@ body{background:linear-gradient(180deg,#eef7fc 0,#f7fbfd 340px)}
 .top a.link{white-space:nowrap;margin-left:10px;font-size:12.5px}
 @media(max-width:640px){.top a.link{margin-left:8px;font-size:12px}
  .store-head .logo,.store-head .logo-fallback{margin-top:-50px}}
+.vtick{width:22px;height:22px;vertical-align:-4px;margin-left:6px;flex:0 0 auto}
+.scard .vtick{width:17px;height:17px;vertical-align:-3px;margin-left:4px}
 </style>
 </head>
 <body>
@@ -160,8 +162,7 @@ async function directory(){
       : sort==="new" ? (((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0))
       : ((b.featured?1:0)-(a.featured?1:0)) || (b._count-a._count));
     $("list").innerHTML = list.length ? list.map(s =>
-      '<article class="scard"><div class="head">'+logoHtml(s,"logo")+'<div><h3>'+esc(s.storeName)+'</h3>' +
-      (s.verified?'<div class="verified">✓ Verified Seller</div>':"") +
+      '<article class="scard"><div class="head">'+logoHtml(s,"logo")+'<div><h3>'+esc(s.storeName)+(s.verified?'<svg class="vtick" viewBox="0 0 48 48" role="img" aria-label="Verified Seller" title="Verified Seller"><path fill="#1d9bf0" d="M47.0 24.0 L42.8 29.0 L43.9 35.5 L37.8 37.8 L35.5 43.9 L29.0 42.8 L24.0 47.0 L19.0 42.8 L12.5 43.9 L10.2 37.8 L4.1 35.5 L5.2 29.0 L1.0 24.0 L5.2 19.0 L4.1 12.5 L10.2 10.2 L12.5 4.1 L19.0 5.2 L24.0 1.0 L29.0 5.2 L35.5 4.1 L37.8 10.2 L43.9 12.5 L42.8 19.0 Z"/><path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M15 25l6 6 12-13"/></svg>':"")+'</h3>' +
       '<div class="mut">'+esc(s.category||"")+'</div></div></div>' + ratingHtml(s) +
       '<p class="mut">'+esc((s.description||"").slice(0,120))+'</p>' +
       '<div class="mut">'+s._count+' product'+(s._count===1?"":"s")+'</div>' +
@@ -192,8 +193,7 @@ async function storefront(){
   meta.content = (seller.description||seller.storeName+" on Luma Deals").slice(0,155); document.head.appendChild(meta);
   $("app").innerHTML =
     (seller.cover ? '<img class="banner" src="'+esc(seller.cover)+'" alt="">' : '<div class="banner"></div>') +
-    '<div class="store-card"><div class="store-head">'+logoHtml(seller,"logo")+'<div><h1 style="margin:0">'+esc(seller.storeName)+'</h1>' +
-    (seller.verified?'<div class="verified">✓ Verified Seller</div>':"") +
+    '<div class="store-card"><div class="store-head">'+logoHtml(seller,"logo")+'<div><h1 style="margin:0">'+esc(seller.storeName)+(seller.verified?'<svg class="vtick" viewBox="0 0 48 48" role="img" aria-label="Verified Seller" title="Verified Seller"><path fill="#1d9bf0" d="M47.0 24.0 L42.8 29.0 L43.9 35.5 L37.8 37.8 L35.5 43.9 L29.0 42.8 L24.0 47.0 L19.0 42.8 L12.5 43.9 L10.2 37.8 L4.1 35.5 L5.2 29.0 L1.0 24.0 L5.2 19.0 L4.1 12.5 L10.2 10.2 L12.5 4.1 L19.0 5.2 L24.0 1.0 L29.0 5.2 L35.5 4.1 L37.8 10.2 L43.9 12.5 L42.8 19.0 Z"/><path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M15 25l6 6 12-13"/></svg>':"")+'</h1>' +
     ratingHtml(seller) + '</div></div>' +
     '<div class="store-meta">' +
     (seller.category?'<span>'+esc(seller.category)+'</span>':"") +
