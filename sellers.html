@@ -42,6 +42,41 @@ h1{font-size:24px;margin:6px 0 4px}.mut{color:var(--mut);font-size:13px;line-hei
 .soldby{font-size:11px;color:var(--mut);margin-top:4px}.soldby b{color:var(--dark)}
 .policy{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:12px}
 @media(max-width:640px){.grid{grid-template-columns:1fr}.pgrid{grid-template-columns:repeat(2,1fr)}.banner{height:130px}}
+
+/* ===== Premium storefront/directory UI (2026-12-16) ===== */
+body{background:linear-gradient(180deg,#eef7fc 0,#f7fbfd 340px)}
+.top{box-shadow:0 2px 14px rgba(10,40,60,.06)}
+.top a.link{padding:8px 4px}
+.wrap{padding-top:22px}
+.banner{height:220px;border-radius:22px;box-shadow:0 14px 34px rgba(10,40,60,.16);display:block}
+.store-card{background:#fff;border:1px solid var(--line);border-radius:22px;
+ box-shadow:0 12px 32px rgba(10,40,60,.08);padding:0 18px 18px;margin-top:-46px;
+ position:relative;margin-left:10px;margin-right:10px}
+.store-head{margin:-40px 0 0;align-items:flex-end;gap:16px}
+.store-head .logo,.store-head .logo-fallback{width:92px;height:92px;border-radius:20px;border:4px solid #fff}
+.store-head h1{font-size:26px;letter-spacing:-.3px;line-height:1.15}
+.verified{display:inline-flex;align-items:center;gap:5px;background:#e8f6fd;color:var(--blue-d);
+ border:1px solid #bfe6f8;border-radius:999px;padding:3px 10px;font-size:11.5px;margin-top:6px}
+.store-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.store-meta span{background:#f1f7fb;border:1px solid var(--line);border-radius:999px;
+ padding:6px 12px;font-size:12.5px;font-weight:600;color:#33566b}
+.store-desc{margin:14px 2px 0;font-size:14px;color:#33566b;line-height:1.65}
+.controls{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;
+ box-shadow:0 6px 20px rgba(10,40,60,.05);margin:16px 0}
+.controls input,.controls select{border-color:#e3eff6;background:#f8fcfe}
+.controls input:focus,.controls select:focus{outline:2px solid rgba(59,180,236,.35);border-color:var(--blue)}
+.pcard{border-radius:18px;box-shadow:0 6px 20px rgba(10,40,60,.06);transition:transform .18s ease,box-shadow .18s ease;position:relative}
+.pcard:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(10,40,60,.12)}
+.pcard .off{position:absolute;top:10px;left:10px;background:#e11d48;color:#fff;font-size:11px;
+ font-weight:800;border-radius:999px;padding:4px 9px;box-shadow:0 4px 12px rgba(225,29,72,.35)}
+.empty{background:#fff;border:1.5px dashed #cfe4f0;border-radius:20px;padding:48px 18px;grid-column:1/-1}
+.empty b{display:block;font-size:16px;color:var(--dark);margin-bottom:6px}
+.scard{border-radius:20px;transition:transform .18s ease,box-shadow .18s ease}
+.scard:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(10,40,60,.11)}
+.policy{border-radius:18px;box-shadow:0 6px 20px rgba(10,40,60,.04)}
+@media(max-width:640px){.banner{height:168px}.store-head h1{font-size:22px}
+ .store-head .logo,.store-head .logo-fallback{width:78px;height:78px}
+ .store-card{margin-left:2px;margin-right:2px;padding:0 14px 16px}}
 </style>
 </head>
 <body>
@@ -144,10 +179,14 @@ async function storefront(){
   meta.content = (seller.description||seller.storeName+" on Luma Deals").slice(0,155); document.head.appendChild(meta);
   $("app").innerHTML =
     (seller.cover ? '<img class="banner" src="'+esc(seller.cover)+'" alt="">' : '<div class="banner"></div>') +
-    '<div class="store-head">'+logoHtml(seller,"logo")+'<div><h1 style="margin:0">'+esc(seller.storeName)+'</h1>' +
+    '<div class="store-card"><div class="store-head">'+logoHtml(seller,"logo")+'<div><h1 style="margin:0">'+esc(seller.storeName)+'</h1>' +
     (seller.verified?'<div class="verified">✓ Verified Seller</div>':"") +
-    '<div class="mut">'+esc(seller.category||"")+' · '+products.length+' product'+(products.length===1?"":"s")+'</div>' + ratingHtml(seller) + '</div></div>' +
-    (seller.description?'<p class="mut" style="margin-top:14px">'+esc(seller.description)+'</p>':"") +
+    ratingHtml(seller) + '</div></div>' +
+    '<div class="store-meta">' +
+    (seller.category?'<span>'+esc(seller.category)+'</span>':"") +
+    '<span>'+products.length+' product'+(products.length===1?"":"s")+'</span>' +
+    '<span>Cash on Delivery</span><span>Ships across Pakistan</span></div>' +
+    (seller.description?'<p class="store-desc">'+esc(seller.description)+'</p>':"") + '</div>' +
     '<div class="controls"><input id="q" type="search" placeholder="Search in this store…">' +
     '<select id="sort"><option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name A–Z</option></select></div>' +
     '<div class="pgrid" id="plist"></div>' +
@@ -162,12 +201,13 @@ async function storefront(){
       : (((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0)));
     $("plist").innerHTML = list.length ? list.map(p =>
       '<a class="pcard" href="/?page=product-detail&id='+encodeURIComponent(p.id)+'">' +
+      (p.oldPrice>p.price?'<span class="off">'+Math.round((1-p.price/p.oldPrice)*100)+'% OFF</span>':"") +
       '<img src="'+esc(p.img||p.image||(p.images||[])[0]||"")+'" alt="'+esc(p.name||p.title||"")+'" loading="lazy">' +
       '<div class="in"><div class="t">'+esc(p.name||p.title)+'</div>' +
       '<div class="price">'+rs(p.price)+(p.oldPrice>p.price?' <span class="old">'+rs(p.oldPrice)+'</span>':"")+'</div>' +
       '<div class="soldby">Sold by <b>'+esc(p.storeName||seller.storeName)+'</b>'+(Number(p.stock)<=0?' · Out of stock':"")+'</div>' +
       '</div></a>'
-    ).join("") : '<div class="empty">No products in this store yet.</div>';
+    ).join("") : '<div class="empty"><b>No products yet</b>This store is setting up. Check back soon for new arrivals.</div>';
   };
   $("q").addEventListener("input",render); $("sort").addEventListener("input",render);
   render();
