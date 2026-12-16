@@ -15608,5 +15608,56 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
   }
 })();
 </script>
+
+<!-- Marketplace Coming Soon -->
+<style>
+#ld-coming-soon{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,18,26,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#ld-coming-soon.open{display:flex}
+#ld-coming-soon .ld-cs-card{background:#fff;border-radius:26px;max-width:420px;width:100%;padding:38px 30px 30px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.35);animation:ldCsIn .35s cubic-bezier(.2,.9,.3,1.2) both;position:relative;overflow:hidden}
+#ld-coming-soon .ld-cs-card::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,#3BB4EC,#1c86d6,#14171A)}
+@keyframes ldCsIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+#ld-coming-soon .ld-cs-logo{width:74px;height:74px;object-fit:contain;margin:0 auto 14px;display:block}
+#ld-coming-soon .ld-cs-badge{display:inline-block;background:#e8f6fd;color:#1c86d6;border:1px solid #bfe6f8;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;border-radius:999px;padding:6px 14px;margin-bottom:14px}
+#ld-coming-soon h2{margin:0 0 10px;font-size:27px;letter-spacing:-.4px;color:#14171A;font-family:inherit}
+#ld-coming-soon p{margin:0 0 8px;color:#5b7a8c;font-size:14.5px;line-height:1.65}
+#ld-coming-soon .ld-cs-urdu{font-size:15px;color:#33566b}
+#ld-coming-soon .ld-cs-btn{margin-top:20px;display:inline-block;background:linear-gradient(180deg,#54c2f2,#3BB4EC);color:#fff;border:0;border-radius:999px;padding:14px 38px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 10px 24px rgba(59,180,236,.4)}
+#ld-coming-soon .ld-cs-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:0;background:#f1f7fb;color:#33566b;font-size:17px;cursor:pointer;line-height:1}
+</style>
+<div id="ld-coming-soon" role="dialog" aria-modal="true" aria-label="Coming Soon">
+  <div class="ld-cs-card">
+    <button class="ld-cs-close" id="ld-cs-close" aria-label="Close">×</button>
+    <img class="ld-cs-logo" src="/luma-deals-logo.png" alt="Luma Deals">
+    <div class="ld-cs-badge">Luma Deals Marketplace</div>
+    <h2 id="ld-cs-title">Coming Soon</h2>
+    <p id="ld-cs-text">Our marketplace is almost ready. Verified sellers from across Pakistan will soon open their stores on Luma Deals.</p>
+    <p class="ld-cs-urdu">جلد آ رہا ہے — انتظار فرمائیں</p>
+    <button class="ld-cs-btn" id="ld-cs-ok">Got it</button>
+  </div>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('ld-coming-soon');
+  function open(kind){
+    document.getElementById('ld-cs-title').textContent = kind==='seller' ? 'Seller Center Coming Soon' : 'Our Sellers Coming Soon';
+    document.getElementById('ld-cs-text').textContent = kind==='seller'
+      ? 'Soon you will be able to open your own store on Luma Deals Marketplace and sell to customers across Pakistan. Stay tuned!'
+      : 'Our marketplace is almost ready. Verified sellers from across Pakistan will soon open their stores on Luma Deals.';
+    box.classList.add('open');
+  }
+  function close(){ box.classList.remove('open'); }
+  document.getElementById('ld-cs-close').addEventListener('click',close);
+  document.getElementById('ld-cs-ok').addEventListener('click',close);
+  box.addEventListener('click',function(e){ if(e.target===box) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+  document.addEventListener('click',function(e){
+    var a=e.target.closest && e.target.closest('a[href]');
+    if(!a) return;
+    var href=a.getAttribute('href')||'';
+    if(/(^|\/)seller\.html/.test(href)){ e.preventDefault(); open('seller'); }
+    else if(/(^|\/)sellers\.html/.test(href)){ e.preventDefault(); open('sellers'); }
+  },true);
+})();
+</script>
 </body>
 </html>
