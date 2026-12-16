@@ -697,6 +697,23 @@ Create a professional product with pricing, discount, reviews and Cloudinary ima
 </section>
 
 <!-- PART 2: the Pending Products section -->
+
+<!-- PERMANENT PRODUCT DELETION -->
+<section id="del-section">
+  <div class="title"><h2>Delete Products (Permanent)</h2><p>Permanently deletes the product from Firestore and its Cloudinary images. This cannot be undone.</p></div>
+  <div class="card">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <input id="del-search" type="search" placeholder="Search products to delete…" style="flex:1;min-width:200px;padding:12px;border:1.5px solid #d8e2ea;border-radius:10px;font:inherit">
+      <button type="button" class="btn" id="del-loadBtn">Load products</button>
+      <button type="button" class="btn" id="del-bulkBtn" style="background:#c0392b;color:#fff">Delete selected (<span id="del-selCount">0</span>)</button>
+      <button type="button" class="btn" id="del-retryBtn" style="display:none;background:#b7791f;color:#fff">Retry failed image cleanup</button>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="del-selectAll"> Select all shown</label>
+    <div id="del-status" class="status" style="display:none;margin-top:12px"></div>
+    <div id="del-list" style="margin-top:12px"></div>
+  </div>
+</section>
+
 <section id="pp-section" style="display:none">
   <div class="title"><h2>Pending Products</h2><p>Review each product's complete details, then approve or reject it. Only approved products appear on the public website.</p></div>
 
@@ -4309,6 +4326,95 @@ $sa("sa-toggleBtn").addEventListener("click",()=>{ $sa("sa-section").style.displ
 $sa("sa-refreshBtn").addEventListener("click",saLoad);
 $sa("sa-closeBtn").addEventListener("click",()=>{ $sa("sa-section").style.display="none"; });
 onAuthStateChanged(getAuth(saApp), user => { if(user) saLoad(); });
+</script>
+
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+const auth = getAuth(getApp());
+const db = getFirestore(getApp());
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let delProducts = [];
+function delStatus(msg, ok){ const el=$("del-status"); el.style.display="block"; el.textContent=msg;
+  el.style.background = ok ? "#e8f8ef" : "#fdecea"; el.style.color = ok ? "#0a7d4f" : "#c0392b";
+  el.style.padding="12px"; el.style.borderRadius="10px"; el.style.fontWeight="600"; }
+function failedStore(){ try { return JSON.parse(localStorage.getItem("ldFailedImageCleanup")||"[]"); } catch(e){ return []; } }
+function refreshRetry(){ $("del-retryBtn").style.display = failedStore().length ? "" : "none"; }
+function renderDel(){
+  const q = $("del-search").value.trim().toLowerCase();
+  const list = delProducts.filter(p => !q || (p.name||p.title||"").toLowerCase().includes(q) || String(p.id).includes(q));
+  $("del-list").innerHTML = list.length ? list.map(p =>
+    '<div style="display:flex;gap:12px;align-items:center;padding:10px;border:1px solid #e3edf4;border-radius:12px;margin-bottom:8px;background:#fff">' +
+    '<input type="checkbox" class="del-check" value="'+esc(p.id)+'">' +
+    '<img src="'+esc(p.img||p.image||(p.images||[])[0]||"")+'" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px;background:#eef3f7">' +
+    '<div style="flex:1;min-width:0"><b>'+esc(p.name||p.title||"Untitled")+'</b>' +
+    '<div style="color:#5b7a8c;font-size:12.5px">ID '+esc(p.id)+' · '+esc(p.status||"live")+' · Rs '+esc(p.price??"")+' · '+((p.images||[]).length||1)+' image(s)</div></div>' +
+    '<button type="button" class="btn del-one" data-id="'+esc(p.id)+'" data-name="'+esc(p.name||p.title||"")+'" style="background:#c0392b;color:#fff">Delete</button></div>'
+  ).join("") : '<p style="color:#5b7a8c">No products loaded. Tap Load products.</p>';
+  document.querySelectorAll(".del-one").forEach(b => b.onclick = () => confirmDelete([{id:b.dataset.id, name:b.dataset.name}]));
+  document.querySelectorAll(".del-check").forEach(c => c.onchange = updateSel);
+  updateSel();
+}
+function updateSel(){ $("del-selCount").textContent = document.querySelectorAll(".del-check:checked").length; }
+async function loadDel(){
+  if(!auth.currentUser){ delStatus("Please login as admin first.", false); return; }
+  delStatus("Loading products…", true);
+  try {
+    const snap = await getDocs(collection(db,"products"));
+    delProducts = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    renderDel(); delStatus(delProducts.length+" products loaded.", true);
+  } catch(e){ delStatus("Load failed: "+e.message, false); }
+}
+async function apiDelete(payload){
+  const token = await auth.currentUser.getIdToken();
+  const r = await fetch("/api/delete-product", { method:"POST",
+    headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+token },
+    body: JSON.stringify(payload) });
+  const data = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error || ("Delete failed ("+r.status+")"));
+  return data;
+}
+async function confirmDelete(items){
+  if(!items.length){ delStatus("Select at least one product.", false); return; }
+  const names = items.slice(0,5).map(i=>i.name||i.id).join("\n• ");
+  const msg = "PERMANENTLY delete "+items.length+" product(s)?\n\n• "+names+(items.length>5?"\n• …and "+(items.length-5)+" more":"")+
+    "\n\nFirestore document + Cloudinary images will be deleted forever. This cannot be undone.";
+  if(!confirm(msg)) return;
+  if(!confirm("Are you completely sure? Type OK to continue.")) return;
+  let done=0, failedImgs=failedStore(), errors=[];
+  for(const item of items){
+    try {
+      const out = await apiDelete({ productId:item.id });
+      done++;
+      (out.failedImages||[]).forEach(f => failedImgs.push(f.url));
+      delProducts = delProducts.filter(p => String(p.id)!==String(item.id));
+    } catch(e){ errors.push((item.name||item.id)+": "+e.message); }
+    delStatus("Deleting… "+done+"/"+items.length, true); renderDel();
+  }
+  localStorage.setItem("ldFailedImageCleanup", JSON.stringify([...new Set(failedImgs)]));
+  refreshRetry(); renderDel();
+  delStatus("Deleted "+done+" product(s) permanently."+
+    (failedImgs.length?" "+failedImgs.length+" image(s) need cleanup retry.":" All Cloudinary images deleted.")+
+    (errors.length?" Errors: "+errors.join("; "):""), errors.length===0);
+}
+$("del-loadBtn").onclick = loadDel;
+$("del-search").addEventListener("input", renderDel);
+$("del-selectAll").onchange = e => { document.querySelectorAll(".del-check").forEach(c=>c.checked=e.target.checked); updateSel(); };
+$("del-bulkBtn").onclick = () => {
+  const ids = [...document.querySelectorAll(".del-check:checked")].map(c=>c.value);
+  confirmDelete(ids.map(id => { const p=delProducts.find(x=>String(x.id)===id); return {id, name:p?(p.name||p.title):id}; }));
+};
+$("del-retryBtn").onclick = async () => {
+  try {
+    const out = await apiDelete({ retryImages: failedStore() });
+    localStorage.setItem("ldFailedImageCleanup", JSON.stringify((out.failedImages||[]).map(f=>f.url)));
+    refreshRetry();
+    delStatus("Image cleanup retry: "+out.imagesDeleted+" deleted, "+(out.failedImages||[]).length+" still failing.", (out.failedImages||[]).length===0);
+  } catch(e){ delStatus("Retry failed: "+e.message, false); }
+};
+refreshRetry();
 </script>
 </body>
 </html>
