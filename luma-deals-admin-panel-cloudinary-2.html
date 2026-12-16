@@ -4500,7 +4500,7 @@ async function loadSP(){
 async function decide(btn,status){
   const reason=status==="rejected"?(prompt("Rejection reason (seller will see it):")||""):"";
   try{
-    await updateDoc(doc(db,"products",btn.dataset.id),{status,rejectionReason:reason,updatedAt:serverTimestamp()});
+    await updateDoc(doc(db,"products",btn.dataset.id),{status,rejectionReason:reason,verified:status==="approved",updatedAt:serverTimestamp()});
     try{await addDoc(collection(db,"notifications"),{userId:btn.dataset.seller,title:status==="approved"?"Product approved":"Product rejected",message:(btn.dataset.name||"Your product")+(status==="approved"?" is now live on Luma Deals.":" was not approved. "+reason),read:false,createdAt:serverTimestamp()});}catch(e){}
     spStatus("Product "+status+".",true); loadSP();
   }catch(e){spStatus("Failed: "+e.message,false);}
