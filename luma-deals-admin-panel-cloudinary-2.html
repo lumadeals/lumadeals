@@ -670,8 +670,8 @@ Create a professional product with pricing, discount, reviews and Cloudinary ima
   </div>
 
   <div class="card">
-    <div class="ct">Edit live product price</div>
-    <p class="help">Change the price of a product that is already live on the website (approved). Enter the product ID, load it to check it is the right product, then set the new price, original price and stock and save. The discount is recomputed from the two prices. Nothing is approved or rejected here — the product stays live. You can also pin this product as the Deal of the Day, or exclude it from the daily deal rotation.</p>
+    <div class="ct">Edit Product (All Products)</div>
+    <p class="help">Edit ANY product — live, pending or rejected. Enter product ID, load it, change name, prices, stock, category, description, status or badges, then save. Discount recomputes automatically.</p>
     <div class="field"><label>Product ID</label><input id="lp-docId" type="text" inputmode="numeric" placeholder="e.g. 105"></div>
     <button type="button" class="btn" id="lp-loadBtn" style="margin-top:10px">Load product</button>
     <p class="help" id="lp-loadedLine" style="display:none"></p>
@@ -680,11 +680,19 @@ Create a professional product with pricing, discount, reviews and Cloudinary ima
       <div class="field"><label>Original price (Rs)</label><input id="lp-oldPrice" type="number" min="0" step="1" placeholder="e.g. 2671"></div>
       <div class="field"><label>Stock</label><input id="lp-stock" type="number" min="0" step="1" placeholder="e.g. 100"></div>
     </div>
+    <div class="field"><label>Product name</label><input id="lp-name" type="text" placeholder="Product title"></div>
+    <div class="grid">
+      <div class="field"><label>Category</label><input id="lp-category" type="text" placeholder="e.g. Beauty"></div>
+      <div class="field"><label>Subcategory</label><input id="lp-subcategory" type="text" placeholder="e.g. Skin Care"></div>
+      <div class="field"><label>Status</label><select id="lp-statusSel"><option value="">Live (no status)</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option><option value="draft">Draft</option></select></div>
+    </div>
+    <div class="field"><label>Description</label><textarea id="lp-description" rows="4" placeholder="Product description"></textarea></div>
     <div style="display:flex;gap:22px;flex-wrap:wrap;margin-top:12px">
+      <label style="font-size:14px"><input type="checkbox" id="lp-verified"> Verified by Luma Deals badge</label>
       <label style="font-size:14px"><input type="checkbox" id="lp-dealPinned"> Pin as Deal of the Day</label>
       <label style="font-size:14px"><input type="checkbox" id="lp-dealExcluded"> Exclude from Deal of the Day</label>
     </div>
-    <button type="button" class="btn" id="lp-saveBtn" style="margin-top:10px">Save new price</button>
+    <button type="button" class="btn" id="lp-saveBtn" style="margin-top:10px">Save product changes</button>
     <div id="lp-status" class="status" style="display:none"></div>
   </div>
 
@@ -4155,6 +4163,12 @@ async function lpLoad() {
     $("lp-price").value = (d.price === undefined || d.price === null) ? "" : d.price;
     $("lp-oldPrice").value = (d.oldPrice === undefined || d.oldPrice === null) ? "" : d.oldPrice;
     $("lp-stock").value = (d.stock === undefined || d.stock === null) ? "" : d.stock;
+    $("lp-name").value = d.name || d.title || "";
+    $("lp-category").value = d.category || "";
+    $("lp-subcategory").value = d.subcategory || "";
+    $("lp-description").value = d.description || "";
+    $("lp-statusSel").value = d.status || "";
+    $("lp-verified").checked = d.verified === true;
     $("lp-dealPinned").checked = d.dealPinned === true;
     $("lp-dealExcluded").checked = d.dealExcluded === true;
     const line = $("lp-loadedLine");
@@ -4186,7 +4200,11 @@ async function lpSave() {
   }
   const effOld = oldPrice > price ? oldPrice : price;
   const disc = oldPrice > price ? Math.round((oldPrice - price) / oldPrice * 100) + "%" : "0%";
-  const patch = { price: price, oldPrice: effOld, discount: disc, dealPinned: $("lp-dealPinned").checked, dealExcluded: $("lp-dealExcluded").checked };
+  const patch = { price: price, oldPrice: effOld, discount: disc, dealPinned: $("lp-dealPinned").checked, dealExcluded: $("lp-dealExcluded").checked,
+    name: $("lp-name").value.trim(), category: $("lp-category").value.trim(), subcategory: $("lp-subcategory").value.trim(),
+    description: $("lp-description").value.trim(), verified: $("lp-verified").checked };
+  if (!patch.name) { showStatus("Product name cannot be empty.", "error", "lp-status"); return; }
+  const st = $("lp-statusSel").value; if (st) patch.status = st;
   if (stockRaw !== "") {
     const stock = Math.round(Number(stockRaw));
     if (isNaN(stock) || stock < 0) {
