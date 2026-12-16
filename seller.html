@@ -42,7 +42,11 @@ textarea{min-height:84px;resize:vertical}
 .okmsg{background:#e3f4ec;color:var(--ok);border-radius:11px;padding:11px 14px;font-size:13px;margin:10px 0;display:none}
 .hidden{display:none!important}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
-.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs img{width:150px;height:150px;object-fit:contain;background:#fff;border-radius:14px;border:1.5px solid var(--line);padding:6px;box-sizing:border-box}
+#ap-cover-prev img,#st-cover-prev img{width:100%;max-width:340px;height:150px;object-fit:cover;padding:0}
+.thumbs .up-status{font-size:13px;font-weight:600;color:var(--blue-d);padding:10px 2px}
+.thumbs .up-ok{font-size:13px;font-weight:700;color:#0a7d4f;width:100%}
 .seg{display:flex;gap:8px}.seg button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:11px;font-weight:600}
 .seg button.on{border-color:var(--blue);background:#eaf7fd;color:var(--blue-d)}
 @media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
@@ -287,8 +291,17 @@ onAuthStateChanged(auth, async user => {
 
 window.uploadImg = async (input, hiddenId, prevId) => {
   const f = input.files && input.files[0]; if(!f) return;
-  const url = await cloudUpload(f);
-  if(url){ $(hiddenId).value = url; $(prevId).innerHTML = '<img src="'+esc(url)+'" alt="">'; }
+  const prev = $(prevId);
+  /* Instant clear local preview while uploading */
+  const localUrl = URL.createObjectURL(f);
+  prev.innerHTML = '<img src="'+localUrl+'" alt="Preview"><div class="up-status">Uploading… please wait</div>';
+  try {
+    const url = await cloudUpload(f);
+    if(url){ $(hiddenId).value = url;
+      prev.innerHTML = '<img src="'+esc(url)+'" alt="Uploaded image"><div class="up-ok">✓ Uploaded successfully</div>'; }
+  } catch(e) {
+    prev.innerHTML = '<img src="'+localUrl+'" alt="Preview"><div class="up-status" style="color:#c0392b">Upload failed — tap Choose File and try again</div>';
+  }
 };
 async function cloudUpload(file){
   const body = new FormData(); body.append("file", file); body.append("upload_preset", PRESET);
