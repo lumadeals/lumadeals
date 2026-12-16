@@ -335,10 +335,11 @@ async function loadDashboard(){
   $("dash-store").textContent = seller.storeName || "My store";
   $("dash-sub").innerHTML = esc(seller.category||"") + (seller.verified ? " · Verified seller" : "") +
     ' · <a href="/sellers.html?store=' + esc(seller.slug) + '" target="_blank" rel="noopener">View storefront</a>';
+  const safe = q => getDocs(q).catch(e => { console.warn("dashboard query", e); return { docs: [] }; });
   const [pSnap, oSnap, nSnap] = await Promise.all([
-    getDocs(query(collection(db,"products"), where("sellerId","==",me.uid))),
-    getDocs(query(collection(db,"orders"), where("sellerIds","array-contains",me.uid))),
-    getDocs(query(collection(db,"notifications"), where("userId","==",me.uid))).catch(()=>({docs:[]}))
+    safe(query(collection(db,"products"), where("sellerId","==",me.uid))),
+    safe(query(collection(db,"orders"), where("sellerIds","array-contains",me.uid))),
+    safe(query(collection(db,"notifications"), where("userId","==",me.uid)))
   ]);
   myProducts = pSnap.docs.map(d => ({ id:d.id, ...d.data() }));
   myOrders = oSnap.docs.map(d => ({ id:d.id, ...d.data() }))
