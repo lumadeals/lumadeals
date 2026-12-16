@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Sellers — Luma Deals</title>
+<meta name="description" content="Discover verified sellers and independent stores on Luma Deals Pakistan.">
+<style>
+:root{--blue:#3BB4EC;--blue-d:#1c86d6;--dark:#14171A;--mut:#5b7a8c;--line:#dcebf4;--bg:#f4f9fc}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--dark)}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50}
+.top img{width:36px;height:36px;border-radius:9px;object-fit:contain}
+.top b{font-size:16px}.top .sp{flex:1}
+.top a.link{font-size:13px;font-weight:600;color:var(--blue-d);margin-left:14px}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:24px;margin:6px 0 4px}.mut{color:var(--mut);font-size:13px;line-height:1.55}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.controls input,.controls select{padding:11px 12px;border:1.5px solid var(--line);border-radius:999px;font:inherit;font-size:14px;background:#fff}
+.controls input{flex:1;min-width:180px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;font-weight:600;font-size:13px;color:var(--mut)}
+.chip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.scard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 4px 18px rgba(10,40,60,.05)}
+.scard .head{display:flex;gap:12px;align-items:center}
+.scard .logo{width:56px;height:56px;border-radius:14px;object-fit:cover;background:#eaf7fd;flex:0 0 auto}
+.scard .logo-fallback{width:56px;height:56px;border-radius:14px;background:linear-gradient(180deg,#54c2f2,var(--blue));color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;flex:0 0 auto}
+.scard h3{margin:0;font-size:16px}
+.verified{color:var(--blue-d);font-size:12px;font-weight:700}
+.visit{display:block;text-align:center;margin-top:14px;background:linear-gradient(180deg,#54c2f2,var(--blue));color:#fff;border-radius:999px;padding:11px;font-weight:700;font-size:14px}
+.empty{text-align:center;color:var(--mut);padding:40px 12px}
+.banner{width:100%;height:180px;object-fit:cover;border-radius:18px;background:linear-gradient(120deg,#14171A,#1c86d6)}
+.store-head{display:flex;gap:14px;align-items:flex-end;margin:-34px 0 0 14px;position:relative}
+.store-head .logo{width:84px;height:84px;border-radius:18px;object-fit:cover;background:#fff;border:3px solid #fff;box-shadow:0 8px 22px rgba(10,40,60,.18)}
+.store-head .logo-fallback{width:84px;height:84px;border-radius:18px;background:linear-gradient(180deg,#54c2f2,var(--blue));color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;border:3px solid #fff}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.pcard img{width:100%;aspect-ratio:1;object-fit:cover;background:#eef3f7;display:block}
+.pcard .in{padding:10px 12px 13px}
+.pcard .t{font-size:13px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+.price{font-weight:800;color:var(--blue-d);margin-top:5px}.old{color:var(--mut);text-decoration:line-through;font-size:12px;font-weight:400}
+.soldby{font-size:11px;color:var(--mut);margin-top:4px}.soldby b{color:var(--dark)}
+.policy{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;margin-top:12px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.pgrid{grid-template-columns:repeat(2,1fr)}.banner{height:130px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="/"><img src="/luma-deals-logo.png" alt="Luma Deals"></a>
+  <b>Luma Deals</b><div class="sp"></div>
+  <a class="link" href="/">Shop</a>
+  <a class="link" href="/sellers.html">Our Sellers</a>
+  <a class="link" href="/seller.html">Sell on Luma Deals</a>
+</header>
+<main class="wrap" id="app"><div class="empty">Loading…</div></main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const firebaseConfig = {
+      apiKey: "AIzaSyA6Ly0Ufm4cInCjM9ZUK1zRV6zxRlK0jMI",
+      authDomain: "luma-deals.firebaseapp.com",
+      projectId: "luma-deals",
+      storageBucket: "luma-deals.firebasestorage.app",
+      messagingSenderId: "572054053043",
+      appId: "1:572054053043:web:fdd6e36d53d339bd6b90c6"
+    };
+const db = getFirestore(initializeApp(firebaseConfig));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rs = n => "Rs " + Math.round(Number(n)||0).toLocaleString("en-PK");
+const visible = p => !p.status || p.status === "approved";
+const slug = new URLSearchParams(location.search).get("store");
+
+function logoHtml(s, cls){
+  return s.logo ? '<img class="'+cls+'" src="'+esc(s.logo)+'" alt="'+esc(s.storeName)+' logo">'
+    : '<div class="'+cls+'-fallback">'+esc((s.storeName||"L").trim().charAt(0).toUpperCase())+'</div>';
+}
+function ratingHtml(s){
+  return (s.rating && s.reviewCount) ? '<div class="mut">★ '+esc(s.rating)+' ('+esc(s.reviewCount)+' reviews)</div>' : "";
+}
+
+if(slug) storefront(); else directory();
+
+async function directory(){
+  document.title = "Our Sellers — Luma Deals";
+  let sellers = [];
+  try {
+    const snap = await getDocs(query(collection(db,"sellers"), where("status","==","approved")));
+    sellers = snap.docs.map(d=>({id:d.id,...d.data()}));
+    const pSnap = await getDocs(collection(db,"products"));
+    const counts = {};
+    pSnap.docs.forEach(d=>{ const p=d.data(); if(p.storeSlug && visible(p)) counts[p.storeSlug]=(counts[p.storeSlug]||0)+1; });
+    sellers.forEach(s=>s._count = counts[s.slug]||0);
+  } catch(e){ $("app").innerHTML = '<div class="empty">Could not load sellers right now. Please try again.</div>'; return; }
+  const cats = [...new Set(sellers.map(s=>s.category).filter(Boolean))];
+  $("app").innerHTML =
+    '<h1>Discover Our Sellers</h1><p class="mut">Independent stores selling on Luma Deals. Every seller is reviewed and approved.</p>' +
+    '<div class="controls"><input id="q" type="search" placeholder="Search stores…">' +
+    '<select id="cat"><option value="">All categories</option>' + cats.map(c=>'<option>'+esc(c)+'</option>').join("") + '</select>' +
+    '<button class="chip" id="ver">Verified only</button>' +
+    '<select id="sort"><option value="featured">Featured first</option><option value="new">Newest</option><option value="name">Name A–Z</option><option value="products">Most products</option></select></div>' +
+    '<div class="grid" id="list"></div>';
+  let verOnly = false;
+  const render = () => {
+    const q = $("q").value.trim().toLowerCase(), cat = $("cat").value, sort = $("sort").value;
+    let list = sellers.filter(s =>
+      (!q || (s.storeName||"").toLowerCase().includes(q) || (s.fullName||"").toLowerCase().includes(q)) &&
+      (!cat || s.category===cat) && (!verOnly || s.verified));
+    list.sort((a,b)=> sort==="name" ? (a.storeName||"").localeCompare(b.storeName||"")
+      : sort==="products" ? (b._count-a._count)
+      : sort==="new" ? (((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0))
+      : ((b.featured?1:0)-(a.featured?1:0)) || (b._count-a._count));
+    $("list").innerHTML = list.length ? list.map(s =>
+      '<article class="scard"><div class="head">'+logoHtml(s,"logo")+'<div><h3>'+esc(s.storeName)+'</h3>' +
+      (s.verified?'<div class="verified">✓ Verified Seller</div>':"") +
+      '<div class="mut">'+esc(s.category||"")+'</div></div></div>' + ratingHtml(s) +
+      '<p class="mut">'+esc((s.description||"").slice(0,120))+'</p>' +
+      '<div class="mut">'+s._count+' product'+(s._count===1?"":"s")+'</div>' +
+      '<a class="visit" href="/sellers.html?store='+encodeURIComponent(s.slug)+'">Visit Store</a></article>'
+    ).join("") : '<div class="empty">No sellers match your search yet.</div>';
+  };
+  ["q","cat","sort"].forEach(id=>$(id).addEventListener("input",render));
+  $("ver").onclick = () => { verOnly=!verOnly; $("ver").classList.toggle("on",verOnly); render(); };
+  render();
+}
+
+async function storefront(){
+  let seller = null, products = [];
+  try {
+    const sSnap = await getDocs(query(collection(db,"sellers"), where("slug","==",slug), where("status","==","approved")));
+    if(!sSnap.empty) seller = { id:sSnap.docs[0].id, ...sSnap.docs[0].data() };
+    if(seller){
+      const pSnap = await getDocs(query(collection(db,"products"), where("storeSlug","==",slug)));
+      products = pSnap.docs.map(d=>({id:d.id,...d.data()})).filter(visible);
+    }
+  } catch(e){ /* fall through to not-found */ }
+  if(!seller){
+    $("app").innerHTML = '<div class="empty"><h1>Store not found</h1><p>This store is not available.</p><p><a href="/sellers.html" style="color:var(--blue-d);font-weight:700">Browse all sellers</a></p></div>';
+    return;
+  }
+  document.title = seller.storeName + " — Luma Deals";
+  const meta = document.createElement("meta"); meta.name="description";
+  meta.content = (seller.description||seller.storeName+" on Luma Deals").slice(0,155); document.head.appendChild(meta);
+  $("app").innerHTML =
+    (seller.cover ? '<img class="banner" src="'+esc(seller.cover)+'" alt="">' : '<div class="banner"></div>') +
+    '<div class="store-head">'+logoHtml(seller,"logo")+'<div><h1 style="margin:0">'+esc(seller.storeName)+'</h1>' +
+    (seller.verified?'<div class="verified">✓ Verified Seller</div>':"") +
+    '<div class="mut">'+esc(seller.category||"")+' · '+products.length+' product'+(products.length===1?"":"s")+'</div>' + ratingHtml(seller) + '</div></div>' +
+    (seller.description?'<p class="mut" style="margin-top:14px">'+esc(seller.description)+'</p>':"") +
+    '<div class="controls"><input id="q" type="search" placeholder="Search in this store…">' +
+    '<select id="sort"><option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name A–Z</option></select></div>' +
+    '<div class="pgrid" id="plist"></div>' +
+    (seller.shippingPolicy?'<div class="policy"><h3>Shipping policy</h3><p class="mut">'+esc(seller.shippingPolicy)+'</p></div>':"") +
+    (seller.returnPolicy?'<div class="policy"><h3>Return policy</h3><p class="mut">'+esc(seller.returnPolicy)+'</p></div>':"") +
+    '<p class="mut" style="margin-top:16px"><a href="/sellers.html" style="color:var(--blue-d);font-weight:700">← All sellers</a></p>';
+  const render = () => {
+    const q = $("q").value.trim().toLowerCase(), sort = $("sort").value;
+    let list = products.filter(p=>!q || (p.name||p.title||"").toLowerCase().includes(q));
+    list.sort((a,b)=> sort==="low" ? a.price-b.price : sort==="high" ? b.price-a.price
+      : sort==="name" ? (a.name||"").localeCompare(b.name||"")
+      : (((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0)));
+    $("plist").innerHTML = list.length ? list.map(p =>
+      '<a class="pcard" href="/?page=product-detail&id='+encodeURIComponent(p.id)+'">' +
+      '<img src="'+esc(p.img||p.image||(p.images||[])[0]||"")+'" alt="'+esc(p.name||p.title||"")+'" loading="lazy">' +
+      '<div class="in"><div class="t">'+esc(p.name||p.title)+'</div>' +
+      '<div class="price">'+rs(p.price)+(p.oldPrice>p.price?' <span class="old">'+rs(p.oldPrice)+'</span>':"")+'</div>' +
+      '<div class="soldby">Sold by <b>'+esc(p.storeName||seller.storeName)+'</b>'+(Number(p.stock)<=0?' · Out of stock':"")+'</div>' +
+      '</div></a>'
+    ).join("") : '<div class="empty">No products in this store yet.</div>';
+  };
+  $("q").addEventListener("input",render); $("sort").addEventListener("input",render);
+  render();
+}
+</script>
+</body>
+</html>

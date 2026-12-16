@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seller Center — Luma Deals</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--blue:#3BB4EC;--blue-d:#1c86d6;--dark:#14171A;--mut:#5b7a8c;--line:#dcebf4;--bg:#f4f9fc;--ok:#12805c;--warn:#b7791f;--bad:#c0392b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--dark)}
+a{color:var(--blue-d)}button{font:inherit;cursor:pointer}
+.top{background:var(--dark);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50}
+.top img{width:34px;height:34px;border-radius:9px;background:#fff;object-fit:contain}
+.top b{font-size:16px}.top span{color:#9fc6dd;font-size:12px;display:block}
+.top .sp{flex:1}.top button{background:transparent;border:1px solid #3a4a55;color:#fff;border-radius:999px;padding:7px 14px;font-size:13px}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 14px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 4px 18px rgba(10,40,60,.05)}
+h1{font-size:22px;margin:4px 0 6px}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.mut{color:var(--mut);font-size:13px;line-height:1.55}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;font:inherit;font-size:14px;background:#fff}
+textarea{min-height:84px;resize:vertical}
+.btn{background:linear-gradient(180deg,#54c2f2,var(--blue));color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:700;font-size:14px;box-shadow:0 6px 16px rgba(59,180,236,.32)}
+.btn:disabled{opacity:.55}.btn.ghost{background:#fff;color:var(--dark);border:1.5px solid var(--line);box-shadow:none}
+.btn.small{padding:8px 14px;font-size:13px}.btn.danger{background:#fff;color:var(--bad);border:1.5px solid #f0c9c4;box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.tabs button{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-weight:600;font-size:13px;color:var(--mut)}
+.tabs button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat b{font-size:20px;display:block}.stat span{color:var(--mut);font-size:12px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;text-transform:capitalize}
+.b-pending{background:#fdf3e0;color:var(--warn)}.b-approved,.b-active,.b-completed,.b-delivered{background:#e3f4ec;color:var(--ok)}
+.b-rejected,.b-suspended,.b-cancelled{background:#fbe9e7;color:var(--bad)}.b-draft{background:#eef3f7;color:var(--mut)}
+.b-processing,.b-shipped{background:#e3f2fb;color:var(--blue-d)}
+.item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:13px;padding:10px;margin-bottom:9px;background:#fff}
+.item img{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#eef3f7;flex:0 0 auto}
+.item .grow{flex:1;min-width:0}.item .t{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{text-align:center;color:var(--mut);padding:28px 12px;font-size:14px}
+.err{background:#fbe9e7;color:var(--bad);border-radius:11px;padding:11px 14px;font-size:13px;margin:10px 0;display:none}
+.okmsg{background:#e3f4ec;color:var(--ok);border-radius:11px;padding:11px 14px;font-size:13px;margin:10px 0;display:none}
+.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.seg{display:flex;gap:8px}.seg button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:11px;font-weight:600}
+.seg button.on{border-color:var(--blue);background:#eaf7fd;color:var(--blue-d)}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="/luma-deals-logo.png" alt="Luma Deals">
+  <div><b>Seller Center</b><span>Luma Deals Marketplace</span></div>
+  <div class="sp"></div>
+  <button id="btn-signout" class="hidden" onclick="signOutSeller()">Sign out</button>
+</header>
+<main class="wrap">
+  <div id="view-loading" class="card"><p class="mut">Loading Seller Center…</p></div>
+
+  <!-- AUTH -->
+  <section id="view-auth" class="hidden">
+    <div class="card" style="max-width:460px;margin:24px auto">
+      <h1>Sell on Luma Deals</h1>
+      <p class="mut">Open your store, list products and reach customers across Pakistan. Seller accounts are reviewed and approved by Luma Deals.</p>
+      <div class="err" id="auth-err"></div>
+      <label>Email</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com">
+      <label>Password</label><input id="auth-pass" type="password" autocomplete="current-password" placeholder="Minimum 6 characters">
+      <div class="row" style="margin-top:16px">
+        <button class="btn" id="btn-login" onclick="emailAuth(false)">Sign in</button>
+        <button class="btn ghost" id="btn-register" onclick="emailAuth(true)">Create account</button>
+      </div>
+      <button class="btn ghost" style="width:100%;margin-top:10px" onclick="googleAuth()">Continue with Google</button>
+      <p class="mut" style="margin-top:14px">Already a customer? Use the same email — your seller store is linked to your account.</p>
+    </div>
+  </section>
+
+  <!-- APPLICATION -->
+  <section id="view-apply" class="hidden">
+    <div class="card">
+      <h1>Seller application</h1>
+      <p class="mut">Tell us about your store. After approval your store appears on Luma Deals and you can publish products (each product is also reviewed).</p>
+      <div class="err" id="apply-err"></div>
+      <label>Seller type</label>
+      <div class="seg" id="seg-type">
+        <button type="button" class="on" data-v="individual" onclick="segPick(this)">Individual seller</button>
+        <button type="button" data-v="business" onclick="segPick(this)">Business seller</button>
+      </div>
+      <div class="row">
+        <div><label>Full name *</label><input id="ap-name"></div>
+        <div><label>Phone / WhatsApp *</label><input id="ap-phone" inputmode="tel"></div>
+      </div>
+      <label>Address *</label><input id="ap-address" placeholder="House, street, city">
+      <div class="row">
+        <div><label>Store name *</label><input id="ap-store" oninput="slugPreview()"></div>
+        <div><label>Store URL</label><input id="ap-slug" readonly></div>
+      </div>
+      <label>Store category *</label>
+      <select id="ap-cat">
+        <option>Electronics</option><option>Beauty</option><option>Fashion</option><option>Boutique</option>
+        <option>Home &amp; Living</option><option>Hand Made</option><option>Toys &amp; Kids</option><option>General Store</option>
+      </select>
+      <label>Store description</label><textarea id="ap-desc" placeholder="What do you sell? Why should customers trust your store?"></textarea>
+      <div class="row">
+        <div><label>Store logo</label><input type="file" accept="image/*" onchange="uploadImg(this,'ap-logo-url','ap-logo-prev')"><div class="thumbs" id="ap-logo-prev"></div><input type="hidden" id="ap-logo-url"></div>
+        <div><label>Cover image</label><input type="file" accept="image/*" onchange="uploadImg(this,'ap-cover-url','ap-cover-prev')"><div class="thumbs" id="ap-cover-prev"></div><input type="hidden" id="ap-cover-url"></div>
+      </div>
+      <h3 style="margin-top:20px">Payout information</h3>
+      <p class="mut">Kept private. Used only to pay your earnings.</p>
+      <div class="row">
+        <div><label>Payout method</label><select id="ap-pay-method"><option>Bank transfer</option><option>JazzCash</option><option>EasyPaisa</option></select></div>
+        <div><label>Account title</label><input id="ap-pay-title"></div>
+      </div>
+      <label>Account / IBAN / mobile number</label><input id="ap-pay-account">
+      <button class="btn" id="btn-apply" style="margin-top:18px" onclick="submitApplication()">Submit application</button>
+    </div>
+  </section>
+
+  <!-- STATUS -->
+  <section id="view-status" class="hidden">
+    <div class="card" style="text-align:center;padding:36px 20px">
+      <h1 id="status-title">Application under review</h1>
+      <p class="mut" id="status-text"></p>
+      <p><span class="badge" id="status-badge"></span></p>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="view-dash" class="hidden">
+    <h1 id="dash-store">My store</h1>
+    <p class="mut" id="dash-sub"></p>
+    <nav class="tabs" id="dash-tabs">
+      <button class="on" data-tab="overview" onclick="tab(this)">Overview</button>
+      <button data-tab="products" onclick="tab(this)">Products</button>
+      <button data-tab="orders" onclick="tab(this)">Orders</button>
+      <button data-tab="earnings" onclick="tab(this)">Earnings</button>
+      <button data-tab="store" onclick="tab(this)">Store profile</button>
+      <button data-tab="notes" onclick="tab(this)">Notifications</button>
+    </nav>
+
+    <div id="tab-overview">
+      <div class="grid" id="stats"></div>
+      <div class="card" style="margin-top:14px"><h2>Recent orders</h2><div id="recent-orders"><div class="empty">Loading…</div></div></div>
+      <div class="card"><h2>Low stock</h2><div id="low-stock"><div class="empty">Loading…</div></div></div>
+    </div>
+
+    <div id="tab-products" class="hidden">
+      <div class="card">
+        <h2 id="prod-form-title">Add product</h2>
+        <div class="err" id="prod-err"></div><div class="okmsg" id="prod-ok"></div>
+        <input type="hidden" id="pr-id">
+        <label>Product title *</label><input id="pr-title" placeholder="Clear, specific title with brand/model">
+        <label>Description *</label><textarea id="pr-desc" placeholder="Features, benefits, specifications, what's in the box"></textarea>
+        <div class="row">
+          <div><label>Category</label><select id="pr-cat">
+            <option>Electronics</option><option>Beauty</option><option>Fashion</option><option>Boutique</option>
+            <option>Home &amp; Living</option><option>Hand Made</option><option>Toys &amp; Kids</option><option>General Store</option></select></div>
+          <div><label>Subcategory</label><input id="pr-subcat"></div>
+          <div><label>SKU</label><input id="pr-sku"></div>
+        </div>
+        <div class="row">
+          <div><label>Selling price (Rs) *</label><input id="pr-price" type="number" min="1"></div>
+          <div><label>Original price (Rs)</label><input id="pr-oldprice" type="number" min="0"></div>
+          <div><label>Stock *</label><input id="pr-stock" type="number" min="0"></div>
+        </div>
+        <label>Product images (up to 4)</label>
+        <input type="file" accept="image/*" multiple onchange="uploadProductImgs(this)">
+        <div class="thumbs" id="pr-thumbs"></div>
+        <div class="row" style="margin-top:16px">
+          <button class="btn ghost" onclick="saveProduct('draft')">Save draft</button>
+          <button class="btn" onclick="saveProduct('pending')">Submit for approval</button>
+          <button class="btn ghost hidden" id="pr-cancel" onclick="resetProductForm()">Cancel edit</button>
+        </div>
+        <p class="mut">Submitted products stay hidden until Luma Deals approves them.</p>
+      </div>
+      <div class="card"><h2>My products</h2><div id="my-products"><div class="empty">Loading…</div></div></div>
+    </div>
+
+    <div id="tab-orders" class="hidden">
+      <div class="card"><h2>Orders containing my products</h2><div id="my-orders"><div class="empty">Loading…</div></div></div>
+    </div>
+
+    <div id="tab-earnings" class="hidden">
+      <div class="grid" id="earn-stats"></div>
+      <div class="card" style="margin-top:14px"><h2>Per-order breakdown</h2><div id="earn-rows"><div class="empty">Loading…</div></div>
+      <p class="mut">Payouts are settled by Luma Deals to your saved payout account. Available balance counts delivered/completed orders; pending counts orders still in progress.</p></div>
+    </div>
+
+    <div id="tab-store" class="hidden">
+      <div class="card">
+        <h2>Store profile</h2>
+        <div class="okmsg" id="store-ok"></div>
+        <label>Store name</label><input id="st-name">
+        <label>Store URL (cannot be changed)</label><input id="st-slug" readonly>
+        <label>Category</label><select id="st-cat">
+          <option>Electronics</option><option>Beauty</option><option>Fashion</option><option>Boutique</option>
+          <option>Home &amp; Living</option><option>Hand Made</option><option>Toys &amp; Kids</option><option>General Store</option></select>
+        <label>Description</label><textarea id="st-desc"></textarea>
+        <div class="row">
+          <div><label>Logo</label><input type="file" accept="image/*" onchange="uploadImg(this,'st-logo-url','st-logo-prev')"><div class="thumbs" id="st-logo-prev"></div><input type="hidden" id="st-logo-url"></div>
+          <div><label>Cover</label><input type="file" accept="image/*" onchange="uploadImg(this,'st-cover-url','st-cover-prev')"><div class="thumbs" id="st-cover-prev"></div><input type="hidden" id="st-cover-url"></div>
+        </div>
+        <label>Shipping policy</label><textarea id="st-ship" placeholder="Delivery time, charges, areas served"></textarea>
+        <label>Return policy</label><textarea id="st-return" placeholder="Return window and conditions"></textarea>
+        <button class="btn" style="margin-top:14px" onclick="saveStore()">Save store profile</button>
+        <p class="mut"><a id="st-view" href="#" target="_blank" rel="noopener">View my public storefront</a></p>
+      </div>
+    </div>
+
+    <div id="tab-notes" class="hidden">
+      <div class="card"><h2>Notifications</h2><div id="my-notes"><div class="empty">Loading…</div></div></div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+      apiKey: "AIzaSyA6Ly0Ufm4cInCjM9ZUK1zRV6zxRlK0jMI",
+      authDomain: "luma-deals.firebaseapp.com",
+      projectId: "luma-deals",
+      storageBucket: "luma-deals.firebasestorage.app",
+      messagingSenderId: "572054053043",
+      appId: "1:572054053043:web:fdd6e36d53d339bd6b90c6"
+    };
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const CLOUD = "szx9toyu", PRESET = "luma_deals_products";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rs = n => "Rs " + Math.round(Number(n) || 0).toLocaleString("en-PK");
+let me = null, seller = null, myProducts = [], myOrders = [], productImgs = [];
+
+function show(id){ ["view-loading","view-auth","view-apply","view-status","view-dash"].forEach(v => $(v).classList.toggle("hidden", v !== id)); }
+function err(id,msg){ const e=$(id); e.textContent=msg; e.style.display=msg?"block":"none"; }
+window.segPick = b => { b.parentElement.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); };
+window.slugPreview = () => { $("ap-slug").value = slugify($("ap-store").value) ? "lumadeals.shop/sellers.html?store=" + slugify($("ap-store").value) : ""; };
+function slugify(s){ return String(s||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48); }
+
+window.emailAuth = async register => {
+  err("auth-err","");
+  const email = $("auth-email").value.trim(), pass = $("auth-pass").value;
+  if(!email || pass.length < 6){ err("auth-err","Enter your email and a password of at least 6 characters."); return; }
+  try { register ? await createUserWithEmailAndPassword(auth,email,pass) : await signInWithEmailAndPassword(auth,email,pass); }
+  catch(e){ err("auth-err", friendly(e)); }
+};
+window.googleAuth = async () => { err("auth-err",""); try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch(e){ err("auth-err", friendly(e)); } };
+window.signOutSeller = () => signOut(auth);
+function friendly(e){
+  const c = e && e.code || "";
+  if(c.includes("invalid-credential")||c.includes("wrong-password")||c.includes("user-not-found")) return "Email or password is incorrect. New seller? Tap Create account.";
+  if(c.includes("email-already-in-use")) return "This email already has an account — sign in instead.";
+  if(c.includes("popup")) return "Google sign-in was closed or blocked. Try again or use email.";
+  return (e && e.message) || "Something went wrong. Please try again.";
+}
+
+onAuthStateChanged(auth, async user => {
+  me = user;
+  $("btn-signout").classList.toggle("hidden", !user);
+  if(!user){ show("view-auth"); return; }
+  show("view-loading");
+  try {
+    const snap = await getDoc(doc(db,"sellers",user.uid));
+    if(!snap.exists()){ $("ap-name").value = user.displayName || ""; show("view-apply"); return; }
+    seller = { id: snap.id, ...snap.data() };
+    if(seller.status === "approved"){ await loadDashboard(); show("view-dash"); }
+    else {
+      const t = { pending:["Application under review","Your seller application is with the Luma Deals team. You will be notified here once it is decided."],
+                  rejected:["Application not approved", seller.rejectionReason || "Your application was not approved. Contact Luma Deals support for details."],
+                  suspended:["Store suspended","Your store is currently suspended and not visible to customers. Contact Luma Deals support."] }[seller.status] || ["Application status",""];
+      $("status-title").textContent = t[0]; $("status-text").textContent = t[1];
+      $("status-badge").textContent = seller.status; $("status-badge").className = "badge b-" + seller.status;
+      show("view-status");
+    }
+  } catch(e){ show("view-auth"); err("auth-err","Could not load your seller account: " + e.message); }
+});
+
+window.uploadImg = async (input, hiddenId, prevId) => {
+  const f = input.files && input.files[0]; if(!f) return;
+  const url = await cloudUpload(f);
+  if(url){ $(hiddenId).value = url; $(prevId).innerHTML = '<img src="'+esc(url)+'" alt="">'; }
+};
+async function cloudUpload(file){
+  const body = new FormData(); body.append("file", file); body.append("upload_preset", PRESET);
+  const r = await fetch("https://api.cloudinary.com/v1_1/" + CLOUD + "/image/upload", { method:"POST", body });
+  const d = await r.json();
+  if(!d.secure_url) throw new Error("Image upload failed");
+  return d.secure_url;
+}
+
+window.submitApplication = async () => {
+  err("apply-err","");
+  const storeName = $("ap-store").value.trim();
+  const data = {
+    uid: me.uid, email: me.email || "",
+    sellerType: document.querySelector("#seg-type .on").dataset.v,
+    fullName: $("ap-name").value.trim(), phone: $("ap-phone").value.trim(),
+    address: $("ap-address").value.trim(), storeName, slug: slugify(storeName),
+    category: $("ap-cat").value, description: $("ap-desc").value.trim(),
+    logo: $("ap-logo-url").value, cover: $("ap-cover-url").value,
+    payout: { method: $("ap-pay-method").value, title: $("ap-pay-title").value.trim(), account: $("ap-pay-account").value.trim() },
+    status: "pending", verified: false, featured: false, commissionRate: 10,
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  };
+  if(!data.fullName || !data.phone || !data.address || !data.storeName || !data.slug){
+    err("apply-err","Please complete name, phone, address and store name."); return;
+  }
+  $("btn-apply").disabled = true;
+  try {
+    const clash = await getDocs(query(collection(db,"sellers"), where("slug","==",data.slug)));
+    if(clash.docs.some(d => d.id !== me.uid)){ err("apply-err","That store name URL is already taken — choose a slightly different store name."); return; }
+    await setDoc(doc(db,"sellers",me.uid), data);
+    location.reload();
+  } catch(e){ err("apply-err", e.message); }
+  finally { $("btn-apply").disabled = false; }
+};
+
+window.tab = b => {
+  document.querySelectorAll("#dash-tabs button").forEach(x=>x.classList.toggle("on", x===b));
+  ["overview","products","orders","earnings","store","notes"].forEach(t => $("tab-"+t).classList.toggle("hidden", t!==b.dataset.tab));
+};
+
+function ownItems(order){ return (order.items||[]).filter(i => (i.sellerId||"luma-deals") === me.uid); }
+function ownTotal(order){ return ownItems(order).reduce((s,i)=>s+(Number(i.price)||0)*(Number(i.quantity)||1),0); }
+function orderState(o){ return (o.sellerStatuses && o.sellerStatuses[me.uid]) || o.status || "pending"; }
+
+async function loadDashboard(){
+  $("dash-store").textContent = seller.storeName || "My store";
+  $("dash-sub").innerHTML = esc(seller.category||"") + (seller.verified ? " · Verified seller" : "") +
+    ' · <a href="/sellers.html?store=' + esc(seller.slug) + '" target="_blank" rel="noopener">View storefront</a>';
+  const [pSnap, oSnap, nSnap] = await Promise.all([
+    getDocs(query(collection(db,"products"), where("sellerId","==",me.uid))),
+    getDocs(query(collection(db,"orders"), where("sellerIds","array-contains",me.uid))),
+    getDocs(query(collection(db,"notifications"), where("userId","==",me.uid)))
+  ]);
+  myProducts = pSnap.docs.map(d => ({ id:d.id, ...d.data() }));
+  myOrders = oSnap.docs.map(d => ({ id:d.id, ...d.data() }))
+    .sort((a,b)=>((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0));
+  renderStats(); renderProducts(); renderOrders(); renderEarnings();
+  renderNotes(nSnap.docs.map(d=>({id:d.id,...d.data()})));
+  fillStore();
+}
+
+function renderStats(){
+  const rate = Number(seller.commissionRate ?? 10);
+  let gross=0, pendingPay=0, avail=0;
+  const counts = { pending:0, processing:0, completed:0, cancelled:0 };
+  for(const o of myOrders){
+    const st = orderState(o), total = ownTotal(o);
+    if(st==="pending") counts.pending++;
+    else if(st==="processing"||st==="shipped") counts.processing++;
+    else if(st==="completed"||st==="delivered") counts.completed++;
+    else if(st==="cancelled") counts.cancelled++;
+    if(st!=="cancelled"){ gross += total; const net = total*(1-rate/100);
+      if(st==="completed"||st==="delivered") avail += net; else pendingPay += net; }
+  }
+  const active = myProducts.filter(p=>p.status==="approved").length;
+  const pend = myProducts.filter(p=>p.status==="pending").length;
+  const low = myProducts.filter(p=>p.status==="approved" && Number(p.stock)<=5).length;
+  const cards = [["Total sales (gross)",rs(gross)],["Total orders",myOrders.length],["Pending orders",counts.pending],
+    ["Processing",counts.processing],["Completed",counts.completed],["Cancelled",counts.cancelled],
+    ["Total products",myProducts.length],["Active products",active],["Pending approvals",pend],
+    ["Low stock (≤5)",low],["Available earnings",rs(avail)],["Pending payments",rs(pendingPay)]];
+  $("stats").innerHTML = cards.map(c=>'<div class="stat"><b>'+esc(c[1])+'</b><span>'+esc(c[0])+'</span></div>').join("");
+  $("recent-orders").innerHTML = myOrders.length ? myOrders.slice(0,5).map(orderRow).join("") : '<div class="empty">No orders yet. Approved products appear on Luma Deals automatically.</div>';
+  const lows = myProducts.filter(p=>p.status==="approved" && Number(p.stock)<=5);
+  $("low-stock").innerHTML = lows.length ? lows.map(p=>'<div class="item"><div class="grow"><div class="t">'+esc(p.name||p.title)+'</div><div class="mut">Stock: '+esc(p.stock)+'</div></div></div>').join("")
+    : '<div class="empty">No low-stock products.</div>';
+}
+
+function orderRow(o){
+  const items = ownItems(o);
+  const when = o.createdAt && o.createdAt.seconds ? new Date(o.createdAt.seconds*1000).toLocaleDateString("en-PK") : "";
+  return '<div class="item"><div class="grow"><div class="t">Order ' + esc(o.trackingId || o.id.slice(0,8)) + ' · ' + rs(ownTotal(o)) + '</div>' +
+    '<div class="mut">' + items.map(i=>esc(i.name||i.title)+" ×"+(i.quantity||1)).join(", ") + (when?" · "+when:"") + '</div></div>' +
+    '<span class="badge b-'+esc(orderState(o))+'">'+esc(orderState(o))+'</span></div>';
+}
+
+function renderOrders(){
+  $("my-orders").innerHTML = myOrders.length ? myOrders.map(o => {
+    const st = orderState(o);
+    const addr = o.address ? [o.address.houseStreet,o.address.area,o.address.city,o.address.province].filter(Boolean).join(", ") : "";
+    return '<div class="item" style="align-items:flex-start"><div class="grow">' +
+      '<div class="t">Order ' + esc(o.trackingId || o.id.slice(0,8)) + ' · ' + rs(ownTotal(o)) + '</div>' +
+      '<div class="mut">' + ownItems(o).map(i=>esc(i.name||i.title)+" ×"+(i.quantity||1)+" — "+rs((i.price||0)*(i.quantity||1))).join("<br>") + '</div>' +
+      '<div class="mut">Deliver to: ' + esc(o.customerName||"") + (o.phone?" · "+esc(o.phone):"") + (addr?"<br>"+esc(addr):"") + '</div>' +
+      '<div class="mut">Payment: ' + esc(o.paymentMethod||"COD") + (o.trackingNumber?" · Tracking: "+esc(o.trackingNumber):"") + '</div></div>' +
+      '<div><span class="badge b-'+esc(st)+'">'+esc(st)+'</span>' +
+      '<select style="margin-top:8px;padding:8px" onchange="setFulfilment(\''+o.id+'\',this.value)">' +
+      ["pending","processing","shipped","delivered","cancelled"].map(s=>'<option'+(s===st?" selected":"")+'>'+s+'</option>').join("") +
+      '</select></div></div>';
+  }).join("") : '<div class="empty">No orders yet.</div>';
+}
+window.setFulfilment = async (orderId, status) => {
+  try {
+    await updateDoc(doc(db,"orders",orderId), { ["sellerStatuses."+me.uid]: status, updatedAt: serverTimestamp() });
+    const o = myOrders.find(x=>x.id===orderId); if(o){ o.sellerStatuses = o.sellerStatuses||{}; o.sellerStatuses[me.uid]=status; }
+    renderStats(); renderOrders(); renderEarnings();
+  } catch(e){ alert("Could not update: " + e.message); }
+};
+
+function renderEarnings(){
+  const rate = Number(seller.commissionRate ?? 10);
+  let gross=0, comm=0, avail=0, pend=0;
+  const rows = myOrders.filter(o=>orderState(o)!=="cancelled").map(o=>{
+    const g = ownTotal(o), c = g*rate/100, n = g-c, st = orderState(o);
+    gross+=g; comm+=c; if(st==="completed"||st==="delivered") avail+=n; else pend+=n;
+    return '<tr><td>'+esc(o.trackingId||o.id.slice(0,8))+'</td><td>'+esc(st)+'</td><td>'+rs(g)+'</td><td>-'+rs(c)+'</td><td><b>'+rs(n)+'</b></td></tr>';
+  });
+  $("earn-stats").innerHTML = [["Gross sales",rs(gross)],["Commission ("+rate+"%)",rs(comm)],["Net earnings",rs(gross-comm)],
+    ["Available balance",rs(avail)],["Pending balance",rs(pend)]]
+    .map(c=>'<div class="stat"><b>'+esc(c[1])+'</b><span>'+esc(c[0])+'</span></div>').join("");
+  $("earn-rows").innerHTML = rows.length ? '<table><tr><th>Order</th><th>Status</th><th>Gross</th><th>Commission</th><th>Net</th></tr>'+rows.join("")+'</table>'
+    : '<div class="empty">No earnings yet.</div>';
+}
+
+window.uploadProductImgs = async input => {
+  for(const f of Array.from(input.files||[]).slice(0,4-productImgs.length)){
+    try { productImgs.push(await cloudUpload(f)); } catch(e){ err("prod-err", e.message); }
+  }
+  $("pr-thumbs").innerHTML = productImgs.map(u=>'<img src="'+esc(u)+'" alt="">').join("");
+};
+window.resetProductForm = () => {
+  ["pr-id","pr-title","pr-desc","pr-subcat","pr-sku","pr-price","pr-oldprice","pr-stock"].forEach(id=>$(id).value="");
+  productImgs = []; $("pr-thumbs").innerHTML = "";
+  $("prod-form-title").textContent = "Add product"; $("pr-cancel").classList.add("hidden");
+};
+window.editProduct = id => {
+  const p = myProducts.find(x=>x.id===id); if(!p) return;
+  $("pr-id").value=id; $("pr-title").value=p.name||p.title||""; $("pr-desc").value=p.description||"";
+  $("pr-cat").value=p.category||"General Store"; $("pr-subcat").value=p.subcategory||""; $("pr-sku").value=p.sku||"";
+  $("pr-price").value=p.price||""; $("pr-oldprice").value=p.oldPrice||""; $("pr-stock").value=p.stock??"";
+  productImgs = (p.images&&p.images.length?p.images:[p.img||p.image]).filter(Boolean);
+  $("pr-thumbs").innerHTML = productImgs.map(u=>'<img src="'+esc(u)+'" alt="">').join("");
+  $("prod-form-title").textContent = "Edit product"; $("pr-cancel").classList.remove("hidden");
+  document.querySelector('[data-tab="products"]').click(); window.scrollTo({top:0,behavior:"smooth"});
+};
+window.saveProduct = async status => {
+  err("prod-err",""); $("prod-ok").style.display="none";
+  const title = $("pr-title").value.trim(), price = Number($("pr-price").value), stock = Number($("pr-stock").value);
+  if(!title || !(price>0) || !(stock>=0) || !$("pr-desc").value.trim()){ err("prod-err","Title, description, price and stock are required."); return; }
+  if(status==="pending" && !productImgs.length){ err("prod-err","Add at least one product image before submitting."); return; }
+  const oldPrice = Number($("pr-oldprice").value)||0;
+  const data = {
+    name: title, title, description: $("pr-desc").value.trim(),
+    category: $("pr-cat").value, subcategory: $("pr-subcat").value.trim(), sku: $("pr-sku").value.trim(),
+    price, oldPrice: oldPrice>price?oldPrice:0, stock,
+    images: productImgs, img: productImgs[0]||"", image: productImgs[0]||"",
+    sellerId: me.uid, storeName: seller.storeName, storeSlug: seller.slug,
+    status, rejectionReason: "", updatedAt: serverTimestamp()
+  };
+  try {
+    const id = $("pr-id").value;
+    if(id) await updateDoc(doc(db,"products",id), data);
+    else { data.createdAt = serverTimestamp(); await addDoc(collection(db,"products"), data); }
+    $("prod-ok").textContent = status==="draft" ? "Draft saved." : "Submitted for approval — it stays hidden until approved.";
+    $("prod-ok").style.display="block";
+    resetProductForm();
+    const snap = await getDocs(query(collection(db,"products"), where("sellerId","==",me.uid)));
+    myProducts = snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderProducts(); renderStats();
+  } catch(e){ err("prod-err", e.message); }
+};
+function renderProducts(){
+  $("my-products").innerHTML = myProducts.length ? myProducts.map(p =>
+    '<div class="item"><img src="'+esc(p.img||p.image||(p.images||[])[0]||"")+'" alt="">' +
+    '<div class="grow"><div class="t">'+esc(p.name||p.title)+'</div>' +
+    '<div class="mut">'+rs(p.price)+(p.oldPrice>p.price?' · <s>'+rs(p.oldPrice)+'</s>':"")+' · Stock '+esc(p.stock??0)+
+    (p.status==="rejected"&&p.rejectionReason?'<br>Rejected: '+esc(p.rejectionReason):"")+'</div></div>' +
+    '<span class="badge b-'+esc(p.status||"pending")+'">'+esc(p.status||"pending")+'</span>' +
+    '<button class="btn ghost small" onclick="editProduct(\''+p.id+'\')">Edit</button></div>'
+  ).join("") : '<div class="empty">No products yet — add your first product above.</div>';
+}
+
+function fillStore(){
+  $("st-name").value = seller.storeName||""; $("st-slug").value = "lumadeals.shop/sellers.html?store=" + (seller.slug||"");
+  $("st-cat").value = seller.category||"General Store"; $("st-desc").value = seller.description||"";
+  $("st-logo-url").value = seller.logo||""; $("st-cover-url").value = seller.cover||"";
+  $("st-logo-prev").innerHTML = seller.logo?'<img src="'+esc(seller.logo)+'" alt="">':"";
+  $("st-cover-prev").innerHTML = seller.cover?'<img src="'+esc(seller.cover)+'" alt="">':"";
+  $("st-ship").value = seller.shippingPolicy||""; $("st-return").value = seller.returnPolicy||"";
+  $("st-view").href = "/sellers.html?store=" + encodeURIComponent(seller.slug||"");
+}
+window.saveStore = async () => {
+  try {
+    await updateDoc(doc(db,"sellers",me.uid), {
+      storeName: $("st-name").value.trim() || seller.storeName,
+      category: $("st-cat").value, description: $("st-desc").value.trim(),
+      logo: $("st-logo-url").value, cover: $("st-cover-url").value,
+      shippingPolicy: $("st-ship").value.trim(), returnPolicy: $("st-return").value.trim(),
+      updatedAt: serverTimestamp()
+    });
+    $("store-ok").textContent = "Store profile saved."; $("store-ok").style.display="block";
+  } catch(e){ alert("Could not save: " + e.message); }
+};
+
+function renderNotes(notes){
+  notes.sort((a,b)=>((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0));
+  $("my-notes").innerHTML = notes.length ? notes.map(n =>
+    '<div class="item"><div class="grow"><div class="t">'+esc(n.title||"Notification")+'</div>' +
+    '<div class="mut">'+esc(n.body||"")+'</div></div></div>').join("")
+    : '<div class="empty">No notifications yet.</div>';
+}
+</script>
+</body>
+</html>

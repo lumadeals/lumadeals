@@ -586,6 +586,24 @@ Create a professional product with pricing, discount, reviews and Cloudinary ima
   <button type="button" class="btn" id="mk-toggleBtn" style="margin-top:10px"> Open Markaz Product Importer</button>
 </div>
 
+
+<!-- MARKETPLACE: Seller Applications -->
+<div class="card" style="margin-bottom:18px">
+  <div class="ct">Seller Applications</div>
+  <p class="help">Review marketplace sellers: approve, reject, suspend, verify, feature on the homepage and set commission. Sellers are notified in their Seller Center.</p>
+  <p class="help"><b><span id="sa-count">–</span> sellers</b></p>
+  <button type="button" class="btn" id="sa-toggleBtn" style="margin-top:10px">Open Seller Applications</button>
+</div>
+<section id="sa-section" style="display:none">
+  <div class="title"><h2>Seller Applications</h2><p>Only approved sellers appear publicly. Pending, rejected and suspended sellers and their products stay hidden.</p></div>
+  <div class="card">
+    <button type="button" class="btn" id="sa-refreshBtn">Refresh</button>
+    <button type="button" class="btn" id="sa-closeBtn">Back</button>
+    <div id="sa-list" style="margin-top:14px"></div>
+    <div id="sa-status" class="status" style="display:none"></div>
+  </div>
+</section>
+
 <!-- PART 1: toggle card -->
 <div class="card" style="margin-bottom:18px">
   <div class="ct">Pending Products</div>
@@ -4208,6 +4226,89 @@ $("pp-listWrap").addEventListener("click", function (ev) {
         console.log('Service worker registration failed:', err);
       });
   }
+</script>
+
+<script type="module">
+/* MARKETPLACE admin: seller management (own module, existing auth session) */
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, updateDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+const saConfig = {
+      apiKey: "AIzaSyA6Ly0Ufm4cInCjM9ZUK1zRV6zxRlK0jMI",
+      authDomain: "luma-deals.firebaseapp.com",
+      projectId: "luma-deals",
+      storageBucket: "luma-deals.firebasestorage.app",
+      messagingSenderId: "572054053043",
+      appId: "1:572054053043:web:fdd6e36d53d339bd6b90c6"
+    };
+const saApp = getApps().length ? getApps()[0] : initializeApp(saConfig);
+const saDb = getFirestore(saApp);
+const $sa = id => document.getElementById(id);
+const escSa = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let saSellers = [];
+async function saLoad(){
+  try{
+    const snap = await getDocs(collection(saDb,"sellers"));
+    saSellers = snap.docs.map(d=>({id:d.id,...d.data()}));
+    saSellers.sort((x,y)=>((x.status==="pending"?0:1)-(y.status==="pending"?0:1)));
+    $sa("sa-count").textContent = saSellers.length;
+    saRender();
+  }catch(e){ $sa("sa-list").innerHTML = '<p class="help">Could not load sellers: '+escSa(e.message)+'</p>'; }
+}
+function saRender(){
+  $sa("sa-list").innerHTML = saSellers.length ? saSellers.map(s =>
+    '<div style="border:1px solid #d8e2ea;border-radius:12px;padding:14px;margin-bottom:10px">' +
+    '<b>'+escSa(s.storeName)+'</b> <span style="text-transform:capitalize">('+escSa(s.status)+')</span>' +
+    (s.verified?' · ✓ Verified':'') + (s.featured?' · ★ Featured':'') +
+    '<div class="help">'+escSa(s.fullName)+' · '+escSa(s.email)+' · '+escSa(s.phone)+'<br>' +
+    escSa(s.category)+' · /sellers.html?store='+escSa(s.slug)+'<br>'+escSa(s.description||"")+'<br>' +
+    'Payout: '+escSa(s.payout&&s.payout.method)+' · '+escSa(s.payout&&s.payout.title)+' · '+escSa(s.payout&&s.payout.account)+'</div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">' +
+    '<button type="button" class="btn" data-sa="approved" data-id="'+s.id+'">Approve</button>' +
+    '<button type="button" class="btn" data-sa="rejected" data-id="'+s.id+'">Reject</button>' +
+    '<button type="button" class="btn" data-sa="suspended" data-id="'+s.id+'">Suspend</button>' +
+    '<button type="button" class="btn" data-sa="verified" data-id="'+s.id+'">'+(s.verified?"Unverify":"Verify")+'</button>' +
+    '<button type="button" class="btn" data-sa="featured" data-id="'+s.id+'">'+(s.featured?"Unfeature":"Feature")+'</button>' +
+    '<label class="help">Commission % <input type="number" min="0" max="60" value="'+escSa(s.commissionRate ?? 10)+'" id="sa-comm-'+s.id+'" style="width:70px"></label>' +
+    '<button type="button" class="btn" data-sa="commission" data-id="'+s.id+'">Save commission</button>' +
+    '</div></div>'
+  ).join("") : '<p class="help">No seller applications yet.</p>';
+}
+async function saNotify(uid,title,body){
+  try{ await addDoc(collection(saDb,"notifications"),{userId:uid,title,body,read:false,createdAt:serverTimestamp()}); }catch(e){}
+}
+document.addEventListener("click", async ev => {
+  const btn = ev.target && ev.target.closest ? ev.target.closest("[data-sa]") : null;
+  if(!btn) return;
+  const id = btn.getAttribute("data-id"), act = btn.getAttribute("data-sa");
+  const s = saSellers.find(x=>x.id===id); if(!s) return;
+  btn.disabled = true;
+  try{
+    if(act==="commission"){
+      const rate = Number($sa("sa-comm-"+id).value);
+      await updateDoc(doc(saDb,"sellers",id),{commissionRate:rate,updatedAt:serverTimestamp()});
+      await saNotify(id,"Commission updated","Your marketplace commission is now "+rate+"%.");
+    } else if(act==="verified" || act==="featured"){
+      await updateDoc(doc(saDb,"sellers",id),{[act]:!s[act],updatedAt:serverTimestamp()});
+      await saNotify(id, act==="verified" ? "Verification updated" : "Homepage featuring updated",
+        act==="verified" ? (s.verified?"Your verified badge was removed.":"Congratulations — your store is now a Verified Seller.")
+                         : (s.featured?"Your store is no longer featured on the homepage.":"Your store is now featured on the Luma Deals homepage."));
+    } else {
+      const patch = {status:act,updatedAt:serverTimestamp()};
+      if(act==="rejected"){ const r = prompt("Rejection reason (shown to seller):",""); if(r===null){btn.disabled=false;return;} patch.rejectionReason=r; }
+      await updateDoc(doc(saDb,"sellers",id),patch);
+      await saNotify(id,"Seller application "+act,
+        act==="approved" ? "Your store is approved. You can now add products in Seller Center."
+        : act==="rejected" ? "Your application was not approved. " + (patch.rejectionReason||"")
+        : "Your store has been suspended. Contact Luma Deals support.");
+    }
+    await saLoad();
+  }catch(e){ alert("Failed: "+e.message); btn.disabled=false; }
+});
+$sa("sa-toggleBtn").addEventListener("click",()=>{ $sa("sa-section").style.display="block"; saLoad(); $sa("sa-section").scrollIntoView({behavior:"smooth"}); });
+$sa("sa-refreshBtn").addEventListener("click",saLoad);
+$sa("sa-closeBtn").addEventListener("click",()=>{ $sa("sa-section").style.display="none"; });
+onAuthStateChanged(getAuth(saApp), user => { if(user) saLoad(); });
 </script>
 </body>
 </html>
