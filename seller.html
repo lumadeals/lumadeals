@@ -50,7 +50,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;b
 </head>
 <body>
 <header class="top">
-  <span style="width:42px;height:42px;border-radius:11px;background:#fff;overflow:hidden;position:relative;flex:0 0 auto;display:block"><img src="/luma-deals-logo.png" alt="Luma Deals" style="width:77px;height:auto;position:absolute;left:-18px;top:-1px;max-width:none"></span>
+  <img src="/luma-deals-logo.png" alt="Luma Deals" style="width:46px;height:46px;object-fit:contain;border-radius:10px;background:#fff;flex:0 0 auto">
   <div><b>Seller Center</b><span>Luma Deals Marketplace</span></div>
   <div class="sp"></div>
   <button id="btn-signout" class="hidden" onclick="signOutSeller()">Sign out</button>
@@ -127,8 +127,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;b
 
   <!-- DASHBOARD -->
   <section id="view-dash" class="hidden">
-    <h1 id="dash-store">My store</h1>
-    <p class="mut" id="dash-sub"></p>
+    <div style="display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 8px 24px rgba(10,40,60,.06);margin-bottom:14px">
+      <img id="dash-logo" alt="Store logo" style="width:64px;height:64px;border-radius:16px;object-fit:contain;background:#fff;border:1px solid var(--line);flex:0 0 auto;display:none">
+      <div id="dash-logo-fallback" style="width:64px;height:64px;border-radius:16px;background:linear-gradient(180deg,#54c2f2,var(--blue));color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;flex:0 0 auto">S</div>
+      <div style="min-width:0">
+        <h1 id="dash-store" style="margin:0;font-size:22px">My store</h1>
+        <p class="mut" id="dash-sub" style="margin:4px 0 0"></p>
+      </div>
+    </div>
     <nav class="tabs" id="dash-tabs">
       <button class="on" data-tab="overview" onclick="tab(this)">Overview</button>
       <button data-tab="products" onclick="tab(this)">Products</button>
@@ -332,8 +338,10 @@ function ownTotal(order){ return ownItems(order).reduce((s,i)=>s+(Number(i.price
 function orderState(o){ return (o.sellerStatuses && o.sellerStatuses[me.uid]) || o.status || "pending"; }
 
 async function loadDashboard(){
-  $("dash-store").textContent = seller.storeName || "My store";
-  $("dash-sub").innerHTML = esc(seller.category||"") + (seller.verified ? " · Verified seller" : "") +
+  $("dash-store").innerHTML = esc(seller.storeName || "My store") + (seller.verified ? '<svg viewBox="0 0 48 48" aria-label="Verified Seller" title="Verified Seller" style="width:18px;height:18px;vertical-align:-3px;margin-left:6px"><path fill="#1d9bf0" d="M47.0 24.0 L42.8 29.0 L43.9 35.5 L37.8 37.8 L35.5 43.9 L29.0 42.8 L24.0 47.0 L19.0 42.8 L12.5 43.9 L10.2 37.8 L4.1 35.5 L5.2 29.0 L1.0 24.0 L5.2 19.0 L4.1 12.5 L10.2 10.2 L12.5 4.1 L19.0 5.2 L24.0 1.0 L29.0 5.2 L35.5 4.1 L37.8 10.2 L43.9 12.5 L42.8 19.0 Z"/><path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M15 25l6 6 12-13"/></svg>' : "");
+  if (seller.logo) { $("dash-logo").src = seller.logo; $("dash-logo").style.display = "block"; $("dash-logo-fallback").style.display = "none"; }
+  else { $("dash-logo-fallback").textContent = (seller.storeName||"S").charAt(0).toUpperCase(); }
+  $("dash-sub").innerHTML = esc(seller.category||"") +
     ' · <a href="/sellers.html?store=' + esc(seller.slug) + '" target="_blank" rel="noopener">View storefront</a>';
   const safe = q => getDocs(q).catch(e => { console.warn("dashboard query", e); return { docs: [] }; });
   const [pSnap, oSnap, nSnap] = await Promise.all([
