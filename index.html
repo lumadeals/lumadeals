@@ -1771,6 +1771,7 @@
     <ul>
       <li><a href="/" onclick="showPage('home');return false;" data-translate="home">Home</a></li>
       <li><a href="/?page=shop" onclick="showPage('shop');return false;" data-translate="shop">Shop</a></li>
+      <li><a href="/sellers.html">Our Sellers</a></li>
       <li><a href="/?page=about" onclick="showPage('about');return false;" data-translate="about">About Us</a></li>
       <li><a href="/?page=contact" onclick="showPage('contact');return false;" data-translate="contact">Contact</a></li>
       <li><a href="/?page=login" onclick="showPage('login');return false;" data-translate="login">Login</a></li>
@@ -3215,6 +3216,7 @@
       </div>
 
       <h2 id="detail-name" style="margin-top:15px;"></h2>
+      <div id="ld-sellers-soldby" style="display:none;font-size:13px;color:#5b7a8c;margin-top:4px"></div>
       <div id="detail-rating" class="rating"></div>
       <div class="ld-detail-price-row" style="margin:10px 0;">
         <span class="price" id="detail-price" style="font-size:22px;"></span>
@@ -5141,6 +5143,10 @@
       }
 
       document.getElementById('detail-name').innerText = p.name;
+      (function(){ var el=document.getElementById('ld-sellers-soldby'); if(!el) return;
+        if(p.storeName && p.storeSlug){ el.style.display='block';
+          el.innerHTML='Sold by <a href="/sellers.html?store='+encodeURIComponent(p.storeSlug)+'" style="color:#1c86d6;font-weight:700">'+String(p.storeName).replace(/[<>&"]/g,'')+'</a>';
+        } else { el.style.display='none'; el.innerHTML=''; } })();
       var detailRatingEl = document.getElementById('detail-rating');
       if (p.rating) { detailRatingEl.innerText = p.rating; detailRatingEl.style.display = ''; } else { detailRatingEl.innerText = ''; detailRatingEl.style.display = 'none'; }
       document.getElementById('detail-price').innerText = "Rs " + p.price;
@@ -6430,6 +6436,15 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
           quantity:
             Number(item.quantity) || 1,
 
+          sellerId:
+            item.sellerId || "luma-deals",
+
+          storeSlug:
+            item.storeSlug || "",
+
+          storeName:
+            item.storeName || "Luma Deals",
+
           img:
             item.img ||
             item.image ||
@@ -6477,6 +6492,9 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
 
             // PRODUCTS
             items: orderItems,
+
+            // MARKETPLACE: sellers fulfilling this order
+            sellerIds: [...new Set(cart.map(item => item.sellerId || "luma-deals"))],
 
             productIds:
               cart.map(item =>
@@ -14148,6 +14166,43 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
 
     });
 
+  </script>
+
+  <!-- MARKETPLACE: Discover Our Sellers (hidden until approved sellers exist) -->
+  <section id="ld-sellers-home" style="display:none;max-width:1180px;margin:0 auto;padding:26px 16px 8px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <h2 style="margin:0;font-size:21px">Discover Our Sellers</h2>
+      <a href="/sellers.html" style="color:#1c86d6;font-weight:700;font-size:13px">View all sellers</a>
+    </div>
+    <div id="ld-sellers-home-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px"></div>
+  </section>
+  <script>
+  (function(){
+    function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+    async function load(){
+      try{
+        var fs = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+        var db = fs.getFirestore(window.firebaseApp);
+        var snap = await fs.getDocs(fs.query(fs.collection(db,"sellers"), fs.where("status","==","approved")));
+        var sellers = snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});
+        if(!sellers.length) return;
+        sellers.sort(function(a,b){return ((b.featured?1:0)-(a.featured?1:0));});
+        sellers = sellers.slice(0,8);
+        document.getElementById('ld-sellers-home-grid').innerHTML = sellers.map(function(s){
+          var logo = s.logo ? '<img src="'+esc(s.logo)+'" alt="" style="width:52px;height:52px;border-radius:13px;object-fit:cover;background:#eaf7fd">'
+            : '<div style="width:52px;height:52px;border-radius:13px;background:linear-gradient(180deg,#54c2f2,#3BB4EC);color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800">'+esc((s.storeName||'L').charAt(0).toUpperCase())+'</div>';
+          return '<article style="background:#fff;border:1px solid #dcebf4;border-radius:16px;padding:15px">'
+            + '<div style="display:flex;gap:11px;align-items:center">'+logo+'<div><b>'+esc(s.storeName)+'</b>'
+            + (s.verified?'<div style="color:#1c86d6;font-size:12px;font-weight:700">✓ Verified Seller</div>':'')
+            + '<div style="color:#5b7a8c;font-size:12px">'+esc(s.category||'')+'</div></div></div>'
+            + '<a href="/sellers.html?store='+encodeURIComponent(s.slug||'')+'" style="display:block;text-align:center;margin-top:13px;background:linear-gradient(180deg,#54c2f2,#3BB4EC);color:#fff;border-radius:999px;padding:10px;font-weight:700;font-size:13px;text-decoration:none">Visit Store</a></article>';
+        }).join('');
+        document.getElementById('ld-sellers-home').style.display='block';
+      }catch(e){ /* section stays hidden */ }
+    }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(load,1200);});
+    else setTimeout(load,1200);
+  })();
   </script>
   <footer class="ld-site-footer">
     <div class="ld-footer-inner">
