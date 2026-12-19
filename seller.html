@@ -50,6 +50,78 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;b
 .seg{display:flex;gap:8px}.seg button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:11px;font-weight:600}
 .seg button.on{border-color:var(--blue);background:#eaf7fd;color:var(--blue-d)}
 @media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== Premium Seller Dashboard (2026-12-20) ===== */
+:root{--blue:#3BB4EC;--blue-d:#087fb5;--dark:#101820;--mut:#5f7484;--line:#e1edf4;--bg:#f3f8fb;--ok:#0a7d4f;--warn:#b45309;--bad:#c0392b}
+body{background:radial-gradient(circle at 85% -10%,rgba(59,180,236,.16),transparent 34%),var(--bg)}
+.top{background:linear-gradient(120deg,#0a1f30,#0d3550 60%,#0f4d78);padding:13px 22px;box-shadow:0 10px 30px rgba(8,35,55,.22)}
+.wrap{max-width:1320px;padding:22px 20px 70px}
+.card{border-radius:20px;padding:22px;box-shadow:0 12px 34px rgba(15,55,80,.07);margin-bottom:16px}
+h1{letter-spacing:-.5px}h2{letter-spacing:-.25px}
+input,select,textarea{border-radius:12px;padding:12px 13px;transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(59,180,236,.15)}
+.btn{border-radius:13px;background:linear-gradient(135deg,#3BB4EC,#087fb5);box-shadow:0 10px 22px rgba(59,180,236,.26);transition:transform .18s,box-shadow .18s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 14px 28px rgba(59,180,236,.32)}
+.btn.ghost{background:#fff;box-shadow:none}
+/* Dashboard shell: sidebar + content */
+#view-dash{display:grid;grid-template-columns:232px minmax(0,1fr);gap:18px;align-items:start}
+#view-dash>.card,#view-dash>div:first-child{grid-column:1/-1}
+#dash-tabs{position:sticky;top:82px;display:flex;flex-direction:column;gap:7px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 34px rgba(15,55,80,.07);overflow:visible}
+#dash-tabs button{width:100%;text-align:left;border:0;background:transparent;border-radius:13px;padding:13px 15px;font-size:14px;color:#41596a;transition:background .18s,color .18s,transform .18s}
+#dash-tabs button:hover{background:#eef7fc;transform:translateX(2px)}
+#dash-tabs button.on{background:linear-gradient(135deg,#3BB4EC,#087fb5);color:#fff;box-shadow:0 10px 22px rgba(59,180,236,.26)}
+#tab-overview,#tab-products,#tab-orders,#tab-analytics,#tab-inventory,#tab-earnings,#tab-store,#tab-notes{grid-column:2;min-width:0;animation:ldFade .28s ease}
+@keyframes ldFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grid{grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:13px}
+.stat{position:relative;overflow:hidden;border-radius:18px;padding:18px;box-shadow:0 10px 26px rgba(15,55,80,.06)}
+.stat:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#3BB4EC,#087fb5)}
+.stat b{font-size:23px;letter-spacing:-.5px;margin-bottom:4px}
+.stat span{font-size:12px;font-weight:650}
+.item{border-radius:16px;padding:13px;transition:border-color .18s,box-shadow .18s}
+.item:hover{border-color:rgba(59,180,236,.45);box-shadow:0 10px 24px rgba(15,55,80,.07)}
+.ld-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.ld-card-head h2{margin:0}.ld-card-head .mut{margin:4px 0 0}
+.ld-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.ld-toolbar input{flex:1 1 220px}.ld-toolbar select{flex:0 1 200px;width:auto}
+.ld-chart{width:100%;display:block}
+.ld-chart-card{overflow:hidden}
+.ld-chart-empty{text-align:center;color:var(--mut);padding:34px 12px;font-size:14px}
+.ld-growth{font-size:13px;font-weight:800;padding:7px 11px;border-radius:999px;background:#eef3f7;color:var(--mut)}
+.ld-growth.up{background:#e3f4ec;color:var(--ok)}.ld-growth.down{background:#fbe9e7;color:var(--bad)}
+.ld-two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ld-legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:13px;color:var(--mut)}
+.ld-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.ld-table-wrap{overflow-x:auto}
+.ld-table{min-width:620px}
+.ld-table th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.ld-table td{padding:12px 8px;vertical-align:middle}
+.ld-stock-input{width:92px;padding:9px 10px}
+.ld-compare-row{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ld-bar{height:8px;border-radius:99px;background:#e8f2f8;overflow:hidden;margin-top:7px}
+.ld-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3BB4EC,#087fb5)}
+#ld-toast{position:fixed;left:50%;bottom:24px;z-index:200;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#101820;color:#fff;padding:13px 20px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.28);transition:.25s;max-width:calc(100vw - 32px);text-align:center}
+#ld-toast.show{opacity:1;transform:translate(-50%,0)}
+#ld-confirm{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,25,38,.55);backdrop-filter:blur(4px)}
+#ld-confirm.hidden{display:none!important}
+.ld-confirm-card{width:min(420px,100%);background:#fff;border-radius:22px;padding:24px;box-shadow:0 30px 70px rgba(0,0,0,.3)}
+.empty{border:1px dashed #cfe2ee;border-radius:16px;background:#f8fcfe}
+@media(max-width:900px){
+ .wrap{padding:16px 12px 56px}
+ #view-dash{grid-template-columns:1fr}
+ #dash-tabs{position:static;flex-direction:row;overflow-x:auto;padding:9px;border-radius:16px;scrollbar-width:none}
+ #dash-tabs button{width:auto;flex:0 0 auto;padding:10px 14px}
+ #tab-overview,#tab-products,#tab-orders,#tab-analytics,#tab-inventory,#tab-earnings,#tab-store,#tab-notes{grid-column:1}
+ .ld-two-col{grid-template-columns:1fr}
+ .card{padding:17px;border-radius:17px}
+}
+@media(max-width:560px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .stat{padding:14px}.stat b{font-size:18px}
+ .ld-toolbar select{flex:1 1 140px}
+ .top{padding:11px 12px}
+}
+@media(prefers-reduced-motion:reduce){#tab-overview,#tab-products,#tab-orders,#tab-analytics,#tab-inventory,#tab-earnings,#tab-store,#tab-notes{animation:none}.btn,#dash-tabs button{transition:none}}
+
 </style>
 </head>
 <body>
@@ -144,13 +216,16 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;b
       <button class="on" data-tab="overview" onclick="tab(this)">Overview</button>
       <button data-tab="products" onclick="tab(this)">Products</button>
       <button data-tab="orders" onclick="tab(this)">Orders</button>
-      <button data-tab="earnings" onclick="tab(this)">Earnings</button>
+      <button data-tab="analytics" onclick="tab(this)">Analytics</button>
+      <button data-tab="inventory" onclick="tab(this)">Inventory</button>
+      <button data-tab="earnings" onclick="tab(this)">Sales &amp; Revenue</button>
       <button data-tab="store" onclick="tab(this)">Store profile</button>
       <button data-tab="notes" onclick="tab(this)">Notifications</button>
     </nav>
 
     <div id="tab-overview">
       <div class="grid" id="stats"></div>
+      <div class="card ld-chart-card"><div class="ld-card-head"><div><h2>Sales performance</h2><p class="mut">Revenue from your products, last 14 days</p></div><span class="ld-growth" id="ov-growth"></span></div><canvas id="ov-chart" class="ld-chart" height="220" aria-label="Sales chart"></canvas><div class="ld-chart-empty hidden" id="ov-chart-empty">No sales in this period yet.</div></div>
       <div class="card" style="margin-top:14px"><h2>Recent orders</h2><div id="recent-orders"><div class="empty">Loading…</div></div></div>
       <div class="card"><h2>Low stock</h2><div id="low-stock"><div class="empty">Loading…</div></div></div>
     </div>
@@ -165,7 +240,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;b
         <div class="row">
           <div><label>Category</label><select id="pr-cat">
             <option>Electronics</option><option>Beauty</option><option>Fashion</option><option>Boutique</option>
-            <option>Home &amp; Living</option><option>Hand Made</option><option>Toys &amp; Kids</option><option>General Store</option></select></div>
+            <option>Home</option><option>Kitchen</option><option>Hand Made</option><option>Toys</option></select></div>
           <div><label>Subcategory</label><input id="pr-subcat"></div>
           <div><label>SKU</label><input id="pr-sku"></div>
         </div>
@@ -184,17 +259,48 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;b
         </div>
         <p class="mut">Submitted products stay hidden until Luma Deals approves them.</p>
       </div>
-      <div class="card"><h2>My products</h2><div id="my-products"><div class="empty">Loading…</div></div></div>
+      <div class="card"><div class="ld-card-head"><h2>My products</h2></div>
+        <div class="ld-toolbar"><input id="prod-search" type="search" placeholder="Search products…" oninput="renderProducts()"><select id="prod-filter" onchange="renderProducts()"><option value="">All statuses</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="draft">Draft</option><option value="rejected">Rejected</option></select><select id="prod-sort" onchange="renderProducts()"><option value="new">Newest</option><option value="price-desc">Price: high to low</option><option value="price-asc">Price: low to high</option><option value="stock-asc">Stock: low to high</option></select></div>
+        <div id="my-products"><div class="empty">Loading…</div></div></div>
     </div>
 
     <div id="tab-orders" class="hidden">
-      <div class="card"><h2>Orders containing my products</h2><div id="my-orders"><div class="empty">Loading…</div></div></div>
+      <div class="card"><div class="ld-card-head"><h2>Orders containing my products</h2><button class="btn ghost small" onclick="loadDashboard()">Refresh</button></div>
+        <div class="ld-toolbar"><input id="order-search" type="search" placeholder="Search order, customer, product…" oninput="renderOrders()"><select id="order-filter" onchange="renderOrders()"><option value="">All statuses</option><option>pending</option><option>processing</option><option>shipped</option><option>delivered</option><option>completed</option><option>cancelled</option></select></div>
+        <div id="my-orders"><div class="empty">Loading…</div></div></div>
     </div>
 
     <div id="tab-earnings" class="hidden">
       <div class="grid" id="earn-stats"></div>
       <div class="card" style="margin-top:14px"><h2>Per-order breakdown</h2><div id="earn-rows"><div class="empty">Loading…</div></div>
       <p class="mut">Payouts are settled by Luma Deals to your saved payout account. Available balance counts delivered/completed orders; pending counts orders still in progress.</p></div>
+    </div>
+
+
+    <div id="tab-analytics" class="hidden">
+      <div class="card">
+        <div class="ld-card-head"><div><h2>Analytics</h2><p class="mut">Real performance from your own orders and products.</p></div>
+        <div class="ld-toolbar" style="margin:0">
+          <select id="an-range" onchange="renderAnalytics()"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All time</option></select>
+          <select id="an-gran" onchange="renderAnalytics()"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
+        </div></div>
+        <div class="grid" id="an-stats"></div>
+      </div>
+      <div class="card ld-chart-card"><div class="ld-card-head"><div><h2>Revenue performance</h2><p class="mut">Cancelled orders excluded</p></div><span class="ld-growth" id="an-growth"></span></div>
+        <canvas id="an-chart" class="ld-chart" height="260" aria-label="Revenue chart"></canvas><div class="ld-chart-empty hidden" id="an-chart-empty">No revenue in this period yet.</div></div>
+      <div class="ld-two-col">
+        <div class="card ld-chart-card"><h2>Order statistics</h2><canvas id="an-donut" class="ld-chart" height="240" aria-label="Order status chart"></canvas><div id="an-legend" class="ld-legend"></div></div>
+        <div class="card"><h2>Sales comparison</h2><div id="an-compare"></div><h2 style="margin-top:22px">Top products by revenue</h2><div id="an-top"></div></div>
+      </div>
+    </div>
+
+    <div id="tab-inventory" class="hidden">
+      <div class="card">
+        <div class="ld-card-head"><div><h2>Inventory</h2><p class="mut">Monitor stock and update quantities.</p></div></div>
+        <div class="ld-toolbar"><input id="inv-search" type="search" placeholder="Search inventory…" oninput="renderInventory()"><select id="inv-filter" onchange="renderInventory()"><option value="">All products</option><option value="low">Low stock (≤5)</option><option value="out">Out of stock</option><option value="approved">Approved only</option></select></div>
+        <div class="ld-table-wrap"><table class="ld-table"><thead><tr><th>Product</th><th>Status</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody id="inv-rows"></tbody></table></div>
+        <div id="inv-empty" class="empty hidden">No inventory items match.</div>
+      </div>
     </div>
 
     <div id="tab-store" class="hidden">
@@ -222,6 +328,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 6px;b
       <div class="card"><h2>Notifications</h2><div id="my-notes"><div class="empty">Loading…</div></div></div>
     </div>
   </section>
+<div id="ld-toast" role="status" aria-live="polite"></div>
+<div id="ld-confirm" class="hidden" role="dialog" aria-modal="true"><div class="ld-confirm-card"><h2 id="ld-confirm-title">Confirm</h2><p class="mut" id="ld-confirm-text"></p><div class="row" style="margin-top:18px"><button class="btn ghost" id="ld-confirm-no">Cancel</button><button class="btn" id="ld-confirm-yes">Confirm</button></div></div></div>
 </main>
 
 <script type="module">
@@ -256,8 +364,10 @@ window.emailAuth = async register => {
   err("auth-err","");
   const email = $("auth-email").value.trim(), pass = $("auth-pass").value;
   if(!email || pass.length < 6){ err("auth-err","Enter your email and a password of at least 6 characters."); return; }
+  $("btn-login").disabled=true; $("btn-register").disabled=true;
   try { register ? await createUserWithEmailAndPassword(auth,email,pass) : await signInWithEmailAndPassword(auth,email,pass); }
   catch(e){ err("auth-err", friendly(e)); }
+  finally { $("btn-login").disabled=false; $("btn-register").disabled=false; }
 };
 window.googleAuth = async () => { err("auth-err",""); try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch(e){ err("auth-err", friendly(e)); } };
 window.signOutSeller = () => signOut(auth);
@@ -278,7 +388,7 @@ onAuthStateChanged(auth, async user => {
     const snap = await getDoc(doc(db,"sellers",user.uid));
     if(!snap.exists()){ $("ap-name").value = user.displayName || ""; show("view-apply"); return; }
     seller = { id: snap.id, ...snap.data() };
-    if(seller.status === "approved"){ await loadDashboard(); show("view-dash"); }
+    if(seller.status === "approved"){ await loadDashboard(); show("view-dash"); setTimeout(()=>typeof renderOverviewChart==="function"&&renderOverviewChart(),60); }
     else {
       const t = { pending:["Application under review","Your seller application is with the Luma Deals team. You will be notified here once it is decided."],
                   rejected:["Application not approved", seller.rejectionReason || "Your application was not approved. Contact Luma Deals support for details."],
@@ -356,7 +466,10 @@ window.submitApplication = async () => {
 
 window.tab = b => {
   document.querySelectorAll("#dash-tabs button").forEach(x=>x.classList.toggle("on", x===b));
-  ["overview","products","orders","earnings","store","notes"].forEach(t => $("tab-"+t).classList.toggle("hidden", t!==b.dataset.tab));
+  if(b.dataset.tab==="analytics") setTimeout(()=>window.renderAnalytics&&renderAnalytics(),30);
+  if(b.dataset.tab==="inventory") window.renderInventory&&renderInventory();
+  if(b.dataset.tab==="overview") setTimeout(()=>typeof renderOverviewChart==="function"&&renderOverviewChart(),30);
+  ["overview","products","orders","analytics","inventory","earnings","store","notes"].forEach(t => $("tab-"+t).classList.toggle("hidden", t!==b.dataset.tab));
 };
 
 function ownItems(order){ return (order.items||[]).filter(i => (i.sellerId||"luma-deals") === me.uid); }
@@ -369,7 +482,7 @@ async function loadDashboard(){
   else { $("dash-logo-fallback").textContent = (seller.storeName||"S").charAt(0).toUpperCase(); }
   $("dash-sub").innerHTML = esc(seller.category||"") +
     ' · <a href="/sellers.html?store=' + esc(seller.slug) + '" target="_blank" rel="noopener">View storefront</a>';
-  const safe = q => getDocs(q).catch(e => { console.warn("dashboard query", e); return { docs: [] }; });
+  let loadErrors=0; const safe = q => getDocs(q).catch(e => { console.warn("dashboard query", e); loadErrors++; return { docs: [] }; });
   const [pSnap, oSnap, nSnap] = await Promise.all([
     safe(query(collection(db,"products"), where("sellerId","==",me.uid))),
     safe(query(collection(db,"orders"), where("sellerIds","array-contains",me.uid))),
@@ -378,7 +491,7 @@ async function loadDashboard(){
   myProducts = pSnap.docs.map(d => ({ id:d.id, ...d.data() }));
   myOrders = oSnap.docs.map(d => ({ id:d.id, ...d.data() }))
     .sort((a,b)=>((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0));
-  renderStats(); renderProducts(); renderOrders(); renderEarnings();
+  renderStats(); renderProducts(); renderOrders(); renderEarnings(); if(window.renderAnalytics)renderAnalytics(); if(window.renderInventory)renderInventory(); if(loadErrors&&window.ldToast)ldToast("Some dashboard data could not load. Check your connection and refresh.");
   renderNotes(nSnap.docs.map(d=>({id:d.id,...d.data()})));
   fillStore();
 }
@@ -408,6 +521,7 @@ function renderStats(){
   const lows = myProducts.filter(p=>p.status==="approved" && Number(p.stock)<=5);
   $("low-stock").innerHTML = lows.length ? lows.map(p=>'<div class="item"><div class="grow"><div class="t">'+esc(p.name||p.title)+'</div><div class="mut">Stock: '+esc(p.stock)+'</div></div></div>').join("")
     : '<div class="empty">No low-stock products.</div>';
+  if(typeof renderOverviewChart==="function") renderOverviewChart();
 }
 
 function orderRow(o){
@@ -419,7 +533,14 @@ function orderRow(o){
 }
 
 function renderOrders(){
-  $("my-orders").innerHTML = myOrders.length ? myOrders.map(o => {
+  const q=(($("order-search")||{}).value||"").toLowerCase(), f=($("order-filter")||{}).value||"";
+  const list=myOrders.filter(o=>{
+    if(f&&orderState(o)!==f)return false;
+    if(!q)return true;
+    const hay=[o.trackingId,o.id,o.customerName,o.phone,...ownItems(o).map(i=>i.name||i.title)].join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+  $("my-orders").innerHTML = list.length ? list.map(o => {
     const st = orderState(o);
     const addr = o.address ? [o.address.houseStreet,o.address.area,o.address.city,o.address.province].filter(Boolean).join(", ") : "";
     return '<div class="item" style="align-items:flex-start"><div class="grow">' +
@@ -429,16 +550,17 @@ function renderOrders(){
       '<div class="mut">Payment: ' + esc(o.paymentMethod||"COD") + (o.trackingNumber?" · Tracking: "+esc(o.trackingNumber):"") + '</div></div>' +
       '<div><span class="badge b-'+esc(st)+'">'+esc(st)+'</span>' +
       '<select style="margin-top:8px;padding:8px" onchange="setFulfilment(\''+o.id+'\',this.value)">' +
-      ["pending","processing","shipped","delivered","cancelled"].map(s=>'<option'+(s===st?" selected":"")+'>'+s+'</option>').join("") +
+      ["pending","processing","shipped","delivered","completed","cancelled"].map(s=>'<option'+(s===st?" selected":"")+'>'+s+'</option>').join("") +
       '</select></div></div>';
-  }).join("") : '<div class="empty">No orders yet.</div>';
+  }).join("") : '<div class="empty">'+(myOrders.length?"No orders match your search/filter.":"No orders yet.")+'</div>';
 }
 window.setFulfilment = async (orderId, status) => {
+  if(status==="cancelled" && typeof ldConfirm==="function" && !await ldConfirm("Cancel this order?","The customer order will be marked cancelled for your products.")){ renderOrders(); return; }
   try {
     await updateDoc(doc(db,"orders",orderId), { ["sellerStatuses."+me.uid]: status, updatedAt: serverTimestamp() });
     const o = myOrders.find(x=>x.id===orderId); if(o){ o.sellerStatuses = o.sellerStatuses||{}; o.sellerStatuses[me.uid]=status; }
-    renderStats(); renderOrders(); renderEarnings();
-  } catch(e){ alert("Could not update: " + e.message); }
+    renderStats(); renderOrders(); renderEarnings(); if(window.renderAnalytics)renderAnalytics(); if(window.ldToast)ldToast("Order status updated to "+status+".");
+  } catch(e){ if(window.ldToast)ldToast("Could not update: "+e.message); else alert("Could not update: " + e.message); renderOrders(); }
 };
 
 function renderEarnings(){
@@ -452,7 +574,7 @@ function renderEarnings(){
   $("earn-stats").innerHTML = [["Gross sales",rs(gross)],["Commission ("+rate+"%)",rs(comm)],["Net earnings",rs(gross-comm)],
     ["Available balance",rs(avail)],["Pending balance",rs(pend)]]
     .map(c=>'<div class="stat"><b>'+esc(c[1])+'</b><span>'+esc(c[0])+'</span></div>').join("");
-  $("earn-rows").innerHTML = rows.length ? '<table><tr><th>Order</th><th>Status</th><th>Gross</th><th>Commission</th><th>Net</th></tr>'+rows.join("")+'</table>'
+  $("earn-rows").innerHTML = rows.length ? '<div class="ld-table-wrap"><table class="ld-table"><tr><th>Order</th><th>Status</th><th>Gross</th><th>Commission</th><th>Net</th></tr>'+rows.join("")+'</table></div>'
     : '<div class="empty">No earnings yet.</div>';
 }
 
@@ -460,8 +582,12 @@ window.uploadProductImgs = async input => {
   for(const f of Array.from(input.files||[]).slice(0,4-productImgs.length)){
     try { productImgs.push(await cloudUpload(f)); } catch(e){ err("prod-err", e.message); }
   }
-  $("pr-thumbs").innerHTML = productImgs.map(u=>'<img src="'+esc(u)+'" alt="">').join("");
+  renderProductThumbs();
 };
+window.removeProductImg = i => { productImgs.splice(i,1); renderProductThumbs(); };
+function renderProductThumbs(){
+  $("pr-thumbs").innerHTML = productImgs.map((u,i)=>'<span style="position:relative;display:inline-block"><img src="'+esc(u)+'" alt=""><button type="button" aria-label="Remove image" onclick="removeProductImg('+i+')" style="position:absolute;top:6px;right:6px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(16,24,32,.82);color:#fff;font-size:16px">×</button></span>').join("");
+}
 window.resetProductForm = () => {
   ["pr-id","pr-title","pr-desc","pr-subcat","pr-sku","pr-price","pr-oldprice","pr-stock"].forEach(id=>$(id).value="");
   productImgs = []; $("pr-thumbs").innerHTML = "";
@@ -470,10 +596,10 @@ window.resetProductForm = () => {
 window.editProduct = id => {
   const p = myProducts.find(x=>x.id===id); if(!p) return;
   $("pr-id").value=id; $("pr-title").value=p.name||p.title||""; $("pr-desc").value=p.description||"";
-  $("pr-cat").value=p.category||"General Store"; $("pr-subcat").value=p.subcategory||""; $("pr-sku").value=p.sku||"";
+  if(p.category&&![...$("pr-cat").options].some(o=>o.value===p.category)){const o=document.createElement("option");o.textContent=p.category;$("pr-cat").appendChild(o);} $("pr-cat").value=p.category||"Electronics"; $("pr-subcat").value=p.subcategory||""; $("pr-sku").value=p.sku||"";
   $("pr-price").value=p.price||""; $("pr-oldprice").value=p.oldPrice||""; $("pr-stock").value=p.stock??"";
   productImgs = (p.images&&p.images.length?p.images:[p.img||p.image]).filter(Boolean);
-  $("pr-thumbs").innerHTML = productImgs.map(u=>'<img src="'+esc(u)+'" alt="">').join("");
+  renderProductThumbs();
   $("prod-form-title").textContent = "Edit product"; $("pr-cancel").classList.remove("hidden");
   document.querySelector('[data-tab="products"]').click(); window.scrollTo({top:0,behavior:"smooth"});
 };
@@ -481,6 +607,9 @@ window.saveProduct = async status => {
   err("prod-err",""); $("prod-ok").style.display="none";
   const title = $("pr-title").value.trim(), price = Number($("pr-price").value), stock = Number($("pr-stock").value);
   if(!title || !(price>0) || !(stock>=0) || !$("pr-desc").value.trim()){ err("prod-err","Title, description, price and stock are required."); return; }
+  if(!Number.isInteger(price)||!Number.isInteger(stock)){ err("prod-err","Price and stock must be whole numbers."); return; }
+  const oldCheck=Number($("pr-oldprice").value)||0;
+  if(oldCheck&&oldCheck<=price){ err("prod-err","Original price must be higher than selling price, or leave it empty."); return; }
   if(status==="pending" && !productImgs.length){ err("prod-err","Add at least one product image before submitting."); return; }
   const oldPrice = Number($("pr-oldprice").value)||0;
   const data = {
@@ -493,6 +622,7 @@ window.saveProduct = async status => {
     sellerId: me.uid, storeName: seller.storeName, storeSlug: seller.slug,
     status, rejectionReason: "", updatedAt: serverTimestamp()
   };
+  const saveBtns=document.querySelectorAll("#tab-products .btn"); saveBtns.forEach(b=>b.disabled=true);
   try {
     const id = $("pr-id").value;
     if(id) await updateDoc(doc(db,"products",id), data);
@@ -502,18 +632,24 @@ window.saveProduct = async status => {
     resetProductForm();
     const snap = await getDocs(query(collection(db,"products"), where("sellerId","==",me.uid)));
     myProducts = snap.docs.map(d=>({id:d.id,...d.data()}));
-    renderProducts(); renderStats();
+    renderProducts(); renderStats(); if(window.renderInventory)renderInventory(); if(window.ldToast)ldToast(status==="draft"?"Draft saved.":"Product submitted for approval.");
   } catch(e){ err("prod-err", e.message); }
+  finally { saveBtns.forEach(b=>b.disabled=false); }
 };
 function renderProducts(){
-  $("my-products").innerHTML = myProducts.length ? myProducts.map(p =>
-    '<div class="item"><img src="'+esc(p.img||p.image||(p.images||[])[0]||"")+'" alt="">' +
+  const q=(($("prod-search")||{}).value||"").toLowerCase(), f=($("prod-filter")||{}).value||"", sort=($("prod-sort")||{}).value||"new";
+  let list=myProducts.filter(p=>(!f||p.status===f)&&(!q||String(p.name||p.title||"").toLowerCase().includes(q)));
+  if(sort==="price-desc")list=[...list].sort((a,b)=>(b.price||0)-(a.price||0));
+  if(sort==="price-asc")list=[...list].sort((a,b)=>(a.price||0)-(b.price||0));
+  if(sort==="stock-asc")list=[...list].sort((a,b)=>(a.stock||0)-(b.stock||0));
+  $("my-products").innerHTML = list.length ? list.map(p =>
+    '<div class="item"><img src="'+esc(p.img||p.image||(p.images||[])[0]||"")+'" alt="" onerror="this.style.visibility=\'hidden\'">' +
     '<div class="grow"><div class="t">'+esc(p.name||p.title)+'</div>' +
     '<div class="mut">'+rs(p.price)+(p.oldPrice>p.price?' · <s>'+rs(p.oldPrice)+'</s>':"")+' · Stock '+esc(p.stock??0)+
     (p.status==="rejected"&&p.rejectionReason?'<br>Rejected: '+esc(p.rejectionReason):"")+'</div></div>' +
     '<span class="badge b-'+esc(p.status||"pending")+'">'+esc(p.status||"pending")+'</span>' +
     '<button class="btn ghost small" onclick="editProduct(\''+p.id+'\')">Edit</button></div>'
-  ).join("") : '<div class="empty">No products yet — add your first product above.</div>';
+  ).join("") : '<div class="empty">'+(myProducts.length?"No products match your search/filter.":"No products yet — add your first product above.")+'</div>';
 }
 
 function fillStore(){
@@ -535,17 +671,176 @@ window.saveStore = async () => {
       shippingPolicy: $("st-ship").value.trim(), returnPolicy: $("st-return").value.trim(),
       updatedAt: serverTimestamp()
     });
+    seller.storeName=$("st-name").value.trim()||seller.storeName; seller.category=$("st-cat").value;
+    seller.description=$("st-desc").value.trim(); seller.logo=$("st-logo-url").value; seller.cover=$("st-cover-url").value;
     $("store-ok").textContent = "Store profile saved."; $("store-ok").style.display="block";
-  } catch(e){ alert("Could not save: " + e.message); }
+    if(window.ldToast)ldToast("Store profile saved.");
+  } catch(e){ if(window.ldToast)ldToast("Could not save: "+e.message); else alert("Could not save: " + e.message); }
 };
 
 function renderNotes(notes){
   notes.sort((a,b)=>((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0));
   $("my-notes").innerHTML = notes.length ? notes.map(n =>
     '<div class="item"><div class="grow"><div class="t">'+esc(n.title||"Notification")+'</div>' +
-    '<div class="mut">'+esc(n.body||"")+'</div></div></div>').join("")
+    '<div class="mut">'+esc(n.body||"")+(n.createdAt&&n.createdAt.seconds?'<br>'+new Date(n.createdAt.seconds*1000).toLocaleString("en-PK"):"")+'</div></div></div>').join("")
     : '<div class="empty">No notifications yet.</div>';
 }
+
+/* ===== Premium analytics, inventory, filters, toast/confirm (2026-12-20) ===== */
+function ldToast(msg){ const t=$("ld-toast"); if(!t) return; t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),3200); }
+let ldConfirmResolve=null;
+function ldConfirm(title,text){ return new Promise(res=>{ ldConfirmResolve=res; $("ld-confirm-title").textContent=title; $("ld-confirm-text").textContent=text; $("ld-confirm").classList.remove("hidden"); }); }
+$("ld-confirm-no").addEventListener("click",()=>{ $("ld-confirm").classList.add("hidden"); if(ldConfirmResolve)ldConfirmResolve(false); });
+$("ld-confirm-yes").addEventListener("click",()=>{ $("ld-confirm").classList.add("hidden"); if(ldConfirmResolve)ldConfirmResolve(true); });
+window.ldToast=ldToast;
+
+function orderDate(o){
+  const c=o.createdAt;
+  if(!c) return null;
+  if(c.seconds) return new Date(c.seconds*1000);
+  if(typeof c.toDate==="function") return c.toDate();
+  const d=new Date(c); return isNaN(d)?null:d;
+}
+function revenueOrders(){ return myOrders.filter(o=>orderState(o)!=="cancelled"); }
+function periodRevenue(days, offsetDays){
+  const now=Date.now(), end=now-(offsetDays||0)*864e5, start=end-days*864e5;
+  return revenueOrders().reduce((s,o)=>{ const d=orderDate(o); return d&&d.getTime()>=start&&d.getTime()<end?s+ownTotal(o):s; },0);
+}
+function growthBadge(el, days){
+  if(!el) return;
+  if(!days){ el.textContent="All time"; el.className="ld-growth"; return; }
+  const cur=periodRevenue(days,0), prev=periodRevenue(days,days);
+  if(!prev){ el.textContent=cur?"New revenue this period":"No revenue yet"; el.className="ld-growth"+(cur?" up":""); return; }
+  const pct=Math.round((cur-prev)/prev*100);
+  el.textContent=(pct>=0?"▲ ":"▼ ")+Math.abs(pct)+"% vs previous "+days+" days";
+  el.className="ld-growth "+(pct>=0?"up":"down");
+}
+function bucketSeries(days, gran){
+  const now=new Date(); now.setHours(23,59,59,999);
+  const buckets=[];
+  if(gran==="monthly"){
+    const months=days===0?12:Math.max(2,Math.ceil(days/30));
+    for(let i=months-1;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+      buckets.push({label:d.toLocaleDateString("en-PK",{month:"short"}),start:d.getTime(),end:new Date(d.getFullYear(),d.getMonth()+1,1).getTime(),value:0,orders:0}); }
+  } else {
+    const step=gran==="weekly"?7:1, count=days===0?(gran==="weekly"?12:30):Math.ceil(days/step);
+    for(let i=count-1;i>=0;i--){ const end=now.getTime()-i*step*864e5, start=end-step*864e5+1;
+      const d=new Date(start);
+      buckets.push({label:gran==="weekly"?"Wk "+d.toLocaleDateString("en-PK",{day:"numeric",month:"short"}):d.toLocaleDateString("en-PK",{day:"numeric",month:"short"}),start,end,value:0,orders:0}); }
+  }
+  for(const o of revenueOrders()){ const d=orderDate(o); if(!d)continue; const t=d.getTime();
+    const b=buckets.find(x=>t>=x.start&&t<=x.end); if(b){ b.value+=ownTotal(o); b.orders++; } }
+  return buckets;
+}
+function drawBarChart(canvas, buckets){
+  if(!canvas) return;
+  const dpr=window.devicePixelRatio||1, w=canvas.clientWidth||canvas.parentElement.clientWidth-44, h=Number(canvas.getAttribute("height"))||220;
+  canvas.width=w*dpr; canvas.height=h*dpr; canvas.style.height=h+"px";
+  const ctx=canvas.getContext("2d"); ctx.scale(dpr,dpr); ctx.clearRect(0,0,w,h);
+  if(w<60)return; const max=Math.max(...buckets.map(b=>b.value),1), padL=54,padR=8,padT=18,padB=30;
+  const cw=w-padL-padR, ch=h-padT-padB, bw=cw/buckets.length;
+  ctx.strokeStyle="#e1edf4"; ctx.fillStyle="#5f7484"; ctx.font="11px system-ui";
+  for(let i=0;i<=3;i++){ const y=padT+ch-(ch*i/3); ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();
+    ctx.fillText(rs(max*i/3).replace("Rs ",""),padL,y-4); }
+  buckets.forEach((b,i)=>{
+    const bh=ch*(b.value/max), x=padL+i*bw+bw*0.18, y=padT+ch-bh, width=Math.max(3,bw*0.64);
+    const grad=ctx.createLinearGradient(0,y,0,y+bh); grad.addColorStop(0,"#54c2f2"); grad.addColorStop(1,"#087fb5");
+    ctx.fillStyle=b.value?grad:"#e8f2f8";
+    ctx.beginPath(); ctx.roundRect(x,b.value?y:padT+ch-3,width,b.value?bh:3,5); ctx.fill();
+    if(buckets.length<=14||i%Math.ceil(buckets.length/10)===0){
+      ctx.fillStyle="#5f7484"; ctx.textAlign="center";
+      ctx.fillText(b.label,x+width/2,h-10); ctx.textAlign="left";
+    }
+  });
+  canvas.onmousemove=e=>{
+    const r=canvas.getBoundingClientRect(), idx=Math.floor((e.clientX-r.left-padL)/bw);
+    const b=buckets[idx]; canvas.title=b?b.label+": "+rs(b.value)+" · "+b.orders+" orders":"";
+  };
+}
+function drawDonut(canvas, parts){
+  if(!canvas) return;
+  const dpr=window.devicePixelRatio||1, w=canvas.clientWidth||320, h=240;
+  canvas.width=w*dpr; canvas.height=h*dpr; canvas.style.height=h+"px";
+  const ctx=canvas.getContext("2d"); ctx.scale(dpr,dpr);
+  const total=parts.reduce((s,p)=>s+p.value,0), cx=w/2, cy=h/2, r=Math.min(w,h)/2-18;
+  if(!total){ ctx.strokeStyle="#e1edf4";ctx.lineWidth=26;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle="#5f7484";ctx.font="700 15px system-ui";ctx.textAlign="center";ctx.fillText("No orders yet",cx,cy+5); return; }
+  let a=-Math.PI/2;
+  for(const p of parts){ if(!p.value)continue; const sweep=Math.PI*2*p.value/total;
+    ctx.strokeStyle=p.color;ctx.lineWidth=26;ctx.beginPath();ctx.arc(cx,cy,r,a,a+sweep-0.02);ctx.stroke();a+=sweep; }
+  ctx.fillStyle="#101820";ctx.font="800 28px system-ui";ctx.textAlign="center";ctx.fillText(total,cx,cy+2);
+  ctx.fillStyle="#5f7484";ctx.font="12px system-ui";ctx.fillText("total orders",cx,cy+22);
+}
+window.renderAnalytics=function(){
+  const days=Number(($("an-range")||{}).value||30), gran=($("an-gran")||{}).value||"daily";
+  const inRange=o=>{ if(!days)return true; const d=orderDate(o); return d&&(Date.now()-d.getTime())<=days*864e5; };
+  const orders=myOrders.filter(inRange), rev=orders.filter(o=>orderState(o)!=="cancelled");
+  const revenue=rev.reduce((s,o)=>s+ownTotal(o),0);
+  const units=rev.reduce((s,o)=>s+ownItems(o).reduce((a,i)=>a+(Number(i.quantity)||1),0),0);
+  const counts={pending:0,processing:0,shipped:0,delivered:0,completed:0,cancelled:0};
+  orders.forEach(o=>{ const st=orderState(o); if(counts[st]!==undefined)counts[st]++; });
+  const low=myProducts.filter(p=>p.status==="approved"&&Number(p.stock)<=5).length;
+  const cards=[["Total revenue",rs(revenue)],["Total orders",orders.length],["Units sold",units],
+    ["Average order",rs(rev.length?revenue/rev.length:0)],["Pending orders",counts.pending],
+    ["Completed / delivered",counts.completed+counts.delivered],["Cancelled",counts.cancelled],
+    ["Total products",myProducts.length],["Low stock",low]];
+  $("an-stats").innerHTML=cards.map(c=>'<div class="stat"><b>'+esc(c[1])+'</b><span>'+esc(c[0])+'</span></div>').join("");
+  growthBadge($("an-growth"),days);
+  const buckets=bucketSeries(days,gran);
+  drawBarChart($("an-chart"),buckets);
+  $("an-chart-empty").classList.toggle("hidden",buckets.some(b=>b.value>0));
+  const parts=[["Pending",counts.pending,"#f59e0b"],["Processing",counts.processing,"#3BB4EC"],["Shipped",counts.shipped,"#087fb5"],
+    ["Delivered",counts.delivered,"#12b76a"],["Completed",counts.completed,"#0a7d4f"],["Cancelled",counts.cancelled,"#e11d48"]]
+    .map(p=>({label:p[0],value:p[1],color:p[2]}));
+  drawDonut($("an-donut"),parts);
+  $("an-legend").innerHTML=parts.map(p=>'<span><i style="background:'+p.color+'"></i>'+p.label+": <b>"+p.value+"</b></span>").join("");
+  if(days){
+    const cur=periodRevenue(days,0), prev=periodRevenue(days,days), max=Math.max(cur,prev,1);
+    $("an-compare").innerHTML=
+      '<div class="ld-compare-row"><span>Current '+days+' days</span><b>'+rs(cur)+'</b></div><div class="ld-bar"><i style="width:'+Math.round(cur/max*100)+'%"></i></div>'+
+      '<div class="ld-compare-row"><span>Previous '+days+' days</span><b>'+rs(prev)+'</b></div><div class="ld-bar"><i style="width:'+Math.round(prev/max*100)+'%"></i></div>';
+  } else $("an-compare").innerHTML='<div class="empty">Choose 7, 30 or 90 days to compare periods.</div>';
+  const byProduct={};
+  rev.forEach(o=>ownItems(o).forEach(i=>{ const k=i.name||i.title||"Product"; byProduct[k]=(byProduct[k]||0)+(Number(i.price)||0)*(Number(i.quantity)||1); }));
+  const top=Object.entries(byProduct).sort((a,b)=>b[1]-a[1]).slice(0,5), tmax=top.length?top[0][1]:1;
+  $("an-top").innerHTML=top.length?top.map(t=>'<div class="ld-compare-row"><span>'+esc(t[0])+'</span><b>'+rs(t[1])+'</b></div><div class="ld-bar"><i style="width:'+Math.round(t[1]/tmax*100)+'%"></i></div>').join("")
+    :'<div class="empty">No product sales in this period yet.</div>';
+};
+function renderOverviewChart(){
+  const buckets=bucketSeries(14,"daily");
+  drawBarChart($("ov-chart"),buckets);
+  const empty=$("ov-chart-empty"); if(empty)empty.classList.toggle("hidden",buckets.some(b=>b.value>0));
+  growthBadge($("ov-growth"),14);
+}
+window.renderInventory=function(){
+  const q=(($("inv-search")||{}).value||"").toLowerCase(), f=($("inv-filter")||{}).value||"";
+  let rows=myProducts.filter(p=>{
+    if(q&&!String(p.name||p.title||"").toLowerCase().includes(q))return false;
+    if(f==="low"&&!(Number(p.stock)<=5))return false;
+    if(f==="out"&&Number(p.stock)!==0)return false;
+    if(f==="approved"&&p.status!=="approved")return false;
+    return true;
+  });
+  $("inv-rows").innerHTML=rows.map(p=>'<tr><td><b>'+esc(p.name||p.title)+'</b><div class="mut">'+esc(p.sku||p.category||"")+'</div></td>'+
+    '<td><span class="badge b-'+esc(p.status||"pending")+'">'+esc(p.status||"pending")+'</span></td><td>'+rs(p.price)+'</td>'+
+    '<td><input class="ld-stock-input" type="number" min="0" step="1" value="'+esc(p.stock??0)+'" id="inv-stock-'+esc(p.id)+'" aria-label="Stock for '+esc(p.name||p.title)+'"></td>'+
+    '<td><button class="btn ghost small" onclick="saveStock(\''+p.id+'\')">Save</button></td></tr>').join("");
+  $("inv-empty").classList.toggle("hidden",rows.length>0);
+};
+window.saveStock=async id=>{
+  const input=$("inv-stock-"+id), val=Number(input&&input.value);
+  if(!Number.isInteger(val)||val<0){ ldToast("Stock must be a whole number, 0 or more."); return; }
+  if(!await ldConfirm("Update stock?","Set this product's stock to "+val+".")) return;
+  try{
+    await updateDoc(doc(db,"products",id),{stock:val,updatedAt:serverTimestamp()});
+    const p=myProducts.find(x=>x.id===id); if(p)p.stock=val;
+    renderStats(); renderProducts(); renderInventory(); ldToast("Stock updated.");
+  }catch(e){ ldToast("Could not update stock: "+e.message); }
+};
+window.loadDashboard=loadDashboard;
+window.renderProducts=renderProducts;
+window.renderOrders=renderOrders;
+
 </script>
 </body>
 </html>
