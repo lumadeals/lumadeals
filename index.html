@@ -5294,9 +5294,9 @@
       addRow('Capacity', find(/[0-9]+(?:\.[0-9]+)?\s*(?:ml|litre|liter|L)\b/i));
       addRow('Pack', find(/[0-9]+\s*(?:pcs|pieces|pairs|pair)\b/i));
       /* Explicit key: value pairs stored in specs. */
-      String(specsText).split(/\r?\n|;/).forEach(function (part) {
+      String(specsText + '\n' + desc).split(/\r?\n|;/).forEach(function (part) {
         var m = part.match(/^\s*([A-Za-z][A-Za-z /-]{1,28})\s*:\s*(.+)$/);
-        if (m) addRow(m[1].trim().replace(/\b\w/g, function (c) { return c.toUpperCase(); }), m[2]);
+        if (m && m[2].trim().length <= 80 && !/^(https?|note|warning)$/i.test(m[1].trim())) addRow(m[1].trim().replace(/\b\w/g, function (c) { return c.toUpperCase(); }), m[2]);
       });
       var specsSection = document.getElementById('ld-pdp-specs-section');
       var specsBody = document.getElementById('ld-pdp-specs-body');
