@@ -572,6 +572,7 @@ Logout
     <button type="button" data-admin-view="seller-products"><span>Seller Products</span><b>›</b></button>
     <button type="button" data-admin-view="markaz"><span>Markaz Product Importer</span><b>›</b></button>
     <button type="button" data-admin-view="seller-apps"><span>Seller Applications</span><b>›</b></button>
+    <button type="button" data-admin-view="waitlist"><span>Seller Waitlist</span><b>›</b></button>
     <button type="button" data-admin-view="pending"><span>Pending Products</span><b>›</b></button>
     <button type="button" data-admin-view="edit"><span>Edit Product</span><b>›</b></button>
     <button type="button" data-admin-view="delete" class="is-danger"><span>Delete Products</span><b>›</b></button>
@@ -1223,6 +1224,23 @@ class="status">
   </div>
 
 </div>
+
+<section id="wl-section" class="card" style="display:none;margin-bottom:18px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+    <div><h2 style="margin:0">Seller Waitlist</h2><p class="help" style="margin:6px 0 0">People who joined the waitlist from “Be a Seller”.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn" id="wl-refresh">Refresh</button>
+      <button type="button" class="btn" id="wl-export">Export CSV</button>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0">
+    <div style="border:1px solid #dcebf4;border-radius:16px;padding:16px;background:#f7fcff"><b id="wl-total" style="font-size:28px;display:block">–</b><span class="help">Total on waitlist</span></div>
+    <div style="border:1px solid #dcebf4;border-radius:16px;padding:16px;background:#f7fcff"><b id="wl-today" style="font-size:28px;display:block">–</b><span class="help">Joined today</span></div>
+    <div style="border:1px solid #dcebf4;border-radius:16px;padding:16px;background:#f7fcff"><b id="wl-week" style="font-size:28px;display:block">–</b><span class="help">Joined last 7 days</span></div>
+  </div>
+  <input id="wl-search" type="search" placeholder="Search name, phone or city…" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #dcebf4;border-radius:12px;font:inherit;margin-bottom:14px">
+  <div id="wl-list"><p class="help">Loading…</p></div>
+</section>
 </main>
 
 </div>
@@ -4550,6 +4568,48 @@ $("sp-closeBtn").onclick=()=>{$("sp-section").style.display="none";};
 body.ld-admin-menu-open{overflow:hidden}
 @media(max-width:640px){#ld-admin-menu-btn{width:40px;height:40px;padding:10px}}
 </style>
+
+<script type="module" id="ld-waitlist-js">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+const wlDb=getFirestore(getApp());
+let wlRows=[];
+const escW=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function wlDate(r){const c=r.createdAt;if(!c)return null;if(c.seconds)return new Date(c.seconds*1000);const d=new Date(c);return isNaN(d)?null:d;}
+function renderWaitlist(){
+  const q=(document.getElementById('wl-search').value||'').toLowerCase();
+  const rows=wlRows.filter(r=>!q||[r.name,r.phone,r.city].join(' ').toLowerCase().includes(q));
+  const now=new Date(), startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  document.getElementById('wl-total').textContent=wlRows.length;
+  document.getElementById('wl-today').textContent=wlRows.filter(r=>{const d=wlDate(r);return d&&d.getTime()>=startToday;}).length;
+  document.getElementById('wl-week').textContent=wlRows.filter(r=>{const d=wlDate(r);return d&&(Date.now()-d.getTime())<=7*864e5;}).length;
+  document.getElementById('wl-list').innerHTML=rows.length?
+    '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:560px"><tr><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">#</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">Name</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">WhatsApp</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">City</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">Joined</th></tr>'+
+    rows.map((r,i)=>{const d=wlDate(r);return '<tr><td style="padding:10px 8px;border-bottom:1px solid #edf3f7">'+(i+1)+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7"><b>'+escW(r.name)+'</b></td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7">'+escW(r.phone)+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7">'+escW(r.city||'—')+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7">'+(d?d.toLocaleString('en-PK'):'—')+'</td></tr>';}).join('')+'</table></div>'
+    :'<p class="help">'+(wlRows.length?'No waitlist entries match your search.':'No one has joined the waitlist yet.')+'</p>';
+}
+window.ldLoadWaitlist=async function(){
+  const list=document.getElementById('wl-list');
+  list.innerHTML='<p class="help">Loading…</p>';
+  try{
+    const snap=await getDocs(collection(wlDb,'sellerWaitlist'));
+    wlRows=snap.docs.map(d=>({id:d.id,...d.data()}))
+      .sort((a,b)=>((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0));
+    renderWaitlist();
+  }catch(e){
+    list.innerHTML='<p class="help" style="color:#c0392b">Could not load the waitlist: '+escW(e.message)+'<br>If this says permission denied, publish the sellerWaitlist Firestore rule first.</p>';
+  }
+};
+document.getElementById('wl-refresh').addEventListener('click',()=>window.ldLoadWaitlist());
+document.getElementById('wl-search').addEventListener('input',renderWaitlist);
+document.getElementById('wl-export').addEventListener('click',()=>{
+  const csv=['Name,WhatsApp,City,Joined',...wlRows.map(r=>{const d=wlDate(r);
+    return [r.name,r.phone,r.city||'',d?d.toISOString():''].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',');})].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='seller-waitlist.csv'; a.click(); URL.revokeObjectURL(a.href);
+});
+</script>
 <script id="ld-admin-menu-js">
 (function(){
   var btn=document.getElementById('ld-admin-menu-btn');
@@ -4565,7 +4625,7 @@ body.ld-admin-menu-open{overflow:hidden}
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
 
   function blocks(){
-    var list=[document.getElementById('ld-admin-add-title'),document.getElementById('sp-section'),document.getElementById('sa-section'),document.getElementById('bulkProductsSection'),document.getElementById('mk-section'),document.getElementById('del-section'),document.getElementById('pp-section'),document.getElementById('productForm'),document.getElementById('ordersManagementCard')];
+    var list=[document.getElementById('ld-admin-add-title'),document.getElementById('wl-section'),document.getElementById('sp-section'),document.getElementById('sa-section'),document.getElementById('bulkProductsSection'),document.getElementById('mk-section'),document.getElementById('del-section'),document.getElementById('pp-section'),document.getElementById('productForm'),document.getElementById('ordersManagementCard')];
     document.querySelectorAll('.ld-admin-toggle-card').forEach(function(el){list.push(el);});
     return list.filter(Boolean);
   }
@@ -4580,6 +4640,7 @@ body.ld-admin-menu-open{overflow:hidden}
     else if(view==='seller-products'){clickIf('sp-toggleBtn');hideAll();var sp=document.getElementById('sp-section');show(sp);if(sp)sp.style.display='block';}
     else if(view==='markaz'){clickIf('mk-toggleBtn');hideAll();var mk=document.getElementById('mk-section');show(mk);if(mk)mk.style.display='block';}
     else if(view==='seller-apps'){clickIf('sa-toggleBtn');hideAll();var sa=document.getElementById('sa-section');show(sa);if(sa)sa.style.display='block';}
+    else if(view==='waitlist'){var wl=document.getElementById('wl-section');show(wl);if(wl)wl.style.display='block';if(window.ldLoadWaitlist)window.ldLoadWaitlist();}
     else if(view==='pending'){clickIf('pp-toggleBtn');hideAll();var pp=document.getElementById('pp-section');show(pp);if(pp)pp.style.display='block';}
     else if(view==='edit'){clickIf('mk-toggleBtn');hideAll();var mk2=document.getElementById('mk-section');show(mk2);if(mk2)mk2.style.display='block';}
     else if(view==='delete'){show(document.getElementById('del-section'));}
