@@ -533,7 +533,7 @@ class="status">
 <div id="adminPage" class="hidden">
 
 <header class="top">
-
+<button type="button" id="ld-admin-menu-btn" aria-label="Open admin menu" aria-expanded="false"><span></span><span></span><span></span></button>
 <div class="brand">
 
 <img src="https://raw.githubusercontent.com/lumadeals/lumadeals/93a4a129ff1375fd1fb644dabdbc24853183434c/images/assets/favicon.png" alt="Luma Deals" class="brandmark-img">
@@ -559,10 +559,29 @@ Logout
 
 </header>
 
+<div id="ld-admin-menu-overlay"></div>
+<aside id="ld-admin-drawer" aria-label="Admin menu">
+  <div class="ld-admin-drawer-head">
+    <div><strong>Luma Deals</strong><small>Admin Menu</small></div>
+    <button type="button" id="ld-admin-menu-close" aria-label="Close admin menu">×</button>
+  </div>
+  <nav class="ld-admin-nav">
+    <button type="button" data-admin-view="orders" class="is-active"><span>Order Management</span><b>›</b></button>
+    <button type="button" data-admin-view="add"><span>Add New Product</span><b>›</b></button>
+    <button type="button" data-admin-view="bulk"><span>Add Multiple Products</span><b>›</b></button>
+    <button type="button" data-admin-view="seller-products"><span>Seller Products</span><b>›</b></button>
+    <button type="button" data-admin-view="markaz"><span>Markaz Product Importer</span><b>›</b></button>
+    <button type="button" data-admin-view="seller-apps"><span>Seller Applications</span><b>›</b></button>
+    <button type="button" data-admin-view="pending"><span>Pending Products</span><b>›</b></button>
+    <button type="button" data-admin-view="edit"><span>Edit Product</span><b>›</b></button>
+    <button type="button" data-admin-view="delete" class="is-danger"><span>Delete Products</span><b>›</b></button>
+  </nav>
+  <p class="ld-admin-drawer-note">Order Management stays on the front page. Everything else lives here.</p>
+</aside>
 
 <main class="container">
 
-<div class="title">
+<div class="title" id="ld-admin-add-title">
 
 <h2>Add New Product</h2>
 
@@ -573,7 +592,7 @@ Create a professional product with pricing, discount, reviews and Cloudinary ima
 </div>
 
 
-<div class="card" style="margin-bottom:18px">
+<div class="card ld-admin-toggle-card" style="margin-bottom:18px">
   <div class="ct"> Add multiple products</div>
   <p class="help">Enter details and upload images for up to 10 different products at once, then save them. The existing single-product form is also available.</p>
   <button type="button" class="btn" id="toggleBulkBtn" style="margin-top:10px"> Open Bulk Add (up to 10 products)</button>
@@ -581,7 +600,7 @@ Create a professional product with pricing, discount, reviews and Cloudinary ima
 
 
 <!-- MARKETPLACE: Seller Products approval (separate) -->
-<div class="card" style="margin-bottom:18px">
+<div class="card ld-admin-toggle-card" style="margin-bottom:18px">
   <div class="ct">Seller Products</div>
   <p class="help">Products submitted by marketplace sellers, separate from Markaz imports. Approve to publish on the seller store and Luma Deals.</p>
   <button type="button" class="btn" id="sp-toggleBtn" style="margin-top:10px">Open Seller Products</button>
@@ -597,7 +616,7 @@ Create a professional product with pricing, discount, reviews and Cloudinary ima
 </section>
 
 <!-- PART 1: toggle card -->
-<div class="card" style="margin-bottom:18px">
+<div class="card ld-admin-toggle-card" style="margin-bottom:18px">
   <div class="ct"> Markaz Product Importer</div>
   <p class="help">Import products from Markaz for review. Everything you import stays pending until you approve it — nothing appears on the public website before approval.</p>
   <button type="button" class="btn" id="mk-toggleBtn" style="margin-top:10px"> Open Markaz Product Importer</button>
@@ -605,7 +624,7 @@ Create a professional product with pricing, discount, reviews and Cloudinary ima
 
 
 <!-- MARKETPLACE: Seller Applications -->
-<div class="card" style="margin-bottom:18px">
+<div class="card ld-admin-toggle-card" style="margin-bottom:18px">
   <div class="ct">Seller Applications</div>
   <p class="help">Review marketplace sellers: approve, reject, suspend, verify, feature on the homepage and set commission. Sellers are notified in their Seller Center.</p>
   <p class="help"><b><span id="sa-count">–</span> sellers</b></p>
@@ -622,7 +641,7 @@ Create a professional product with pricing, discount, reviews and Cloudinary ima
 </section>
 
 <!-- PART 1: toggle card -->
-<div class="card" style="margin-bottom:18px">
+<div class="card ld-admin-toggle-card" style="margin-bottom:18px">
   <div class="ct">Pending Products</div>
   <p class="help">Review each imported product and approve or reject it. Only approved products appear on the public website.</p>
   <p class="help"><b><span id="pp-toggleCount">–</span> products pending approval</b></p>
@@ -686,7 +705,7 @@ Create a professional product with pricing, discount, reviews and Cloudinary ima
     <button type="button" class="btn" id="pp-openPendingBtn" style="margin-top:10px">Open Pending Products</button>
   </div>
 
-  <div class="card">
+  <div class="card" id="ld-edit-product-card">
     <div class="ct">Edit Product (All Products)</div>
     <p class="help">Edit ANY product — live, pending or rejected. Enter product ID, load it, change name, prices, stock, category, description, status or badges, then save. Discount recomputes automatically.</p>
     <div class="field"><label>Product ID</label><input id="lp-docId" type="text" inputmode="numeric" placeholder="e.g. 105"></div>
@@ -4509,5 +4528,81 @@ $("sp-toggleBtn").onclick=()=>{$("sp-section").style.display="block";$("sp-secti
 $("sp-refreshBtn").onclick=loadSP;
 $("sp-closeBtn").onclick=()=>{$("sp-section").style.display="none";};
 </script>
+
+<style id="ld-admin-menu-css">
+#ld-admin-menu-btn{display:flex;flex-direction:column;justify-content:center;gap:5px;width:44px;height:44px;padding:11px;border:1px solid #d8e8f2;border-radius:13px;background:#fff;cursor:pointer;box-shadow:0 6px 18px rgba(15,60,90,.08);flex:0 0 auto}
+#ld-admin-menu-btn span{display:block;height:2.5px;border-radius:3px;background:#12384f}
+#ld-admin-menu-overlay{position:fixed;inset:0;z-index:9998;background:rgba(8,25,38,.55);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s ease}
+#ld-admin-menu-overlay.open{opacity:1;pointer-events:auto}
+#ld-admin-drawer{position:fixed;top:0;left:0;bottom:0;z-index:9999;width:min(320px,86vw);padding:22px 18px;background:linear-gradient(180deg,#0a2236,#0d3550 58%,#0f4d78);color:#fff;box-shadow:24px 0 60px rgba(5,30,50,.35);transform:translateX(-105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);overflow-y:auto}
+#ld-admin-drawer.open{transform:none}
+.ld-admin-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 4px 18px;border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:16px}
+.ld-admin-drawer-head strong{display:block;font-size:21px;letter-spacing:-.3px}
+.ld-admin-drawer-head small{display:block;margin-top:3px;color:#9fd8f5;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}
+#ld-admin-menu-close{width:38px;height:38px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font-size:22px;cursor:pointer}
+.ld-admin-nav{display:flex;flex-direction:column;gap:8px}
+.ld-admin-nav button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:15px 16px;border:1px solid rgba(255,255,255,.1);border-radius:15px;background:rgba(255,255,255,.07);color:#eef7fc;font:inherit;font-size:15px;font-weight:750;text-align:left;cursor:pointer;transition:background .2s ease,transform .2s ease}
+.ld-admin-nav button:hover{background:rgba(255,255,255,.14);transform:translateX(3px)}
+.ld-admin-nav button.is-active{background:linear-gradient(135deg,#3BB4EC,#087fb5);border-color:transparent;box-shadow:0 12px 26px rgba(59,180,236,.28)}
+.ld-admin-nav button.is-danger{color:#ffd7d2}
+.ld-admin-nav b{font-size:20px;opacity:.75}
+.ld-admin-drawer-note{margin:18px 4px 0;color:rgba(255,255,255,.68);font-size:12.5px;line-height:1.6}
+body.ld-admin-menu-open{overflow:hidden}
+@media(max-width:640px){#ld-admin-menu-btn{width:40px;height:40px;padding:10px}}
+</style>
+<script id="ld-admin-menu-js">
+(function(){
+  var btn=document.getElementById('ld-admin-menu-btn');
+  var drawer=document.getElementById('ld-admin-drawer');
+  var overlay=document.getElementById('ld-admin-menu-overlay');
+  var closeBtn=document.getElementById('ld-admin-menu-close');
+  if(!btn||!drawer||!overlay) return;
+  function openMenu(){drawer.classList.add('open');overlay.classList.add('open');document.body.classList.add('ld-admin-menu-open');btn.setAttribute('aria-expanded','true');}
+  function closeMenu(){drawer.classList.remove('open');overlay.classList.remove('open');document.body.classList.remove('ld-admin-menu-open');btn.setAttribute('aria-expanded','false');}
+  btn.addEventListener('click',openMenu);
+  overlay.addEventListener('click',closeMenu);
+  if(closeBtn) closeBtn.addEventListener('click',closeMenu);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
+
+  function blocks(){
+    var list=[document.getElementById('ld-admin-add-title'),document.getElementById('sp-section'),document.getElementById('sa-section'),document.getElementById('bulkProductsSection'),document.getElementById('mk-section'),document.getElementById('del-section'),document.getElementById('pp-section'),document.getElementById('productForm'),document.getElementById('ordersManagementCard')];
+    document.querySelectorAll('.ld-admin-toggle-card').forEach(function(el){list.push(el);});
+    return list.filter(Boolean);
+  }
+  function hideAll(){blocks().forEach(function(el){el.style.setProperty('display','none','important');});}
+  function show(el){if(el)el.style.removeProperty('display');}
+  function clickIf(id){var el=document.getElementById(id);if(el)el.click();}
+  window.ldShowAdminView=function(view){
+    hideAll();
+    if(view==='orders'){show(document.getElementById('ordersManagementCard'));}
+    else if(view==='add'){show(document.getElementById('ld-admin-add-title'));show(document.getElementById('productForm'));}
+    else if(view==='bulk'){clickIf('toggleBulkBtn');hideAll();show(document.getElementById('bulkProductsSection'));}
+    else if(view==='seller-products'){clickIf('sp-toggleBtn');hideAll();var sp=document.getElementById('sp-section');show(sp);if(sp)sp.style.display='block';}
+    else if(view==='markaz'){clickIf('mk-toggleBtn');hideAll();var mk=document.getElementById('mk-section');show(mk);if(mk)mk.style.display='block';}
+    else if(view==='seller-apps'){clickIf('sa-toggleBtn');hideAll();var sa=document.getElementById('sa-section');show(sa);if(sa)sa.style.display='block';}
+    else if(view==='pending'){clickIf('pp-toggleBtn');hideAll();var pp=document.getElementById('pp-section');show(pp);if(pp)pp.style.display='block';}
+    else if(view==='edit'){clickIf('mk-toggleBtn');hideAll();var mk2=document.getElementById('mk-section');show(mk2);if(mk2)mk2.style.display='block';}
+    else if(view==='delete'){show(document.getElementById('del-section'));}
+    document.querySelectorAll('[data-admin-view]').forEach(function(b){b.classList.toggle('is-active',b.getAttribute('data-admin-view')===view);});
+    closeMenu();
+    if(view==='edit'){var card=document.getElementById('ld-edit-product-card');if(card)setTimeout(function(){card.scrollIntoView({behavior:'smooth',block:'start'});},60);}
+    else window.scrollTo({top:0,behavior:'smooth'});
+  };
+  document.querySelectorAll('[data-admin-view]').forEach(function(b){
+    b.addEventListener('click',function(){window.ldShowAdminView(b.getAttribute('data-admin-view'));});
+  });
+  ['closeBulkProductsBtn','sp-closeBtn','mk-closeBtn','sa-closeBtn','pp-closeBtn'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.addEventListener('click',function(){setTimeout(function(){window.ldShowAdminView('orders');},0);});
+  });
+  /* Orders card sits inside the product form in the DOM; move it out so hiding the form does not hide orders. */
+  var ordersCard=document.getElementById('ordersManagementCard');
+  var mainEl=document.querySelector('main.container');
+  if(ordersCard&&mainEl)mainEl.appendChild(ordersCard);
+  /* Front page: Order Management only. */
+  window.ldShowAdminView('orders');
+})();
+</script>
+
 </body>
 </html>
