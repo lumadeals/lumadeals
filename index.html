@@ -15942,6 +15942,11 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
 .ld-pdp-feature-icon svg{width:23px;height:23px;fill:none;stroke:#087fb5;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ld-pdp-feature p{margin:2px 0 0;color:#334b5c;font-size:14.5px;line-height:1.55;font-weight:650}
 .ld-pdp-content-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:20px;align-items:start}
+/* Legacy detail grid-areas (description/reviews) must not place the new panels */
+.ld-pdp-content-grid>*{grid-area:auto!important;grid-column:auto!important;grid-row:auto!important;min-width:0;width:100%}
+#ld-detail-main .ld-detail-reviews-panel{grid-area:auto!important}
+.ld-pdp-specs{table-layout:fixed}
+.ld-pdp-specs td{overflow-wrap:break-word;word-break:normal}
 .ld-pdp-content-grid .ld-pdp-section{margin-top:20px}
 .ld-pdp-description{color:#465d6d;font-size:15.5px;line-height:1.85}
 .ld-pdp-description p{margin:0 0 14px}
