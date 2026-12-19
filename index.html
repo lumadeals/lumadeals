@@ -15857,6 +15857,15 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
 #ld-coming-soon .ld-cs-urdu{font-size:15px;color:#33566b}
 #ld-coming-soon .ld-cs-btn{margin-top:20px;display:inline-block;background:linear-gradient(180deg,#54c2f2,#3BB4EC);color:#fff;border:0;border-radius:999px;padding:14px 38px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 10px 24px rgba(59,180,236,.4)}
 #ld-coming-soon .ld-cs-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:0;background:#f1f7fb;color:#33566b;font-size:17px;cursor:pointer;line-height:1}
+#ld-coming-soon .ld-wl-form{display:none;text-align:left;margin-top:18px}
+#ld-coming-soon .ld-wl-form label{display:block;font-size:12.5px;font-weight:800;color:#33566b;margin:12px 0 6px}
+#ld-coming-soon .ld-wl-form input{width:100%;box-sizing:border-box;padding:13px 14px;border:1.5px solid #dcebf4;border-radius:13px;font:inherit;font-size:14px;background:#fbfdff}
+#ld-coming-soon .ld-wl-form input:focus{outline:none;border-color:#3BB4EC;box-shadow:0 0 0 4px rgba(59,180,236,.15)}
+#ld-coming-soon .ld-wl-join{width:100%;margin-top:18px;background:linear-gradient(135deg,#3BB4EC,#087fb5);color:#fff;border:0;border-radius:999px;padding:15px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 12px 26px rgba(59,180,236,.35)}
+#ld-coming-soon .ld-wl-join:disabled{opacity:.6}
+#ld-coming-soon .ld-wl-err{display:none;margin-top:12px;background:#fbe9e7;color:#c0392b;border-radius:11px;padding:11px 13px;font-size:13px}
+#ld-coming-soon .ld-wl-done{display:none;margin-top:18px}
+#ld-coming-soon .ld-wl-check{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:#e3f4ec;color:#0a7d4f;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900}
 </style>
 <div id="ld-coming-soon" role="dialog" aria-modal="true" aria-label="Coming Soon">
   <div class="ld-cs-card">
@@ -15865,7 +15874,21 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
     <div class="ld-cs-badge">Luma Deals Marketplace</div>
     <h2 id="ld-cs-title">Coming Soon</h2>
     <p id="ld-cs-text">Our marketplace is almost ready. Verified sellers from across Pakistan will soon open their stores on Luma Deals.</p>
-    <p class="ld-cs-urdu">جلد آ رہا ہے — انتظار فرمائیں</p>
+    <p class="ld-cs-urdu" id="ld-cs-urdu">جلد آ رہا ہے — انتظار فرمائیں</p>
+    <form class="ld-wl-form" id="ld-wl-form">
+      <label for="ld-wl-name">Your name *</label>
+      <input id="ld-wl-name" autocomplete="name" placeholder="e.g. Ahmed Khan">
+      <label for="ld-wl-phone">WhatsApp number *</label>
+      <input id="ld-wl-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 0300 1234567">
+      <label for="ld-wl-city">Your city</label>
+      <input id="ld-wl-city" autocomplete="address-level2" placeholder="e.g. Lahore">
+      <div class="ld-wl-err" id="ld-wl-err"></div>
+      <button type="submit" class="ld-wl-join" id="ld-wl-join">Join the Waitlist</button>
+    </form>
+    <div class="ld-wl-done" id="ld-wl-done">
+      <div class="ld-wl-check">✓</div>
+      <p><strong>You're on the waitlist!</strong><br>We'll message you on WhatsApp as soon as seller registration opens in your region.</p>
+    </div>
     <button class="ld-cs-btn" id="ld-cs-ok">Got it</button>
   </div>
 </div>
@@ -15873,12 +15896,51 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
 (function(){
   var box=document.getElementById('ld-coming-soon');
   function open(kind){
-    document.getElementById('ld-cs-title').textContent = kind==='seller' ? 'Seller Center Coming Soon' : 'Our Sellers Coming Soon';
-    document.getElementById('ld-cs-text').textContent = kind==='seller'
-      ? 'Soon you will be able to open your own store on Luma Deals Marketplace and sell to customers across Pakistan. Stay tuned!'
+    var isSeller = kind==='seller';
+    document.getElementById('ld-cs-title').textContent = isSeller ? 'Not available in your region yet' : 'Our Sellers Coming Soon';
+    document.getElementById('ld-cs-text').textContent = isSeller
+      ? 'Seller registration on Luma Deals Marketplace is not open in your region just yet — but it is coming very soon. Join the waitlist and be among the first sellers when we launch.'
       : 'Our marketplace is almost ready. Verified sellers from across Pakistan will soon open their stores on Luma Deals.';
+    document.getElementById('ld-cs-urdu').textContent = isSeller
+      ? 'آپ کے علاقے میں ابھی دستیاب نہیں — ویٹ لسٹ میں شامل ہوں، ہم سب سے پہلے آپ کو بتائیں گے'
+      : 'جلد آ رہا ہے — انتظار فرمائیں';
+    document.getElementById('ld-wl-form').style.display = isSeller ? 'block' : 'none';
+    document.getElementById('ld-wl-done').style.display = 'none';
+    document.getElementById('ld-cs-ok').style.display = isSeller ? 'none' : 'inline-block';
     box.classList.add('open');
   }
+  document.getElementById('ld-wl-form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var name=document.getElementById('ld-wl-name').value.trim();
+    var phone=document.getElementById('ld-wl-phone').value.trim();
+    var city=document.getElementById('ld-wl-city').value.trim();
+    var err=document.getElementById('ld-wl-err'), btn=document.getElementById('ld-wl-join');
+    function fail(m){ err.textContent=m; err.style.display='block'; }
+    err.style.display='none';
+    if(!name){ fail('Please enter your name.'); return; }
+    if(phone.replace(/[^0-9]/g,'').length<10){ fail('Please enter a valid WhatsApp number.'); return; }
+    if(localStorage.getItem('ldWaitlistPhone')===phone.replace(/[^0-9]/g,'')){
+      document.getElementById('ld-wl-form').style.display='none';
+      document.getElementById('ld-wl-done').style.display='block';
+      document.getElementById('ld-cs-ok').style.display='inline-block';
+      return;
+    }
+    btn.disabled=true; btn.textContent='Joining…';
+    try{
+      var fs=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+      var db=fs.getFirestore(window.firebaseApp);
+      await fs.addDoc(fs.collection(db,'sellerWaitlist'),{
+        name:name, phone:phone, city:city, source:'be-a-seller', status:'waiting',
+        createdAt:fs.serverTimestamp()
+      });
+      localStorage.setItem('ldWaitlistPhone',phone.replace(/[^0-9]/g,''));
+      document.getElementById('ld-wl-form').style.display='none';
+      document.getElementById('ld-wl-done').style.display='block';
+      document.getElementById('ld-cs-ok').style.display='inline-block';
+    }catch(ex){
+      fail('Could not join right now. Please try again in a moment.');
+    }finally{ btn.disabled=false; btn.textContent='Join the Waitlist'; }
+  });
   function close(){ box.classList.remove('open'); }
   document.getElementById('ld-cs-close').addEventListener('click',close);
   document.getElementById('ld-cs-ok').addEventListener('click',close);
