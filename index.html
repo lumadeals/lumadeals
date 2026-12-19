@@ -3207,85 +3207,106 @@
       <p style="color:#595959; margin-top:10px;">Sorry, this product is no longer available or the link is incorrect.</p>
       <p style="margin-top:15px;"><a href="/?page=shop" onclick="showPage('shop');return false;" style="color:#3BB4EC;">← Back to Shop</a></p>
     </div>
-    <div class="info-page" style="max-width:600px;">
-      <button onclick="showPage('shop')"
-        style="background:none; border:none; color:#3BB4EC; cursor:pointer; font-size:14px; margin-bottom:15px;">← Back
-        to Shop</button>
+    <div id="ld-detail-main" class="info-page ld-pdp">
+      <button class="ld-pdp-back" onclick="showPage('shop')">← Back to Shop</button>
 
-      <div id="detail-image-container" class="ld-detail-stage">
-        <span class="ld-detail-stage-glow" aria-hidden="true"></span>
-        <button type="button" class="ld-detail-stage-arrow is-prev" aria-label="Previous image" onclick="ldDetailGalleryStep(-1)">‹</button>
-        <img id="detail-img" src="" alt="Product photo" onclick="ldOpenProductViewer()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ldOpenProductViewer();}">
-        <button type="button" class="ld-detail-stage-arrow is-next" aria-label="Next image" onclick="ldDetailGalleryStep(1)">›</button>
-        <button type="button" class="ld-detail-zoom" aria-label="Enlarge product image" onclick="ldOpenProductViewer()">⌕ <span>View</span></button>
-        <span id="detail-image-count" class="ld-detail-image-count"></span>
-      </div>
-      <div id="detail-thumbnails" style="display:flex; gap:8px; margin-top:10px; overflow-x:auto; padding-bottom:5px;">
-      </div>
-      <div id="detail-video-wrap" style="margin-top:15px; display:none;">
-        <video id="detail-video" controls style="width:100%; border-radius:10px;"></video>
+      <div class="ld-pdp-hero">
+        <div class="ld-pdp-gallery">
+          <div id="detail-image-container" class="ld-detail-stage">
+            <span class="ld-detail-stage-glow" aria-hidden="true"></span>
+            <button type="button" class="ld-detail-stage-arrow is-prev" aria-label="Previous image" onclick="ldDetailGalleryStep(-1)">‹</button>
+            <img id="detail-img" src="" alt="Product photo" onclick="ldOpenProductViewer()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ldOpenProductViewer();}">
+            <button type="button" class="ld-detail-stage-arrow is-next" aria-label="Next image" onclick="ldDetailGalleryStep(1)">›</button>
+            <button type="button" class="ld-detail-zoom" aria-label="Enlarge product image" onclick="ldOpenProductViewer()">⌕ <span>View</span></button>
+            <span id="detail-image-count" class="ld-detail-image-count"></span>
+          </div>
+          <div id="detail-thumbnails" style="display:flex; gap:8px; margin-top:10px; overflow-x:auto; padding-bottom:5px;"></div>
+          <div id="detail-video-wrap" style="margin-top:15px; display:none;">
+            <video id="detail-video" controls style="width:100%; border-radius:10px;"></video>
+          </div>
+        </div>
+
+        <div class="ld-pdp-buy">
+          <div class="ld-pdp-eyebrow-row">
+            <span id="ld-pdp-category" class="ld-pdp-eyebrow"></span>
+            <span id="ld-pdp-verified" class="ld-pdp-verified" style="display:none;">✓ Verified by Luma Deals</span>
+          </div>
+          <h2 id="detail-name"></h2>
+          <div id="ld-sellers-soldby" style="display:none;"></div>
+          <div id="detail-rating" class="rating"></div>
+          <p id="ld-pdp-intro" class="ld-pdp-intro"></p>
+
+          <div class="ld-pdp-price-card">
+            <div class="ld-detail-price-row">
+              <span class="price" id="detail-price"></span>
+              <span class="old-price" id="detail-oldprice"></span>
+              <span class="discount" id="detail-discount"></span>
+            </div>
+            <div id="ld-pdp-stock" class="ld-pdp-stock"></div>
+          </div>
+
+          <div class="ld-pdp-actions">
+            <div class="quantity-wrapper">
+              <span class="qty-text" data-translate="quantity">Quantity:</span>
+              <div class="qty-selector">
+                <button class="qty-btn" onclick="decreaseQty()" aria-label="Decrease quantity">−</button>
+                <input type="text" id="qty-input" value="0" readonly aria-label="Quantity">
+                <button class="qty-btn" onclick="increaseQty()" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+            <button class="add-cart-btn" id="detail-addcart-btn" data-translate="addToCart">Add to Cart</button>
+          </div>
+
+          <div class="ld-pdp-trust" aria-label="Shopping benefits">
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h13v8H3zM16 10h3l2 3v2h-5z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><span><strong>Nationwide Delivery</strong><small>Across Pakistan</small></span></div>
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg><span><strong>Cash on Delivery</strong><small>Pay when it arrives</small></span></div>
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 1 1-1 6"/><path d="M3 4v5h5"/></svg><span><strong>Easy Returns</strong><small>Simple return process</small></span></div>
+          </div>
+        </div>
       </div>
 
-      <h2 id="detail-name" style="margin-top:15px;"></h2>
-      <div id="ld-sellers-soldby" style="display:none;font-size:13px;color:#5b7a8c;margin-top:4px"></div>
-      <div id="detail-rating" class="rating"></div>
-      <div class="ld-detail-price-row" style="margin:10px 0;">
-        <span class="price" id="detail-price" style="font-size:22px;"></span>
-        <span class="old-price" id="detail-oldprice"></span>
-      </div>
-      <div class="discount" id="detail-discount"></div>
-      <div class="quantity-wrapper">
-        <span class="qty-text" data-translate="quantity">Quantity:</span>
-        <div class="qty-selector">
-          <button class="qty-btn" onclick="decreaseQty()">−</button>
-          <input type="text" id="qty-input" value="0" readonly>
-          <button class="qty-btn" onclick="increaseQty()">+</button>
-        </div>
+      <section id="ld-pdp-features-section" class="ld-pdp-section" aria-labelledby="ld-pdp-features-title">
+        <div class="ld-pdp-section-head"><span>WHY YOU'LL LOVE IT</span><h3 id="ld-pdp-features-title">Key Features</h3></div>
+        <div id="ld-pdp-features" class="ld-pdp-features"></div>
+      </section>
+
+      <div class="ld-pdp-content-grid">
+        <section class="ld-pdp-section ld-detail-description-panel" aria-labelledby="ld-pdp-desc-title">
+          <div class="ld-pdp-section-head"><span>PRODUCT STORY</span><h3 id="ld-pdp-desc-title" data-translate="productDescription">Product Description</h3></div>
+          <div id="detail-description" class="ld-pdp-description"></div>
+        </section>
+
+        <section id="ld-pdp-specs-section" class="ld-pdp-section" aria-labelledby="ld-pdp-specs-title">
+          <div class="ld-pdp-section-head"><span>DETAILS</span><h3 id="ld-pdp-specs-title">Specifications</h3></div>
+          <table class="ld-pdp-specs"><tbody id="ld-pdp-specs-body"></tbody></table>
+        </section>
       </div>
 
-      <button class="add-cart-btn" style="margin-top:20px;" id="detail-addcart-btn" data-translate="addToCart">Add to Cart</button>
-      <div class="ld-detail-description-panel" style="margin-top:25px; padding-top:20px; border-top:1px solid #eee;">
-        <h3 style="font-size:16px; margin-bottom:10px; color:#14171A;" data-translate="productDescription">Product Description</h3>
-        <p id="detail-description" style="color:#555; line-height:1.7; font-size:14px;"></p>
-      </div>
-      <div class="ld-detail-benefits-panel" style="margin: 20px 0; padding: 15px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0;">
-        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-          <span style="font-size: 20px;">✅</span>
-          <span style="font-size: 14px; color: #0f172a;">7 Days Easy Return</span>
-        </div>
-        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-          <span style="font-size: 20px;">🚚</span>
-          <span style="font-size: 14px; color: #0f172a;">Cash on Delivery Available</span>
-        </div>
-        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-          <span style="font-size: 20px;">🛡️</span>
-          <span style="font-size: 14px; color: #0f172a;">100% Original Product</span>
-        </div>
-        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-          <span style="font-size: 20px;">📦</span>
-          <span style="font-size: 14px; color: #0f172a;">Delivery Time (4-7 Days)</span>
-        </div>
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <span style="font-size: 20px;">💬</span>
-          <span style="font-size: 14px; color: #0f172a;">24/7 Support on WhatsApp</span>
-        </div>
-      </div>
-      <div class="ld-detail-reviews-panel" style="margin-top:25px; padding-top:20px; border-top:1px solid #eee;">
-        <h3 style="font-size:16px; margin-bottom:15px; color:#14171A;">Customer Reviews</h3>
-        <div id="reviews-list" style="margin-bottom:15px;"></div>
+      <section class="ld-pdp-section ld-pdp-accordions" aria-label="Product information">
+        <details id="ld-pdp-howto" style="display:none;"><summary>How to Use</summary><div id="ld-pdp-howto-body" class="ld-pdp-accordion-body"></div></details>
+        <details id="ld-pdp-box" style="display:none;"><summary>What's in the Box</summary><div id="ld-pdp-box-body" class="ld-pdp-accordion-body"></div></details>
+        <details><summary>Shipping Information</summary><div class="ld-pdp-accordion-body"><p>Orders are delivered across Pakistan. Delivery time is typically 4–7 days, depending on your city and courier availability. Cash on Delivery is available on eligible orders.</p></div></details>
+        <details><summary>Return Policy</summary><div class="ld-pdp-accordion-body"><p>Easy returns are available within 7 days according to our return policy. Please keep the product and packaging in their original condition and contact Luma Deals support to start a return.</p></div></details>
+        <details><summary>Frequently Asked Questions</summary><div class="ld-pdp-accordion-body">
+          <p><strong>Is Cash on Delivery available?</strong><br>Yes, Cash on Delivery is available on eligible orders across Pakistan.</p>
+          <p><strong>How long will delivery take?</strong><br>Delivery typically takes 4–7 days depending on your location.</p>
+          <p><strong>Can I return this product?</strong><br>Yes, easy returns are available within 7 days according to our return policy.</p>
+          <p><strong>How do I place an order?</strong><br>Select your quantity, tap Add to Cart, and complete checkout with your delivery details.</p>
+        </div></details>
+      </section>
 
-        <textarea id="review-text" placeholder="Write your review..." rows="3"
-          style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; font-size:14px;"></textarea>
-        <select id="review-rating"
-          style="width:100%; margin-top:8px; padding:10px; border:1px solid #ddd; border-radius:8px;">
+      <section class="ld-pdp-section ld-detail-reviews-panel" aria-labelledby="ld-pdp-reviews-title">
+        <div class="ld-pdp-section-head"><span>CUSTOMER VOICES</span><h3 id="ld-pdp-reviews-title">Customer Reviews</h3></div>
+        <div id="reviews-list"></div>
+        <label class="ld-pdp-review-label" for="review-text">Write a review</label>
+        <textarea id="review-text" placeholder="Share your experience with this product..." rows="3"></textarea>
+        <select id="review-rating" aria-label="Review rating">
           <option value="⭐⭐⭐⭐⭐">⭐⭐⭐⭐⭐ Excellent</option>
           <option value="⭐⭐⭐⭐">⭐⭐⭐⭐ Good</option>
           <option value="⭐⭐⭐">⭐⭐⭐ Average</option>
         </select>
-        <button onclick="submitReview()"
-          style="width:100%; margin-top:10px; background:#3BB4EC; color:#fff; border:none; padding:12px; border-radius:8px; font-weight:600; cursor:pointer;">Submit
-          Review</button>
-      </div>
+        <button class="ld-pdp-review-btn" onclick="submitReview()">Submit Review</button>
+      </section>
     </div>
     <section class="ld-related-section" aria-labelledby="ld-related-title">
       <div class="ld-related-heading">
@@ -5095,6 +5116,215 @@
         }
       });
     }
+
+    /* Premium product-details renderer: builds intro, feature cards,
+       specifications and conditional sections only from fields already
+       stored on the product. Missing information is hidden, never invented. */
+    function ldPdpEsc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function ldPdpClean(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+    function ldPdpParts(text) {
+      return String(text || '').split(/\r?\n|;|•|·/).flatMap(function (line) {
+        line = line.trim().replace(/^[-*✓✔]\s*/, '');
+        if (!line) return [];
+        /* Short comma-separated catalogue specs become individual features. */
+        if (line.length < 180 && (line.match(/,/g) || []).length >= 2) return line.split(',').map(function (x) { return x.trim(); });
+        return [line];
+      }).map(ldPdpClean).filter(function (x) { return x.length >= 3 && x.length <= 150; });
+    }
+    function ldPdpIcon(text) {
+      var t = text.toLowerCase();
+      var path = 'M5 12l4 4L19 6'; /* check */
+      if (/battery|charge|power|mah|usb|volt|watt/.test(t)) path = 'M13 2L4 14h6l-1 8 9-12h-6l1-8z';
+      else if (/bluetooth|wireless|wifi|connect|smart|touch/.test(t)) path = 'M7 8l10 8-5 4V4l5 4L7 16';
+      else if (/water|resistant|proof|durable|strong|steel|quality/.test(t)) path = 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3z';
+      else if (/light|led|bright|glow/.test(t)) path = 'M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10c-.7.6-1 1.2-1 2h-6c0-.8-.3-1.4-1-2a6 6 0 0 1 4-10z';
+      else if (/soft|comfort|skin|gentle|care/.test(t)) path = 'M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z';
+      else if (/size|portable|lightweight|travel|compact/.test(t)) path = 'M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4';
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
+    }
+    function ldPdpSectionText(text, headings) {
+      var lines = String(text || '').split(/\r?\n/);
+      var out = [], active = false;
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        var low = line.toLowerCase().replace(/[:：]$/, '');
+        if (headings.indexOf(low) !== -1) { active = true; continue; }
+        if (active && /^(product description|key features|features|specifications|how to use|what's in the box|whats in the box|package includes|shipping|returns?|faq|frequently asked questions|care instructions|why you'll love it|why you’ll love it|complete your look.*|product details|additional information)[:：]?$/i.test(line)) break;
+        if (active && line) out.push(line);
+      }
+      return out.join('\n').trim();
+    }
+    function ldPdpFormatDescription(p) {
+      var raw = String(p.description || p.specs || '').trim();
+      if (!raw) return '<p>' + ldPdpEsc(p.name || 'This product') + ' is available at Luma Deals.</p>';
+      var lines = raw.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (lines.length === 1 && lines[0].length < 220 && (lines[0].match(/,/g) || []).length >= 2) {
+        return '<p>Key product details include:</p><ul>' + ldPdpParts(lines[0]).map(function (x) { return '<li>' + ldPdpEsc(x) + '</li>'; }).join('') + '</ul>';
+      }
+      var html = '', inList = false;
+      lines.forEach(function (line) {
+        if (/^(product description|key features|features|specifications|how to use|what's in the box|whats in the box|package includes)$/i.test(line.replace(/[:：]$/, ''))) {
+          if (inList) { html += '</ul>'; inList = false; }
+          if (!/^product description$/i.test(line)) html += '<h4>' + ldPdpEsc(line.replace(/[:：]$/, '')) + '</h4>';
+          return;
+        }
+        if (/^[-*•✓✔]\s+/.test(line)) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += '<li>' + ldPdpEsc(line.replace(/^[-*•✓✔]\s+/, '')) + '</li>';
+          return;
+        }
+        if (inList) { html += '</ul>'; inList = false; }
+        if (line === String(p.name || '').trim()) return;
+        html += '<p>' + ldPdpEsc(line) + '</p>';
+      });
+      if (inList) html += '</ul>';
+      return html || '<p>' + ldPdpEsc(raw) + '</p>';
+    }
+    function ldRenderPremiumDetail(p) {
+      var desc = String(p.description || '').trim();
+      var specsText = String(p.specs || '').trim();
+      var allText = [p.name, specsText, desc].filter(Boolean).join(' ');
+      var catEl = document.getElementById('ld-pdp-category');
+      if (catEl) catEl.textContent = [p.category, p.subcategory].filter(Boolean).join('  •  ');
+      var verEl = document.getElementById('ld-pdp-verified');
+      if (verEl) verEl.style.display = (p.verified === true || String(p.verified).toLowerCase() === 'true') ? '' : 'none';
+
+      var introEl = document.getElementById('ld-pdp-intro');
+      if (introEl) {
+        var intro = '';
+        var introSource = desc.split(/\r?\n/).map(function(x){return x.trim();}).filter(function(x){return x && x.toLowerCase() !== String(p.name || '').toLowerCase() && !/^product description[:：]?$/i.test(x);}).join(' ');
+        var sentences = introSource.replace(/\s+/g, ' ').match(/[^.!?]+[.!?]+/g) || [];
+        for (var i = 0; i < sentences.length; i++) {
+          var cand = sentences[i].trim();
+          if (cand.length >= 45 && cand.toLowerCase() !== String(p.name || '').toLowerCase()) { intro = cand; break; }
+        }
+        if (!intro && specsText) intro = ldPdpParts(specsText).slice(0, 4).join(' • ');
+        if (!intro && desc) intro = ldPdpClean(desc).slice(0, 180);
+        introEl.textContent = intro;
+        introEl.style.display = intro ? '' : 'none';
+      }
+
+      var price = Number(p.price), old = Number(p.oldPrice);
+      var fmt = function (n) { return 'Rs ' + Number(n).toLocaleString('en-PK'); };
+      if (Number.isFinite(price)) document.getElementById('detail-price').textContent = fmt(price);
+      var oldEl = document.getElementById('detail-oldprice');
+      if (oldEl && Number.isFinite(old) && old > price) { oldEl.textContent = fmt(old); oldEl.style.display = ''; }
+      var discEl = document.getElementById('detail-discount');
+      if (discEl) {
+        var disc = (Number.isFinite(old) && old > price && price > 0) ? Math.round((old - price) / old * 100) : 0;
+        if (disc > 0) { discEl.textContent = disc + '% OFF'; discEl.style.display = ''; }
+      }
+
+      var stockEl = document.getElementById('ld-pdp-stock');
+      var stock = Number(p.stock);
+      var addBtn = document.getElementById('detail-addcart-btn');
+      if (stockEl) {
+        if (Number.isFinite(stock) && stock <= 0) {
+          stockEl.innerHTML = '<span class="ld-pdp-dot is-out"></span> Out of Stock';
+          stockEl.className = 'ld-pdp-stock is-out';
+          if (addBtn) { addBtn.disabled = true; addBtn.textContent = 'Out of Stock'; }
+        } else if (Number.isFinite(stock) && stock <= 10) {
+          stockEl.innerHTML = '<span class="ld-pdp-dot is-low"></span> Only ' + stock + ' left in stock';
+          stockEl.className = 'ld-pdp-stock is-low';
+          if (addBtn) { addBtn.disabled = false; addBtn.textContent = 'Add to Cart'; }
+        } else {
+          stockEl.innerHTML = '<span class="ld-pdp-dot"></span> In Stock' + (Number.isFinite(stock) && stock <= 50 ? ' • ' + stock + ' available' : '');
+          stockEl.className = 'ld-pdp-stock';
+          if (addBtn) { addBtn.disabled = false; addBtn.textContent = 'Add to Cart'; }
+        }
+      }
+
+      var featureSource = specsText || desc;
+      var features = [];
+      ldPdpParts(featureSource).forEach(function (x) {
+        var key = x.toLowerCase();
+        if (features.some(function (y) { return y.toLowerCase() === key; })) return;
+        if (/^(product description|key features|features|specifications)$/i.test(x)) return;
+        if (x.toLowerCase() === String(p.name || '').toLowerCase()) return;
+        features.push(x);
+      });
+      if (!features.length && desc) {
+        features = (desc.replace(/\s+/g, ' ').match(/[^.!?]+[.!?]+/g) || []).map(ldPdpClean).filter(function (x) { return x.length >= 25 && x.length <= 150; });
+      }
+      features = features.slice(0, 6);
+      var featSection = document.getElementById('ld-pdp-features-section');
+      var featEl = document.getElementById('ld-pdp-features');
+      if (featEl && featSection) {
+        featSection.style.display = features.length ? '' : 'none';
+        featEl.innerHTML = features.map(function (f) {
+          return '<article class="ld-pdp-feature"><span class="ld-pdp-feature-icon">' + ldPdpIcon(f) + '</span><p>' + ldPdpEsc(f) + '</p></article>';
+        }).join('');
+      }
+
+      var descEl = document.getElementById('detail-description');
+      if (descEl) descEl.innerHTML = ldPdpFormatDescription(p);
+
+      var rows = [];
+      var addRow = function (label, value) {
+        value = ldPdpClean(value);
+        if (!value) return;
+        if (rows.some(function (r) { return r[0] === label; })) return;
+        rows.push([label, value]);
+      };
+      addRow('Brand', p.brand);
+      addRow('Category', p.category);
+      addRow('Subcategory', p.subcategory);
+      addRow('SKU', p.sku);
+      if (p.storeName) addRow('Sold By', p.storeName);
+      var find = function (re) { var m = allText.match(re); return m ? m[0] : ''; };
+      addRow('Bluetooth', find(/Bluetooth\s*[0-9]+(?:\.[0-9]+)?/i));
+      addRow('Battery', find(/[0-9,]+\s*mAh/i));
+      addRow('Power', find(/[0-9]+(?:\.[0-9]+)?\s*(?:W|V)\b/i));
+      addRow('Charging / Ports', (allText.match(/USB-C|USB-A|Type-C|micro-USB/gi) || []).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', '));
+      var materials = ['stainless steel','gold-plated','ABS plastic','alloy','leather','cotton','polyester','silicone','ceramic','glass','wood','plastic','metal'];
+      var materialList = materials.filter(function (m) { return new RegExp('\\b' + m.replace('-', '\\-') + '\\b', 'i').test(allText); });
+      if (materialList.indexOf('ABS plastic') !== -1) materialList = materialList.filter(function(m){return m !== 'plastic';});
+      var material = materialList.slice(0, 3).join(', ');
+      addRow('Material', material);
+      var colors = ['black','white','blue','red','green','pink','golden','silver','gold','brown','grey','gray','purple','yellow','orange'];
+      var color = colors.filter(function (c) { return new RegExp('\\b' + c + '\\b', 'i').test(specsText); }).slice(0, 3).join(', ');
+      addRow('Color', color);
+      addRow('Dimensions', find(/[0-9]+(?:\.[0-9]+)?\s*(?:x|×)\s*[0-9]+(?:\.[0-9]+)?(?:\s*(?:x|×)\s*[0-9]+(?:\.[0-9]+)?)?\s*(?:cm|mm|inch|inches)/i));
+      addRow('Size', find(/\b(?:small|medium|large|XL|XXL)\b/i));
+      addRow('Weight', find(/[0-9]+(?:\.[0-9]+)?\s*(?:kg|g)\b/i));
+      addRow('Capacity', find(/[0-9]+(?:\.[0-9]+)?\s*(?:ml|litre|liter|L)\b/i));
+      addRow('Pack', find(/[0-9]+\s*(?:pcs|pieces|pairs|pair)\b/i));
+      /* Explicit key: value pairs stored in specs. */
+      String(specsText + '\n' + desc).split(/\r?\n|;/).forEach(function (part) {
+        var m = part.match(/^\s*([A-Za-z][A-Za-z /-]{1,28})\s*:\s*(.+)$/);
+        if (m && m[2].trim().length <= 80 && !/^(https?|note|warning)$/i.test(m[1].trim())) addRow(m[1].trim().replace(/\b\w/g, function (c) { return c.toUpperCase(); }), m[2]);
+      });
+      var specsSection = document.getElementById('ld-pdp-specs-section');
+      var specsBody = document.getElementById('ld-pdp-specs-body');
+      if (specsBody && specsSection) {
+        specsSection.style.display = rows.length ? '' : 'none';
+        specsBody.innerHTML = rows.map(function (r) {
+          return '<tr><th scope="row">' + ldPdpEsc(r[0]) + '</th><td>' + ldPdpEsc(r[1]) + '</td></tr>';
+        }).join('');
+      }
+
+      var how = ldPdpSectionText(desc, ['how to use', 'how to use it', 'usage', 'directions']);
+      var howEl = document.getElementById('ld-pdp-howto');
+      if (howEl) {
+        howEl.style.display = how ? '' : 'none';
+        document.getElementById('ld-pdp-howto-body').innerHTML = how.split(/\r?\n/).map(function (x) { return '<p>' + ldPdpEsc(x.replace(/^[-*•]\s*/, '')) + '</p>'; }).join('');
+      }
+      var box = ldPdpSectionText(desc, ["what's in the box", 'whats in the box', 'package includes', 'in the box', 'box contents']);
+      if (!box && specsText.indexOf('+') !== -1) {
+        var plusPart = ldPdpParts(specsText).filter(function (x) { return x.indexOf('+') !== -1; })[0];
+        if (plusPart) box = plusPart.split('+').map(function (x) { return x.trim(); }).join('\n');
+      }
+      var boxEl = document.getElementById('ld-pdp-box');
+      if (boxEl) {
+        boxEl.style.display = box ? '' : 'none';
+        document.getElementById('ld-pdp-box-body').innerHTML = '<ul>' + (box.indexOf('\n') === -1 && box.length < 160 ? box.split(',') : box.split(/\r?\n/)).map(function (x) { return x.trim().replace(/^[-*•]\s*/, ''); }).filter(Boolean).map(function (x) { return '<li>' + ldPdpEsc(x) + '</li>'; }).join('') + '</ul>';
+      }
+    }
+
     function showProductDetail(id) {
       const p = products.find(x => x.id == id);
       if (!p) {
@@ -5160,6 +5390,7 @@
       if (p.discount && Number.isFinite(detailDiscNum) && detailDiscNum > 0) { detailDiscEl.innerText = p.discount + " OFF"; detailDiscEl.style.display = ''; } else { detailDiscEl.innerText = ''; detailDiscEl.style.display = 'none'; }
       document.getElementById('detail-addcart-btn').onclick = function () { addToCart(p.id); };
       document.getElementById('detail-description').innerText = p.description || p.specs || `${p.name} — Best quality and price, only at Luma Deals. A top favorite in our ${p.category} category.`;
+      if (typeof ldRenderPremiumDetail === 'function') ldRenderPremiumDetail(p);
 
       if (typeof loadReviews === 'function') loadReviews(p.id);
       loadRelatedProducts(p);
@@ -15662,5 +15893,141 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
   },true);
 })();
 </script>
+
+<style id="ld-premium-pdp-css">
+/* Premium product details layout (2026-12-19) */
+#page-product-detail #ld-detail-main{display:block!important;width:min(1280px,calc(100% - 40px))!important;max-width:1280px!important;margin:26px auto!important;padding:clamp(18px,3vw,36px)!important;border:1px solid rgba(59,180,236,.14);border-radius:28px;background:linear-gradient(180deg,#fff,#fbfdff);box-shadow:0 20px 60px rgba(20,23,26,.08);box-sizing:border-box}
+#ld-detail-main *{box-sizing:border-box}
+.ld-pdp-back{background:none;border:0;color:#168fbe;cursor:pointer;font-size:14px;font-weight:700;padding:6px 0;margin:0 0 18px}
+.ld-pdp-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);gap:clamp(28px,4.5vw,64px);align-items:start}
+.ld-pdp-gallery{position:sticky;top:18px;min-width:0}
+#ld-detail-main #detail-image-container.ld-detail-stage{width:100%;aspect-ratio:1/1;min-height:0;max-height:680px;border-radius:26px}
+#ld-detail-main #detail-video-wrap{position:static!important;transform:none!important;width:100%!important;margin-top:14px!important}
+.ld-pdp-buy{min-width:0;padding:6px 0}
+.ld-pdp-eyebrow-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ld-pdp-eyebrow{color:#168fbe;font-size:12px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}
+.ld-pdp-verified{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:#e8f6fd;color:#087fb5;font-size:12px;font-weight:800}
+#ld-detail-main #detail-name{margin:0!important;padding-left:0!important;border-left:0!important;color:#14171A!important;font-size:clamp(28px,3vw,40px)!important;line-height:1.16!important;letter-spacing:-.6px;color:#14171A}
+#ld-sellers-soldby{font-size:14px;color:#5b7a8c;margin-top:10px}
+#ld-detail-main #detail-rating{margin:12px 0 0!important;font-size:16px}
+.ld-pdp-intro{margin:16px 0 0;color:#526675;font-size:16px;line-height:1.75}
+.ld-pdp-price-card{margin-top:24px;padding:20px;border:1px solid #e2f0f8;border-radius:20px;background:linear-gradient(145deg,#f7fcff,#eef8fd)}
+#ld-detail-main .ld-detail-price-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0!important}
+#ld-detail-main #detail-price{font-size:36px!important;line-height:1;font-weight:850!important;color:#087fb5!important;letter-spacing:-.7px}
+#ld-detail-main #detail-oldprice{font-size:17px!important;color:#8aa0ae;text-decoration:line-through}
+#ld-detail-main #detail-discount{display:inline-flex;padding:6px 10px;border-radius:999px;background:#e7f8ef;color:#087a43;font-size:13px;font-weight:850}
+.ld-pdp-stock{display:flex;align-items:center;gap:8px;margin-top:13px;color:#087a43;font-size:14px;font-weight:750}
+.ld-pdp-stock.is-low{color:#b45309}.ld-pdp-stock.is-out{color:#b42318}
+.ld-pdp-dot{width:9px;height:9px;border-radius:50%;background:#12b76a;box-shadow:0 0 0 4px rgba(18,183,106,.14)}
+.ld-pdp-dot.is-low{background:#f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.15)}
+.ld-pdp-dot.is-out{background:#f04438;box-shadow:0 0 0 4px rgba(240,68,56,.13)}
+.ld-pdp-actions{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin-top:20px}
+#ld-detail-main .quantity-wrapper,#ld-detail-main #detail-addcart-btn,#ld-detail-main #detail-name,#ld-detail-main #detail-rating{grid-column:auto!important;grid-row:auto!important}
+#ld-detail-main .quantity-wrapper{display:flex;align-items:center;gap:10px;margin:0!important}
+#ld-detail-main #detail-addcart-btn{width:100%;margin:0!important;padding:16px 20px!important;border-radius:15px!important;font-size:16px!important;font-weight:800;background:linear-gradient(135deg,#3BB4EC,#087fb5)!important;box-shadow:0 12px 26px rgba(59,180,236,.28)}
+#ld-detail-main #detail-addcart-btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.ld-pdp-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.ld-pdp-trust>div{display:flex;gap:9px;align-items:center;padding:13px;border:1px solid #e6f0f6;border-radius:15px;background:#fff}
+.ld-pdp-trust svg{flex:0 0 24px;width:24px;height:24px;fill:none;stroke:#168fbe;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ld-pdp-trust strong{display:block;color:#17212b;font-size:12.5px;line-height:1.25}
+.ld-pdp-trust small{display:block;color:#718695;font-size:11px;margin-top:2px;line-height:1.3}
+.ld-pdp-section{margin-top:34px;padding:clamp(20px,3vw,30px);border:1px solid #e6f0f6;border-radius:24px;background:#fff;box-shadow:0 10px 32px rgba(20,23,26,.045)}
+.ld-pdp-section-head{margin-bottom:18px}
+.ld-pdp-section-head span{display:block;color:#168fbe;font-size:11px;font-weight:850;letter-spacing:2px;margin-bottom:6px}
+.ld-pdp-section-head h3{margin:0!important;color:#14171A;font-size:clamp(21px,2.4vw,28px)!important;line-height:1.2;letter-spacing:-.35px}
+.ld-pdp-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ld-pdp-feature{display:flex;gap:13px;align-items:flex-start;padding:17px;border:1px solid #e6f0f6;border-radius:18px;background:linear-gradient(150deg,#fff,#f7fcff);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.ld-pdp-feature:hover{transform:translateY(-3px);border-color:rgba(59,180,236,.45);box-shadow:0 14px 30px rgba(20,23,26,.08)}
+.ld-pdp-feature-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#e8f6fd}
+.ld-pdp-feature-icon svg{width:23px;height:23px;fill:none;stroke:#087fb5;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ld-pdp-feature p{margin:2px 0 0;color:#334b5c;font-size:14.5px;line-height:1.55;font-weight:650}
+.ld-pdp-content-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:20px;align-items:start}
+.ld-pdp-content-grid .ld-pdp-section{margin-top:20px}
+.ld-pdp-description{color:#465d6d;font-size:15.5px;line-height:1.85}
+.ld-pdp-description p{margin:0 0 14px}
+.ld-pdp-description h4{margin:20px 0 9px;color:#17212b;font-size:17px}
+.ld-pdp-description ul{margin:8px 0 16px;padding-left:21px}
+.ld-pdp-description li{margin:7px 0}
+.ld-pdp-specs{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid #e6f0f6;border-radius:16px}
+.ld-pdp-specs th,.ld-pdp-specs td{padding:13px 15px;text-align:left;vertical-align:top;font-size:14px;line-height:1.45;border-bottom:1px solid #edf3f7}
+.ld-pdp-specs tr:last-child th,.ld-pdp-specs tr:last-child td{border-bottom:0}
+.ld-pdp-specs th{width:38%;background:#f4fafd;color:#526675;font-weight:750}
+.ld-pdp-specs td{color:#17212b;font-weight:650;overflow-wrap:anywhere}
+.ld-pdp-accordions{padding:8px clamp(18px,3vw,30px)}
+.ld-pdp-accordions details{border-bottom:1px solid #e6f0f6}
+.ld-pdp-accordions details:last-child{border-bottom:0}
+.ld-pdp-accordions summary{cursor:pointer;list-style:none;padding:19px 34px 19px 0;position:relative;color:#17212b;font-size:16px;font-weight:800}
+.ld-pdp-accordions summary::-webkit-details-marker{display:none}
+.ld-pdp-accordions summary:after{content:"+";position:absolute;right:4px;top:14px;color:#168fbe;font-size:25px;font-weight:500;transition:transform .2s ease}
+.ld-pdp-accordions details[open] summary:after{transform:rotate(45deg)}
+.ld-pdp-accordion-body{padding:0 0 20px;color:#526675;font-size:14.5px;line-height:1.75}
+.ld-pdp-accordion-body p{margin:0 0 12px}
+.ld-pdp-accordion-body ul{margin:0;padding-left:20px}
+#ld-detail-main .ld-detail-reviews-panel{margin-top:20px!important}
+#reviews-list{margin-bottom:18px;color:#526675;line-height:1.65}
+.ld-pdp-review-label{display:block;margin:14px 0 8px;color:#17212b;font-size:14px;font-weight:800}
+#ld-detail-main #review-text,#ld-detail-main #review-rating{width:100%;padding:13px 14px;border:1px solid #dbe8f0;border-radius:13px;background:#fbfdff;color:#17212b;font:inherit;font-size:14px}
+#ld-detail-main #review-rating{margin-top:10px}
+.ld-pdp-review-btn{width:100%;margin-top:12px;padding:14px;border:0;border-radius:13px;background:linear-gradient(135deg,#3BB4EC,#087fb5);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+@media(max-width:900px){
+ #page-product-detail #ld-detail-main{width:calc(100% - 20px)!important;margin:12px auto!important;padding:14px!important;border-radius:20px}
+ .ld-pdp-hero{grid-template-columns:1fr;gap:20px}
+ .ld-pdp-gallery{position:static}
+ #ld-detail-main #detail-name{font-size:26px!important}
+ .ld-pdp-intro{font-size:15px}
+ .ld-pdp-features{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ld-pdp-content-grid{grid-template-columns:1fr;gap:0}
+ .ld-pdp-trust{grid-template-columns:repeat(3,1fr);gap:7px}
+ .ld-pdp-trust>div{flex-direction:column;align-items:flex-start;padding:10px;gap:6px}
+ .ld-pdp-trust strong{font-size:11px}.ld-pdp-trust small{font-size:10px}
+}
+@media(max-width:560px){
+ .ld-pdp-actions{grid-template-columns:1fr}
+ #ld-detail-main .quantity-wrapper{justify-content:space-between}
+ .ld-pdp-features{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .ld-pdp-feature{padding:12px;gap:9px}
+ .ld-pdp-feature-icon{flex-basis:34px;width:34px;height:34px;border-radius:10px}
+ .ld-pdp-feature p{font-size:12.5px}
+ #ld-detail-main #detail-price{font-size:30px!important}
+ .ld-pdp-section{margin-top:20px;padding:18px;border-radius:19px}
+ .ld-pdp-accordions{padding:4px 18px}
+}
+@media(prefers-reduced-motion:reduce){.ld-pdp-feature{transition:none}.ld-pdp-feature:hover{transform:none}}
+</style>
+
+<style id="ld-wishlist-premium-v3">
+/* Wishlist premium compact refinement (2026-12-19) */
+#page-wishlist .ld-wishlist-page{max-width:1180px;margin:0 auto;padding:26px 24px 44px}
+#page-wishlist .ld-wishlist-header{flex-direction:row;align-items:center;justify-content:space-between;text-align:left;gap:24px;padding:28px 32px;margin-bottom:20px;border-radius:24px;background:radial-gradient(circle at 88% 0%,rgba(59,180,236,.34),transparent 34%),linear-gradient(125deg,#0a1f30 0%,#0d3550 55%,#12679f 100%);box-shadow:0 18px 42px rgba(10,40,65,.22),inset 0 1px 0 rgba(255,255,255,.16)}
+#page-wishlist .ld-wishlist-header:after{right:-70px;top:-130px;transform:none;width:260px;height:260px}
+#page-wishlist .ld-wishlist-heading{align-items:flex-start}
+#page-wishlist .ld-wishlist-eyebrow{font-size:11px;letter-spacing:2.2px}
+#page-wishlist .ld-wishlist-heading h1{font-size:clamp(30px,3.4vw,42px);letter-spacing:-1px}
+#page-wishlist .ld-wishlist-heading p{font-size:14px;max-width:460px}
+#page-wishlist .ld-wishlist-count{width:auto;min-width:158px;margin-top:0;padding:12px 16px;border-radius:18px}
+#page-wishlist .ld-wishlist-count-icon{width:44px;height:44px;border-radius:14px}
+#page-wishlist .ld-wishlist-toolbar{margin:0 2px 18px;padding:0 2px 16px;border:0;border-bottom:1px solid #e3edf3;border-radius:0;background:none;box-shadow:none}
+#page-wishlist .ld-wishlist-toolbar strong{font-size:19px;color:#172c38}
+#page-wishlist .ld-wishlist-toolbar small{font-size:12px}
+#page-wishlist .ld-wishlist-toolbar button,#page-wishlist .ld-wishlist-empty button,#page-wishlist .ld-wishlist-empty a{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#3BB4EC,#087fb5);color:#fff;font-size:13px;font-weight:800;line-height:1;box-shadow:0 10px 22px rgba(59,180,236,.26);transition:transform .2s ease,box-shadow .2s ease}
+#page-wishlist .ld-wishlist-toolbar button:hover,#page-wishlist .ld-wishlist-empty button:hover,#page-wishlist .ld-wishlist-empty a:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(59,180,236,.32)}
+#page-wishlist .ld-wishlist-empty{align-content:center;min-height:320px;padding:38px 30px;border-radius:24px}
+#page-wishlist .ld-wishlist-empty-art{width:96px;height:96px;border-radius:28px;transform:rotate(-3deg)}
+#page-wishlist .ld-wishlist-empty h2{border-left:0;padding-left:0;margin:8px 0;font-size:26px;letter-spacing:-.4px}
+#page-wishlist .ld-wishlist-empty p{font-size:14px}
+@media(max-width:700px){
+ #page-wishlist .ld-wishlist-page{padding:14px 12px 34px}
+ #page-wishlist .ld-wishlist-header{flex-direction:column;align-items:flex-start;gap:18px;padding:22px 20px;border-radius:20px}
+ #page-wishlist .ld-wishlist-heading h1{font-size:30px}
+ #page-wishlist .ld-wishlist-heading p{font-size:13px;max-width:300px}
+ #page-wishlist .ld-wishlist-count{width:auto;min-width:150px}
+ #page-wishlist .ld-wishlist-toolbar{align-items:center}
+ #page-wishlist .ld-wishlist-toolbar button{min-height:40px;padding:0 14px;font-size:12px}
+ #page-wishlist .ld-wishlist-empty{min-height:300px;padding:30px 20px;border-radius:20px}
+ #page-wishlist .ld-wishlist-empty-art{width:84px;height:84px;border-radius:24px}
+ #page-wishlist .ld-wishlist-empty h2{font-size:23px}
+}
+</style>
+
 </body>
 </html>
