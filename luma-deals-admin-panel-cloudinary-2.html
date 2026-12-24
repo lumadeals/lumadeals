@@ -1226,20 +1226,50 @@ class="status">
 </div>
 
 <section id="wl-section" class="card" style="display:none;margin-bottom:18px">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
-    <div><h2 style="margin:0">Seller Waitlist</h2><p class="help" style="margin:6px 0 0">People who joined the waitlist from “Be a Seller”.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button type="button" class="btn" id="wl-refresh">Refresh</button>
+<style>
+#wl-section{padding:22px}
+#wl-section .wl-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+#wl-section h2{margin:0;font-size:24px;color:#102a3c}
+#wl-section .wl-sub{margin:6px 0 0;color:#5b7a8d;font-size:13.5px;line-height:1.55;background:none;border:0;padding:0}
+#wl-section .wl-actions{display:flex;gap:8px;flex-wrap:wrap}
+#wl-section .wl-actions .btn{width:auto!important;padding:11px 18px!important;font-size:13.5px;border-radius:12px}
+#wl-section .wl-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 14px}
+#wl-section .wl-stat{border:1px solid #dcebf4;border-radius:16px;padding:14px 12px;background:linear-gradient(160deg,#f7fcff,#eef7fd);text-align:center}
+#wl-section .wl-stat b{font-size:28px;display:block;color:#087fb5;line-height:1.1}
+#wl-section .wl-stat span{display:block;margin-top:5px;color:#5b7a8d;font-size:12px;font-weight:700;background:none;border:0;padding:0}
+#wl-section #wl-search{width:100%;box-sizing:border-box;padding:13px 15px;border:1.5px solid #dcebf4;border-radius:13px;font:inherit;font-size:14px;background:#fbfdff;margin-bottom:14px}
+#wl-section #wl-search:focus{outline:none;border-color:#3BB4EC;box-shadow:0 0 0 4px rgba(59,180,236,.15)}
+#wl-section .wl-card{border:1px solid #e2eef6;border-radius:18px;padding:16px;margin-bottom:12px;background:#fff;box-shadow:0 6px 18px rgba(16,42,60,.05)}
+#wl-section .wl-card-top{display:flex;align-items:center;gap:12px}
+#wl-section .wl-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:linear-gradient(145deg,#3BB4EC,#087fb5);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900}
+#wl-section .wl-name{font-size:16.5px;font-weight:850;color:#102a3c;line-height:1.25;word-break:break-word}
+#wl-section .wl-joined{color:#7a97a8;font-size:12.5px;margin-top:2px}
+#wl-section .wl-chip{margin-left:auto;flex:0 0 auto;background:#e8f7ee;color:#0a7d4f;font-size:11px;font-weight:850;padding:5px 10px;border-radius:999px}
+#wl-section .wl-rows{margin-top:13px;display:grid;gap:8px}
+#wl-section .wl-row{display:flex;gap:10px;align-items:baseline;font-size:14px}
+#wl-section .wl-row .k{flex:0 0 86px;color:#7a97a8;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+#wl-section .wl-row .v{color:#1d3d52;font-weight:650;word-break:break-all}
+#wl-section .wl-row a{color:#087fb5;text-decoration:none;font-weight:750}
+#wl-section .wl-card-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#wl-section .wl-wa{background:#22c55e;color:#fff;border:0;border-radius:11px;padding:10px 16px;font:inherit;font-size:13px;font-weight:850;cursor:pointer;text-decoration:none;display:inline-block}
+#wl-section .wl-del{background:#fbe9e7;color:#c0392b;border:0;border-radius:11px;padding:10px 16px;font:inherit;font-size:13px;font-weight:850;cursor:pointer;margin-left:auto}
+#wl-section .wl-empty{text-align:center;color:#7a97a8;padding:28px 12px;font-size:14px}
+@media(max-width:560px){#wl-section{padding:16px}#wl-section .wl-stats{gap:8px}#wl-section .wl-stat b{font-size:23px}#wl-section .wl-actions .btn{padding:10px 14px!important}}
+</style>
+  <div class="wl-head">
+    <div><h2>Seller Waitlist</h2><p class="wl-sub">Sellers who joined the waitlist from “Be a Seller”. Contact them on WhatsApp or email when registration opens.</p></div>
+    <div class="wl-actions">
+      <button type="button" class="btn" id="wl-refresh">↻ Refresh</button>
       <button type="button" class="btn" id="wl-export">Export CSV</button>
     </div>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0">
-    <div style="border:1px solid #dcebf4;border-radius:16px;padding:16px;background:#f7fcff"><b id="wl-total" style="font-size:28px;display:block">–</b><span class="help">Total on waitlist</span></div>
-    <div style="border:1px solid #dcebf4;border-radius:16px;padding:16px;background:#f7fcff"><b id="wl-today" style="font-size:28px;display:block">–</b><span class="help">Joined today</span></div>
-    <div style="border:1px solid #dcebf4;border-radius:16px;padding:16px;background:#f7fcff"><b id="wl-week" style="font-size:28px;display:block">–</b><span class="help">Joined last 7 days</span></div>
+  <div class="wl-stats">
+    <div class="wl-stat"><b id="wl-total">–</b><span>Total Sellers</span></div>
+    <div class="wl-stat"><b id="wl-today">–</b><span>Joined Today</span></div>
+    <div class="wl-stat"><b id="wl-week">–</b><span>Last 7 Days</span></div>
   </div>
-  <input id="wl-search" type="search" placeholder="Search name, phone or city…" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #dcebf4;border-radius:12px;font:inherit;margin-bottom:14px">
-  <div id="wl-list"><p class="help">Loading…</p></div>
+  <input id="wl-search" type="search" placeholder="Search name, WhatsApp, email or city…">
+  <div id="wl-list"><p class="wl-empty">Loading…</p></div>
 </section>
 </main>
 
@@ -4579,15 +4609,25 @@ const escW=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"
 function wlDate(r){const c=r.createdAt;if(!c)return null;if(c.seconds)return new Date(c.seconds*1000);const d=new Date(c);return isNaN(d)?null:d;}
 function renderWaitlist(){
   const q=(document.getElementById('wl-search').value||'').toLowerCase();
-  const rows=wlRows.filter(r=>!q||[r.name,r.phone,r.city].join(' ').toLowerCase().includes(q));
+  const rows=wlRows.filter(r=>!q||[r.name,r.phone,r.email,r.city].join(' ').toLowerCase().includes(q));
   const now=new Date(), startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
   document.getElementById('wl-total').textContent=wlRows.length;
   document.getElementById('wl-today').textContent=wlRows.filter(r=>{const d=wlDate(r);return d&&d.getTime()>=startToday;}).length;
   document.getElementById('wl-week').textContent=wlRows.filter(r=>{const d=wlDate(r);return d&&(Date.now()-d.getTime())<=7*864e5;}).length;
   document.getElementById('wl-list').innerHTML=rows.length?
-    '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:560px"><tr><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">#</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">Name</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">WhatsApp</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">City</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">Joined</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4"></th></tr>'+
-    rows.map((r,i)=>{const d=wlDate(r);return '<tr><td style="padding:10px 8px;border-bottom:1px solid #edf3f7">'+(i+1)+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7"><b>'+escW(r.name)+'</b></td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7">'+escW(r.phone)+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7">'+escW(r.city||'—')+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7">'+(d?d.toLocaleString('en-PK'):'—')+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7"><button type="button" class="wl-del" data-id="'+escW(r.id)+'" style="background:#fbe9e7;color:#c0392b;border:0;border-radius:9px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer">Delete</button></td></tr>';}).join('')+'</table></div>'
-    :'<p class="help">'+(wlRows.length?'No waitlist entries match your search.':'No one has joined the waitlist yet.')+'</p>';
+    rows.map((r,i)=>{const d=wlDate(r);const wa=String(r.phone||'').replace(/[^0-9]/g,'').replace(/^0/,'92');
+      const initial=escW(String(r.name||'?').trim().charAt(0).toUpperCase()||'?');
+      return '<div class="wl-card"><div class="wl-card-top"><div class="wl-avatar">'+initial+'</div>'
+      +'<div><div class="wl-name">'+escW(r.name)+'</div><div class="wl-joined">#'+(i+1)+' · Joined '+(d?d.toLocaleString('en-PK',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'—')+'</div></div>'
+      +'<span class="wl-chip">Waiting</span></div>'
+      +'<div class="wl-rows">'
+      +'<div class="wl-row"><span class="k">WhatsApp</span><span class="v"><a href="https://wa.me/'+wa+'" target="_blank" rel="noopener">'+escW(r.phone)+'</a></span></div>'
+      +'<div class="wl-row"><span class="k">Email</span><span class="v">'+(r.email?'<a href="mailto:'+escW(r.email)+'">'+escW(r.email)+'</a>':'—')+'</span></div>'
+      +'<div class="wl-row"><span class="k">City</span><span class="v">'+escW(r.city||'—')+'</span></div>'
+      +'</div>'
+      +'<div class="wl-card-actions"><a class="wl-wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">Message on WhatsApp</a>'
+      +'<button type="button" class="wl-del" data-id="'+escW(r.id)+'">Delete</button></div></div>';}).join('')
+    :'<p class="wl-empty">'+(wlRows.length?'No waitlist entries match your search.':'No one has joined the waitlist yet.')+'</p>';
 }
 window.ldLoadWaitlist=async function(){
   const list=document.getElementById('wl-list');
@@ -4614,8 +4654,8 @@ document.getElementById('wl-list').addEventListener('click',async e=>{
 });
 document.getElementById('wl-search').addEventListener('input',renderWaitlist);
 document.getElementById('wl-export').addEventListener('click',()=>{
-  const csv=['Name,WhatsApp,City,Joined',...wlRows.map(r=>{const d=wlDate(r);
-    return [r.name,r.phone,r.city||'',d?d.toISOString():''].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',');})].join('\n');
+  const csv=['Name,WhatsApp,Email,City,Joined',...wlRows.map(r=>{const d=wlDate(r);
+    return [r.name,r.phone,r.email||'',r.city||'',d?d.toISOString():''].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',');})].join('\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
   a.download='seller-waitlist.csv'; a.click(); URL.revokeObjectURL(a.href);

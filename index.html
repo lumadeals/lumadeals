@@ -15850,6 +15850,8 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
       <input id="ld-wl-name" maxlength="80" autocomplete="name" placeholder="e.g. Ali Raza">
       <label for="ld-wl-phone">WhatsApp number *</label>
       <input id="ld-wl-phone" maxlength="20" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. +92 3XX XXXXXXX">
+      <label for="ld-wl-email">Email address <span style="font-weight:600;color:#7a97a8">(optional)</span></label>
+      <input id="ld-wl-email" maxlength="120" type="email" inputmode="email" autocomplete="email" placeholder="e.g. ali@example.com">
       <label for="ld-wl-city">Your city</label>
       <input id="ld-wl-city" maxlength="60" autocomplete="address-level2" placeholder="e.g. Lahore">
       <div class="ld-wl-err" id="ld-wl-err"></div>
@@ -15899,10 +15901,12 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
     var name=document.getElementById('ld-wl-name').value.trim();
     var phone=document.getElementById('ld-wl-phone').value.trim();
     var city=document.getElementById('ld-wl-city').value.trim();
+    var email=document.getElementById('ld-wl-email').value.trim();
     var err=document.getElementById('ld-wl-err'), btn=document.getElementById('ld-wl-join');
     function fail(m){ err.textContent=m; err.style.display='block'; }
     err.style.display='none';
     if(!name){ fail('Please enter your name.'); return; }
+    if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ fail('Please enter a valid email address, or leave it empty.'); return; }
     var digits=phone.replace(/[^0-9]/g,'');
     if(digits.indexOf('92')===0 && digits.length===12) digits='0'+digits.slice(2);
     if(digits.length<10 || digits.length>15){ fail('Please enter a valid WhatsApp number.'); return; }
@@ -15919,10 +15923,10 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
       for(var i=0;i<50 && !window.firebaseApp;i++){ await new Promise(function(r){setTimeout(r,100);}); }
       if(!window.firebaseApp) throw new Error('firebase-not-ready');
       var db=fs.getFirestore(window.firebaseApp);
-      await fs.addDoc(fs.collection(db,'sellerWaitlist'),{
-        name:name, phone:phone, city:city, source:'be-a-seller', status:'waiting',
-        createdAt:fs.serverTimestamp()
-      });
+      var wlData={name:name, phone:phone, city:city, source:'be-a-seller', status:'waiting',
+        createdAt:fs.serverTimestamp()};
+      if(email) wlData.email=email;
+      await fs.addDoc(fs.collection(db,'sellerWaitlist'),wlData);
       try{ localStorage.setItem('ldWaitlistPhone',digits); localStorage.setItem('ldWaitlistName',name); }catch(e){}
       document.getElementById('ld-wl-form').style.display='none';
       document.getElementById('ld-wl-done').style.display='block';
