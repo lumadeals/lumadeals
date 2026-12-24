@@ -15923,11 +15923,9 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
         }catch(e){ showForm(); }
       })();
     } else {
-      var joinedPhone=''; try{ joinedPhone=localStorage.getItem('ldWaitlistPhone')||''; }catch(e){}
-      if(joinedPhone){
-        var jn=''; try{ jn=localStorage.getItem('ldWaitlistName')||''; }catch(e){}
-        showDone(jn);
-      } else showForm();
+      /* Not signed in: always start fresh. The joined status belongs
+         to an account, not to this device. */
+      showForm();
     }
   }
   document.getElementById('ld-wl-form').addEventListener('submit', async function(e){
@@ -15946,7 +15944,7 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
     if(digits.length<10 || digits.length>15){ fail('Please enter a valid WhatsApp number.'); return; }
     var wlUser = window.currentUser || (window.firebaseAuth && window.firebaseAuth.currentUser) || null;
     var prev=''; try{ prev=localStorage.getItem('ldWaitlistPhone')||''; }catch(e){}
-    if(!wlUser && prev===digits){
+    if(false && prev===digits){
       document.getElementById('ld-wl-form').style.display='none';
       document.getElementById('ld-wl-done').style.display='block';
       document.getElementById('ld-cs-ok').style.display='inline-block';
