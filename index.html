@@ -1261,43 +1261,6 @@
       <div id="logo-fallback" class="ld-splash-fallback">LUMA DEALS</div>
     </div>
   </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  <button id="installButton"
-    style="display:none; position: fixed; bottom: 20px; left: 10px; z-index: 10000; background-color: #3498db; color: white; border: none; padding: 6px 12px; border-radius: 20px; box-shadow: 0 3px 8px rgba(0,0,0,0.25); font-weight: bold; font-size: 11px; cursor: pointer;">
-    ⬇️ Install App
-  </button>
 <div class="promo-bar-neon">
     <span class="ld-topbar-msg" id="ld-topbar-msg" aria-live="off"><span class="ld-topbar-dot" aria-hidden="true"></span><span id="ld-topbar-text">Shop Smart. Find Better Deals.</span></span>
 </div>
@@ -7523,20 +7486,8 @@ const houseStreet = [house, street].filter(Boolean).join(", ");
       e.preventDefault();
       deferredPrompt = e;
       window.__ldInstallPrompt = e;
-      document.getElementById('installButton').style.display = 'block';
     });
 
-    document.getElementById('installButton').addEventListener('click', () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then((choiceResult) => {
-          if (choiceResult.outcome === 'accepted') {
-            console.log('User accepted the install prompt');
-          }
-          deferredPrompt = null;
-        });
-      }
-    });
     /* NOTE: no DOMContentLoaded filterCat('All') here on purpose. The
        initial render is owned by loadProductsFromFirestore (skeletons,
        then cached products, then live products). A DCL filterCat call
