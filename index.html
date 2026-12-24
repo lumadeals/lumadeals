@@ -15869,6 +15869,16 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
       </div>
       <p id="ld-wl-done-text"><strong>Welcome to the Waitlist</strong><br>Thank you for your interest in selling on Luma Deals. Our team will contact you on WhatsApp as soon as seller registration opens in your region.</p>
     </div>
+    <div id="ld-wl-login" style="display:none;margin-top:20px">
+      <div style="width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:linear-gradient(145deg,#3BB4EC,#087fb5);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 28px rgba(8,127,181,.35)">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6" fill="#fff" stroke="none"/></svg>
+      </div>
+      <p style="margin:0 0 6px"><strong style="font-size:19px;color:#102a3c">Please Log In First</strong></p>
+      <p style="margin:0;color:#5b7a8d;font-size:14px;line-height:1.6">To join the seller waitlist, please log in to your Luma Deals account first. Your waitlist status will be saved with your account.</p>
+      <p style="margin:8px 0 0;color:#5b7a8d;font-size:14px">ویٹ لسٹ میں شامل ہونے کے لیے پہلے اپنے اکاؤنٹ میں لاگ اِن کریں</p>
+      <button type="button" id="ld-wl-login-btn" style="width:100%;margin-top:18px;background:linear-gradient(135deg,#3BB4EC,#087fb5);color:#fff;border:0;border-radius:999px;padding:15px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 12px 26px rgba(59,180,236,.35)">Log In to Continue</button>
+      <p style="margin:14px 0 0;font-size:13.5px;color:#5b7a8d">New to Luma Deals? <a href="javascript:void(0)" id="ld-wl-signup-link" style="color:#087fb5;font-weight:800;text-decoration:none">Create an account</a></p>
+    </div>
     <button class="ld-cs-btn" id="ld-cs-ok">Done</button>
   </div>
 </div>
@@ -15887,6 +15897,7 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
     document.getElementById('ld-wl-err').style.display='none';
     box.classList.add('open');
     if(!isSeller){
+      document.getElementById('ld-wl-login').style.display='none';
       document.getElementById('ld-wl-form').style.display='none';
       document.getElementById('ld-wl-done').style.display='none';
       document.getElementById('ld-cs-ok').style.display='inline-block';
@@ -15897,11 +15908,13 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
        Guests (not signed in) use this device's saved status. */
     var user = window.currentUser || (window.firebaseAuth && window.firebaseAuth.currentUser) || null;
     function showForm(){
+      document.getElementById('ld-wl-login').style.display='none';
       document.getElementById('ld-wl-form').style.display='block';
       document.getElementById('ld-wl-done').style.display='none';
       document.getElementById('ld-cs-ok').style.display='none';
     }
     function showDone(jn){
+      document.getElementById('ld-wl-login').style.display='none';
       document.getElementById('ld-wl-form').style.display='none';
       document.getElementById('ld-wl-done').style.display='block';
       document.getElementById('ld-cs-ok').style.display='inline-block';
@@ -15923,9 +15936,11 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
         }catch(e){ showForm(); }
       })();
     } else {
-      /* Not signed in: always start fresh. The joined status belongs
-         to an account, not to this device. */
-      showForm();
+      /* Not signed in: ask to log in first. */
+      document.getElementById('ld-wl-form').style.display='none';
+      document.getElementById('ld-wl-done').style.display='none';
+      document.getElementById('ld-wl-login').style.display='block';
+      document.getElementById('ld-cs-ok').style.display='none';
     }
   }
   document.getElementById('ld-wl-form').addEventListener('submit', async function(e){
@@ -16002,6 +16017,8 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
   }
   window.__ldWlCelebrate=celebrate;
   function close(){ box.classList.remove('open'); }
+  document.getElementById('ld-wl-login-btn').addEventListener('click',function(){ close(); if(typeof showPage==='function') showPage('login'); });
+  document.getElementById('ld-wl-signup-link').addEventListener('click',function(){ close(); if(typeof showPage==='function') showPage('signup'); });
   document.getElementById('ld-cs-close').addEventListener('click',close);
   document.getElementById('ld-cs-ok').addEventListener('click',close);
   box.addEventListener('click',function(e){ if(e.target===box) close(); });
