@@ -15865,9 +15865,9 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
         <span class="ld-wl-star" style="right:10%;bottom:18%;color:#a855f7;--sx:58px;--sy:30px;animation-delay:.3s">✦</span>
         <span class="ld-wl-star" style="left:46%;top:2%;color:#22c55e;--sx:6px;--sy:-64px;animation-delay:.18s">★</span>
       </div>
-      <p id="ld-wl-done-text"><strong>You're on the waitlist!</strong><br>We'll message you on WhatsApp as soon as seller registration opens in your region.</p>
+      <p id="ld-wl-done-text"><strong>Welcome to the Waitlist</strong><br>Thank you for your interest in selling on Luma Deals. Our team will contact you on WhatsApp as soon as seller registration opens in your region.</p>
     </div>
-    <button class="ld-cs-btn" id="ld-cs-ok">Got it</button>
+    <button class="ld-cs-btn" id="ld-cs-ok">Done</button>
   </div>
 </div>
 <script>
@@ -15875,12 +15875,12 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
   var box=document.getElementById('ld-coming-soon');
   function open(kind){
     var isSeller = kind==='seller';
-    document.getElementById('ld-cs-title').textContent = isSeller ? 'Not available in your region yet' : 'Our Sellers Coming Soon';
+    document.getElementById('ld-cs-title').textContent = isSeller ? 'Coming Soon to Your Region' : 'Our Sellers Coming Soon';
     document.getElementById('ld-cs-text').textContent = isSeller
-      ? 'Seller registration on Luma Deals Marketplace is not open in your region just yet — but it is coming very soon. Join the waitlist and be among the first sellers when we launch.'
+      ? 'Seller registration for the Luma Deals Marketplace has not yet opened in your region. Join the waitlist today to receive priority access as soon as registration begins.'
       : 'Our marketplace is almost ready. Verified sellers from across Pakistan will soon open their stores on Luma Deals.';
     document.getElementById('ld-cs-urdu').textContent = isSeller
-      ? 'آپ کے علاقے میں ابھی دستیاب نہیں — ویٹ لسٹ میں شامل ہوں، ہم سب سے پہلے آپ کو بتائیں گے'
+      ? 'آپ کے علاقے میں سیلر رجسٹریشن جلد شروع ہو رہی ہے — ویٹ لسٹ میں شامل ہوں اور سب سے پہلے اطلاع حاصل کریں'
       : 'جلد آ رہا ہے — انتظار فرمائیں';
     var joinedPhone=''; try{ joinedPhone=localStorage.getItem('ldWaitlistPhone')||''; }catch(e){}
     var already = isSeller && !!joinedPhone;
@@ -15888,7 +15888,7 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
     document.getElementById('ld-wl-done').style.display = already ? 'block' : 'none';
     if(already){
       var jn=''; try{ jn=localStorage.getItem('ldWaitlistName')||''; }catch(e){}
-      document.getElementById('ld-wl-done-text').innerHTML = '<strong>You are already on the waitlist'+(jn?', '+jn.replace(/[<>&"]/g,''):'')+'!</strong><br>Your details are saved with us. We will message you on WhatsApp as soon as seller registration opens in your region — no need to join again.';
+      document.getElementById('ld-wl-done-text').innerHTML = '<strong>You\'re on the Waitlist'+(jn?', '+jn.replace(/[<>&"]/g,''):'')+'</strong><br>Your details have been securely saved. Our team will contact you on WhatsApp as soon as seller registration opens in your region. No further action is required.';
     }
     document.getElementById('ld-wl-err').style.display='none';
     document.getElementById('ld-cs-ok').style.display = (isSeller && !already) ? 'none' : 'inline-block';
