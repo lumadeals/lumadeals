@@ -4419,7 +4419,6 @@ onAuthStateChanged(getAuth(saApp), user => { if(user) saLoad(); });
 import { getApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import { getFirestore, collection, getDocs, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 const auth = getAuth(getApp());
 const db = getFirestore(getApp());
 const $ = id => document.getElementById(id);
@@ -4572,7 +4571,8 @@ body.ld-admin-menu-open{overflow:hidden}
 
 <script type="module" id="ld-waitlist-js">
 import { getApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 const wlDb=getFirestore(getApp());
 let wlRows=[];
 const escW=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -4671,6 +4671,8 @@ document.getElementById('wl-export').addEventListener('click',()=>{
   var ordersCard=document.getElementById('ordersManagementCard');
   var mainEl=document.querySelector('main.container');
   if(ordersCard&&mainEl)mainEl.appendChild(ordersCard);
+  var wlSection=document.getElementById('wl-section');
+  if(wlSection&&mainEl)mainEl.appendChild(wlSection);
   /* Front page: Order Management only. */
   window.ldShowAdminView('orders');
 })();
