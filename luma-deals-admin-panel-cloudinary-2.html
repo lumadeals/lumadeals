@@ -4418,7 +4418,8 @@ onAuthStateChanged(getAuth(saApp), user => { if(user) saLoad(); });
 <script type="module">
 import { getApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 const auth = getAuth(getApp());
 const db = getFirestore(getApp());
 const $ = id => document.getElementById(id);
@@ -4584,23 +4585,33 @@ function renderWaitlist(){
   document.getElementById('wl-today').textContent=wlRows.filter(r=>{const d=wlDate(r);return d&&d.getTime()>=startToday;}).length;
   document.getElementById('wl-week').textContent=wlRows.filter(r=>{const d=wlDate(r);return d&&(Date.now()-d.getTime())<=7*864e5;}).length;
   document.getElementById('wl-list').innerHTML=rows.length?
-    '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:560px"><tr><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">#</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">Name</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">WhatsApp</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">City</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">Joined</th></tr>'+
-    rows.map((r,i)=>{const d=wlDate(r);return '<tr><td style="padding:10px 8px;border-bottom:1px solid #edf3f7">'+(i+1)+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7"><b>'+escW(r.name)+'</b></td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7">'+escW(r.phone)+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7">'+escW(r.city||'—')+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7">'+(d?d.toLocaleString('en-PK'):'—')+'</td></tr>';}).join('')+'</table></div>'
+    '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:560px"><tr><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">#</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">Name</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">WhatsApp</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">City</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4">Joined</th><th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dcebf4"></th></tr>'+
+    rows.map((r,i)=>{const d=wlDate(r);return '<tr><td style="padding:10px 8px;border-bottom:1px solid #edf3f7">'+(i+1)+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7"><b>'+escW(r.name)+'</b></td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7">'+escW(r.phone)+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7">'+escW(r.city||'—')+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7">'+(d?d.toLocaleString('en-PK'):'—')+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf3f7"><button type="button" class="wl-del" data-id="'+escW(r.id)+'" style="background:#fbe9e7;color:#c0392b;border:0;border-radius:9px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer">Delete</button></td></tr>';}).join('')+'</table></div>'
     :'<p class="help">'+(wlRows.length?'No waitlist entries match your search.':'No one has joined the waitlist yet.')+'</p>';
 }
 window.ldLoadWaitlist=async function(){
   const list=document.getElementById('wl-list');
   list.innerHTML='<p class="help">Loading…</p>';
   try{
+    const user=await new Promise(res=>{ const un=onAuthStateChanged(getAuth(),u=>{un();res(u);}); setTimeout(()=>res(getAuth().currentUser),4000); });
+    if(!user){ list.innerHTML='<p class="help" style="color:#c0392b">Please sign in to the admin panel first, then open Seller Waitlist again.</p>'; return; }
     const snap=await getDocs(collection(wlDb,'sellerWaitlist'));
     wlRows=snap.docs.map(d=>({id:d.id,...d.data()}))
       .sort((a,b)=>((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0));
     renderWaitlist();
   }catch(e){
-    list.innerHTML='<p class="help" style="color:#c0392b">Could not load the waitlist: '+escW(e.message)+'<br>If this says permission denied, publish the sellerWaitlist Firestore rule first.</p>';
+    const em=(getAuth().currentUser&&getAuth().currentUser.email)||'unknown account';
+    list.innerHTML='<p class="help" style="color:#c0392b">Could not load the waitlist: '+escW(e.message)+'<br>Signed in as: <b>'+escW(em)+'</b>. The waitlist can only be read by the main admin account (info.lumadeals@gmail.com). If you are signed in with a different account, sign out and sign in with the admin account, then press Refresh.</p>';
   }
 };
 document.getElementById('wl-refresh').addEventListener('click',()=>window.ldLoadWaitlist());
+document.getElementById('wl-list').addEventListener('click',async e=>{
+  const b=e.target.closest&&e.target.closest('.wl-del'); if(!b) return;
+  if(!confirm('Delete this waitlist entry permanently?')) return;
+  b.disabled=true; b.textContent='Deleting…';
+  try{ await deleteDoc(doc(wlDb,'sellerWaitlist',b.dataset.id)); wlRows=wlRows.filter(r=>r.id!==b.dataset.id); renderWaitlist(); }
+  catch(err){ alert('Could not delete: '+err.message); b.disabled=false; b.textContent='Delete'; }
+});
 document.getElementById('wl-search').addEventListener('input',renderWaitlist);
 document.getElementById('wl-export').addEventListener('click',()=>{
   const csv=['Name,WhatsApp,City,Joined',...wlRows.map(r=>{const d=wlDate(r);
