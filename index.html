@@ -15884,17 +15884,51 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
     document.getElementById('ld-cs-urdu').textContent = isSeller
       ? 'آپ کے علاقے میں سیلر رجسٹریشن جلد شروع ہو رہی ہے — ویٹ لسٹ میں شامل ہوں'
       : 'جلد آ رہا ہے — انتظار فرمائیں';
-    var joinedPhone=''; try{ joinedPhone=localStorage.getItem('ldWaitlistPhone')||''; }catch(e){}
-    var already = isSeller && !!joinedPhone;
-    document.getElementById('ld-wl-form').style.display = (isSeller && !already) ? 'block' : 'none';
-    document.getElementById('ld-wl-done').style.display = already ? 'block' : 'none';
-    if(already){
-      var jn=''; try{ jn=localStorage.getItem('ldWaitlistName')||''; }catch(e){}
-      document.getElementById('ld-wl-done-text').innerHTML = '<strong>You\'re on the Waitlist'+(jn?', '+jn.replace(/[<>&"]/g,''):'')+'</strong><br>Your details have been securely saved. Our team will contact you on WhatsApp as soon as seller registration opens in your region. No further action is required.';
-    }
     document.getElementById('ld-wl-err').style.display='none';
-    document.getElementById('ld-cs-ok').style.display = (isSeller && !already) ? 'none' : 'inline-block';
     box.classList.add('open');
+    if(!isSeller){
+      document.getElementById('ld-wl-form').style.display='none';
+      document.getElementById('ld-wl-done').style.display='none';
+      document.getElementById('ld-cs-ok').style.display='inline-block';
+      return;
+    }
+    /* Joined state is per account: a signed-in account sees its own
+       waitlist status; a different account starts the process fresh.
+       Guests (not signed in) use this device's saved status. */
+    var user = window.currentUser || (window.firebaseAuth && window.firebaseAuth.currentUser) || null;
+    function showForm(){
+      document.getElementById('ld-wl-form').style.display='block';
+      document.getElementById('ld-wl-done').style.display='none';
+      document.getElementById('ld-cs-ok').style.display='none';
+    }
+    function showDone(jn){
+      document.getElementById('ld-wl-form').style.display='none';
+      document.getElementById('ld-wl-done').style.display='block';
+      document.getElementById('ld-cs-ok').style.display='inline-block';
+      document.getElementById('ld-wl-done-text').innerHTML = '<strong>You\'re on the Waitlist'+(jn?', '+String(jn).replace(/[<>&"]/g,''):'')+'</strong><br>Your details have been securely saved. Our team will contact you on WhatsApp as soon as seller registration opens in your region. No further action is required.';
+    }
+    if(user && user.uid){
+      document.getElementById('ld-wl-form').style.display='none';
+      document.getElementById('ld-wl-done').style.display='block';
+      document.getElementById('ld-cs-ok').style.display='none';
+      document.getElementById('ld-wl-done-text').innerHTML='<strong>Checking your waitlist status…</strong>';
+      (async function(){
+        try{
+          var fs=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+          for(var i=0;i<50 && !window.firebaseApp;i++){ await new Promise(function(r){setTimeout(r,100);}); }
+          var db=fs.getFirestore(window.firebaseApp);
+          var snap=await fs.getDocs(fs.query(fs.collection(db,'sellerWaitlist'),fs.where('uid','==',user.uid),fs.limit(1)));
+          if(!snap.empty) showDone(snap.docs[0].data().name||'');
+          else showForm();
+        }catch(e){ showForm(); }
+      })();
+    } else {
+      var joinedPhone=''; try{ joinedPhone=localStorage.getItem('ldWaitlistPhone')||''; }catch(e){}
+      if(joinedPhone){
+        var jn=''; try{ jn=localStorage.getItem('ldWaitlistName')||''; }catch(e){}
+        showDone(jn);
+      } else showForm();
+    }
   }
   document.getElementById('ld-wl-form').addEventListener('submit', async function(e){
     e.preventDefault();
@@ -15910,8 +15944,9 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
     var digits=phone.replace(/[^0-9]/g,'');
     if(digits.indexOf('92')===0 && digits.length===12) digits='0'+digits.slice(2);
     if(digits.length<10 || digits.length>15){ fail('Please enter a valid WhatsApp number.'); return; }
+    var wlUser = window.currentUser || (window.firebaseAuth && window.firebaseAuth.currentUser) || null;
     var prev=''; try{ prev=localStorage.getItem('ldWaitlistPhone')||''; }catch(e){}
-    if(prev===digits){
+    if(!wlUser && prev===digits){
       document.getElementById('ld-wl-form').style.display='none';
       document.getElementById('ld-wl-done').style.display='block';
       document.getElementById('ld-cs-ok').style.display='inline-block';
@@ -15926,6 +15961,7 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
       var wlData={name:name, phone:phone, city:city, source:'be-a-seller', status:'waiting',
         createdAt:fs.serverTimestamp()};
       if(email) wlData.email=email;
+      if(wlUser && wlUser.uid) wlData.uid=wlUser.uid;
       await fs.addDoc(fs.collection(db,'sellerWaitlist'),wlData);
       try{ localStorage.setItem('ldWaitlistPhone',digits); localStorage.setItem('ldWaitlistName',name); }catch(e){}
       document.getElementById('ld-wl-form').style.display='none';
