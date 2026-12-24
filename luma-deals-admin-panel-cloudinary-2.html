@@ -4616,16 +4616,17 @@ function renderWaitlist(){
   document.getElementById('wl-week').textContent=wlRows.filter(r=>{const d=wlDate(r);return d&&(Date.now()-d.getTime())<=7*864e5;}).length;
   document.getElementById('wl-list').innerHTML=rows.length?
     rows.map((r,i)=>{const d=wlDate(r);const wa=String(r.phone||'').replace(/[^0-9]/g,'').replace(/^0/,'92');
+      const waMsg=encodeURIComponent('Assalam-o-Alaikum '+(r.name||'')+',\n\nThank you for joining the Luma Deals Marketplace seller waitlist. We are pleased to inform you that seller registration is opening soon in your region.\n\nOur team will share the complete registration process and next steps with you shortly. Please stay connected.\n\nWarm regards,\nTeam Luma Deals\nlumadeals.shop');
       const initial=escW(String(r.name||'?').trim().charAt(0).toUpperCase()||'?');
       return '<div class="wl-card"><div class="wl-card-top"><div class="wl-avatar">'+initial+'</div>'
       +'<div><div class="wl-name">'+escW(r.name)+'</div><div class="wl-joined">#'+(i+1)+' · Joined '+(d?d.toLocaleString('en-PK',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'—')+'</div></div>'
       +'<span class="wl-chip">Waiting</span></div>'
       +'<div class="wl-rows">'
-      +'<div class="wl-row"><span class="k">WhatsApp</span><span class="v"><a href="https://wa.me/'+wa+'" target="_blank" rel="noopener">'+escW(r.phone)+'</a></span></div>'
+      +'<div class="wl-row"><span class="k">WhatsApp</span><span class="v"><a href="https://wa.me/'+wa+'?text='+waMsg+'" target="_blank" rel="noopener">'+escW(r.phone)+'</a></span></div>'
       +'<div class="wl-row"><span class="k">Email</span><span class="v">'+(r.email?'<a href="mailto:'+escW(r.email)+'">'+escW(r.email)+'</a>':'—')+'</span></div>'
       +'<div class="wl-row"><span class="k">City</span><span class="v">'+escW(r.city||'—')+'</span></div>'
       +'</div>'
-      +'<div class="wl-card-actions"><a class="wl-wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">Message on WhatsApp</a>'
+      +'<div class="wl-card-actions"><a class="wl-wa" href="https://wa.me/'+wa+'?text='+waMsg+'" target="_blank" rel="noopener">Message on WhatsApp</a>'
       +'<button type="button" class="wl-del" data-id="'+escW(r.id)+'">Delete</button></div></div>';}).join('')
     :'<p class="wl-empty">'+(wlRows.length?'No waitlist entries match your search.':'No one has joined the waitlist yet.')+'</p>';
 }
