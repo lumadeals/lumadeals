@@ -4616,7 +4616,7 @@ function renderWaitlist(){
   document.getElementById('wl-week').textContent=wlRows.filter(r=>{const d=wlDate(r);return d&&(Date.now()-d.getTime())<=7*864e5;}).length;
   document.getElementById('wl-list').innerHTML=rows.length?
     rows.map((r,i)=>{const d=wlDate(r);const wa=String(r.phone||'').replace(/[^0-9]/g,'').replace(/^0/,'92');
-      const waMsg=encodeURIComponent('Assalam-o-Alaikum '+(r.name||'')+',\n\nThank you for joining the Luma Deals Marketplace seller waitlist. We are pleased to inform you that seller registration is opening soon in your region.\n\nOur team will share the complete registration process and next steps with you shortly. Please stay connected.\n\nWarm regards,\nTeam Luma Deals\nlumadeals.shop');
+      const waMsg=encodeURIComponent('Assalam-o-Alaikum '+(r.name||'')+',\n\nWe are pleased to inform you that the Luma Deals Marketplace has officially launched.\n\nYou can now register as a seller, open your online store and start selling your products to customers across Pakistan.\n\nTo get started, visit lumadeals.shop and tap "Be a Seller" to complete your registration.\n\nWarm regards,\nTeam Luma Deals\nlumadeals.shop');
       const initial=escW(String(r.name||'?').trim().charAt(0).toUpperCase()||'?');
       return '<div class="wl-card"><div class="wl-card-top"><div class="wl-avatar">'+initial+'</div>'
       +'<div><div class="wl-name">'+escW(r.name)+'</div><div class="wl-joined">#'+(i+1)+' · Joined '+(d?d.toLocaleString('en-PK',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'—')+'</div></div>'
