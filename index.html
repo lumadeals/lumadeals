@@ -16197,8 +16197,7 @@ var css='#ld-ny-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-eve
 +'@keyframes ld-ny-rise{to{opacity:1;transform:translateY(0) scale(1)}}'
 +'@keyframes ld-ny-fade{to{opacity:1}}'
 +'@media(max-width:600px){#ld-ny-text{top:26%}}'
-+'#ld-ny-hint{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:9999;pointer-events:none;font-family:Arial,sans-serif;font-size:17px;font-weight:800;letter-spacing:.4px;color:#fff;background:rgba(10,16,28,.55);border:1px solid rgba(255,215,106,.65);border-radius:999px;padding:12px 24px;box-shadow:0 0 18px rgba(255,196,64,.45);opacity:0;transition:opacity .8s ease;animation:ld-ny-pulse 1.6s ease-in-out infinite}'
-+'@keyframes ld-ny-pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.07)}}';
+;
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 var cv=document.createElement('canvas');cv.id='ld-ny-canvas';document.body.appendChild(cv);
 var tx=document.createElement('div');tx.id='ld-ny-text';
@@ -16206,31 +16205,63 @@ var word='Happy New Year',letters='';
 for(var i=0;i<word.length;i++){var ch=word[i];letters+=ch===' '?' ':'<span class="ny-l" style="animation-delay:'+(0.12+i*0.055)+'s">'+ch+'</span>';}
 tx.innerHTML='<span class="ny-small">✦ Luma Deals ✦</span><span class="ny-big">'+letters+'</span><span class="ny-year">2027</span><span class="ny-sub">Wishing you a year of happiness, success and great deals!</span>';
 document.body.appendChild(tx);
-var hint=document.createElement('div');hint.id='ld-ny-hint';hint.textContent='👆 Tap anywhere for sound 🔊';document.body.appendChild(hint);
-setTimeout(function(){if(!nyOn)hint.style.opacity='1';},500);
 /* Sound + vibration: browsers block autoplay audio, so both start on first tap */
 var nyOn=false,ac=null,master=null,noiseBuf=null,lastPop=0,lastVib=0;
+var boomURI=null;
+function nyMakeBoom(){
+ /* Build a firework boom WAV at runtime (no external file, tiny code) */
+ try{
+  var sr=22050,dur=1.1,n=Math.floor(sr*dur),pcm=new Int16Array(n);
+  for(var i=0;i<n;i++){
+   var t=i/sr,env=Math.exp(-t*4.2);
+   var boom=Math.sin(2*Math.PI*(95-55*t)*t)*Math.exp(-t*5.5);
+   var pop=(Math.random()*2-1)*Math.exp(-t*22);
+   var crackle=(Math.random()<.012?(Math.random()*2-1)*.9:0)*Math.exp(-t*2.2)*(t>.12?1:0);
+   var v=(boom*.95+pop*.85+crackle*.7)*env;
+   v=Math.max(-1,Math.min(1,v*1.25));
+   pcm[i]=v*32767;
+  }
+  var buf=new ArrayBuffer(44+n*2),dv=new DataView(buf);
+  function ws(o,str){for(var j=0;j<str.length;j++)dv.setUint8(o+j,str.charCodeAt(j));}
+  ws(0,'RIFF');dv.setUint32(4,36+n*2,true);ws(8,'WAVEfmt ');dv.setUint32(16,16,true);
+  dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);
+  dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,n*2,true);
+  for(var k=0;k<n;k++)dv.setInt16(44+k*2,pcm[k],true);
+  var bytes=new Uint8Array(buf),bin='';
+  for(var c=0;c<bytes.length;c+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(c,c+8192));
+  boomURI='data:audio/wav;base64,'+btoa(bin);
+ }catch(e){boomURI=null;}
+}
+function nyBoom(vol){
+ /* HTMLAudioElement: most reliable playback route on Android Chrome */
+ if(!boomURI)nyMakeBoom();
+ if(!boomURI)return;
+ try{var a=new Audio(boomURI);a.volume=vol||1;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
+}
 function nyInit(){
  if(nyOn)return;nyOn=true;
- hint.style.opacity='0';setTimeout(function(){hint.remove();},850);
+ try{if(navigator.vibrate)navigator.vibrate([30,40,60]);}catch(e){}
+ /* 1) immediate audible boom via media element, inside the tap gesture */
+ nyBoom(1);
+ setTimeout(function(){nyBoom(.95);},420);
+ setTimeout(function(){nyBoom(.9);},860);
+ /* 2) WebAudio as second layer, scheduled ONLY after resume() resolves */
  try{
   ac=new (window.AudioContext||window.webkitAudioContext)();
-  if(ac.state==='suspended')ac.resume();
-  master=ac.createGain();master.gain.value=.85;var comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination);var ub=ac.createBuffer(1,1,ac.sampleRate),us=ac.createBufferSource();us.buffer=ub;us.connect(ac.destination);us.start(0);
+  master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);
   noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);
   var d=noiseBuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,1.6);
+  var go=function(){lastPop=0;nyPop(true);};
+  if(ac.state==='running')go();
+  else{ac.onstatechange=function(){if(ac.state==='running')go();};var rp=ac.resume();if(rp&&rp.then)rp.then(go).catch(function(){});}
  }catch(e){ac=null;}
- try{if(navigator.vibrate)navigator.vibrate([30,40,60]);}catch(e){}
- /* instant volley so tap is heard even late */
- setTimeout(function(){lastPop=0;nyPop(true);},60);
- setTimeout(function(){lastPop=0;nyPop(true);},420);
- setTimeout(function(){lastPop=0;nyPop(true);},820);
  try{for(var v=0;v<6;v++)(function(v){setTimeout(function(){if(window.__nyLaunch)window.__nyLaunch(true);},v*180);})(v);}catch(e){}
 }
 ['pointerdown','touchstart','click'].forEach(function(ev){document.addEventListener(ev,nyInit,{passive:true});});
 function nyPop(big){
+ var now=performance.now();if(now-lastPop<(big?260:420))return;lastPop=now;
+ if(nyOn)nyBoom(big?1:.75);
  if(!ac||ac.state!=='running')return;
- var now=performance.now();if(now-lastPop<90)return;lastPop=now;
  try{
   var t=ac.currentTime;
   /* deep boom */
@@ -16264,7 +16295,6 @@ function nyVibrate(big){
 }
 requestAnimationFrame(function(){tx.style.opacity='1';});
 setTimeout(function(){tx.style.opacity='0';},6000);
-setTimeout(function(){if(!nyOn)hint.style.opacity='0';},12000);
 setTimeout(function(){tx.remove();},7400);
 var ctx=cv.getContext('2d'),W,H,DPR=Math.min(devicePixelRatio||1,2);
 function rs(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
@@ -16325,7 +16355,7 @@ function frame(t){
   return true;
  });
  if(el<22000||rockets.length||parts.length)requestAnimationFrame(frame);
- else{cv.remove();st.remove();hint.remove();['pointerdown','touchstart','click'].forEach(function(ev){document.removeEventListener(ev,nyInit);});if(ac){try{ac.close();}catch(e){}}try{if(navigator.vibrate)navigator.vibrate(0);}catch(e){}}
+ else{cv.remove();st.remove();['pointerdown','touchstart','click'].forEach(function(ev){document.removeEventListener(ev,nyInit);});if(ac){try{ac.close();}catch(e){}}try{if(navigator.vibrate)navigator.vibrate(0);}catch(e){}}
 }
 requestAnimationFrame(frame);
 }catch(e){}
