@@ -16196,7 +16196,9 @@ var css='#ld-ny-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-eve
 +'@keyframes ld-ny-shine{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}'
 +'@keyframes ld-ny-rise{to{opacity:1;transform:translateY(0) scale(1)}}'
 +'@keyframes ld-ny-fade{to{opacity:1}}'
-+'@media(max-width:600px){#ld-ny-text{top:26%}}';
++'@media(max-width:600px){#ld-ny-text{top:26%}}'
++'#ld-ny-hint{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9999;pointer-events:none;font-family:Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:.4px;color:#fff;background:rgba(10,16,28,.55);border:1px solid rgba(255,215,106,.65);border-radius:999px;padding:7px 16px;box-shadow:0 0 18px rgba(255,196,64,.45);opacity:0;transition:opacity .8s ease;animation:ld-ny-pulse 1.6s ease-in-out infinite}'
++'@keyframes ld-ny-pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.07)}}';
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 var cv=document.createElement('canvas');cv.id='ld-ny-canvas';document.body.appendChild(cv);
 var tx=document.createElement('div');tx.id='ld-ny-text';
@@ -16204,8 +16206,54 @@ var word='Happy New Year',letters='';
 for(var i=0;i<word.length;i++){var ch=word[i];letters+=ch===' '?' ':'<span class="ny-l" style="animation-delay:'+(0.12+i*0.055)+'s">'+ch+'</span>';}
 tx.innerHTML='<span class="ny-small">✦ Luma Deals ✦</span><span class="ny-big">'+letters+'</span><span class="ny-year">2027</span><span class="ny-sub">Wishing you a year of happiness, success and great deals!</span>';
 document.body.appendChild(tx);
+var hint=document.createElement('div');hint.id='ld-ny-hint';hint.textContent='Tap for sound 🔊';document.body.appendChild(hint);
+setTimeout(function(){if(!nyOn)hint.style.opacity='1';},900);
+/* Sound + vibration: browsers block autoplay audio, so both start on first tap */
+var nyOn=false,ac=null,master=null,noiseBuf=null,lastPop=0,lastVib=0;
+function nyInit(){
+ if(nyOn)return;nyOn=true;
+ hint.style.opacity='0';setTimeout(function(){hint.remove();},850);
+ try{
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==='suspended')ac.resume();
+  master=ac.createGain();master.gain.value=.16;master.connect(ac.destination);
+  noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);
+  var d=noiseBuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,1.6);
+ }catch(e){ac=null;}
+ try{if(navigator.vibrate)navigator.vibrate(25);}catch(e){}
+}
+['pointerdown','touchstart','click'].forEach(function(ev){document.addEventListener(ev,nyInit,{passive:true});});
+function nyPop(big){
+ if(!ac||ac.state!=='running')return;
+ var now=performance.now();if(now-lastPop<90)return;lastPop=now;
+ try{
+  var t=ac.currentTime;
+  /* deep boom */
+  var o=ac.createOscillator(),og=ac.createGain();
+  o.type='sine';o.frequency.setValueAtTime(big?110:90,t);o.frequency.exponentialRampToValueAtTime(38,t+.45);
+  og.gain.setValueAtTime(big?.9:.55,t);og.gain.exponentialRampToValueAtTime(.001,t+.5);
+  o.connect(og);og.connect(master);o.start(t);o.stop(t+.55);
+  /* burst noise */
+  var src=ac.createBufferSource();src.buffer=noiseBuf;
+  var f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=big?900:650;
+  var g=ac.createGain();g.gain.setValueAtTime(big?.8:.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);
+  src.connect(f);f.connect(g);g.connect(master);src.start(t);src.stop(t+.65);
+  /* crackles */
+  for(var c=0;c<(big?7:4);c++)(function(c){
+   var ct=t+.18+Math.random()*.7,cs=ac.createBufferSource();cs.buffer=noiseBuf;
+   var cf=ac.createBiquadFilter();cf.type='highpass';cf.frequency.value=2800;
+   var cg=ac.createGain();cg.gain.setValueAtTime(.22,ct);cg.gain.exponentialRampToValueAtTime(.001,ct+.07);
+   cs.connect(cf);cf.connect(cg);cg.connect(master);cs.start(ct,Math.random()*.3);cs.stop(ct+.1);
+  })(c);
+ }catch(e){}
+}
+function nyVibrate(big){
+ if(!nyOn)return;
+ var now=performance.now();if(now-lastVib<280)return;lastVib=now;
+ try{if(navigator.vibrate)navigator.vibrate(big?[28,45,28]:16);}catch(e){}
+}
 requestAnimationFrame(function(){tx.style.opacity='1';});
-setTimeout(function(){tx.style.opacity='0';},6000);
+setTimeout(function(){tx.style.opacity='0';hint.style.opacity='0';},6000);
 setTimeout(function(){tx.remove();},7400);
 var ctx=cv.getContext('2d'),W,H,DPR=Math.min(devicePixelRatio||1,2);
 function rs(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
@@ -16227,6 +16275,7 @@ function explode(r){
   else{a=Math.random()*Math.PI*2;sp=(0.35+Math.pow(Math.random(),.55)*0.9)*(r.big?10.5:7.8);}
   parts.push({x:r.x,y:r.ty,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:z,life:1,decay:decay,grav:grav,kind:kind,c:Math.random()<.3?r.c2:(Math.random()<.18?'#ffffff':r.c),trail:[]});
  }
+ nyPop(r.big);nyVibrate(r.big);
  /* bright core flash */
  parts.push({x:r.x,y:r.ty,vx:0,vy:0,z:2.6,life:1,decay:.09,grav:0,kind:'flash',c:r.c,trail:[]});
 }
@@ -16239,7 +16288,7 @@ function frame(t){
  if(el<14500){for(var si=0;si<sparks.length;si++){var sk=sparks[si],tw=.35+.65*Math.abs(Math.sin(t*.001*sk.sp+sk.ph));ctx.globalAlpha=tw*.8*(el>12000?(14500-el)/2500:1);ctx.beginPath();ctx.arc(sk.x*W,sk.y*H,sk.r,0,7);ctx.fillStyle='#fff3c4';ctx.shadowColor='#ffd76a';ctx.shadowBlur=8;ctx.fill();}ctx.shadowBlur=0;ctx.globalAlpha=1;}
  if(el<5200&&t-last>(el<3000?330:560)){launch(Math.random()<.55);last=t;}
  else if(el>=5200&&el<12500&&t-last>1250){launch(Math.random()<.35);last=t;}
- if(!finale&&el>5400){finale=true;for(var f=0;f<8;f++)(function(f){setTimeout(function(){launch(true);},f*130);})(f);}
+ if(!finale&&el>5400){finale=true;if(nyOn){try{if(navigator.vibrate)navigator.vibrate([35,50,35,50,80]);}catch(e){}}for(var f=0;f<8;f++)(function(f){setTimeout(function(){launch(true);},f*130);})(f);}
  rockets=rockets.filter(function(r){
   r.x+=r.vx;r.y+=r.vy;
   ctx.globalCompositeOperation='source-over';
@@ -16264,7 +16313,7 @@ function frame(t){
   return true;
  });
  if(el<16000||rockets.length||parts.length)requestAnimationFrame(frame);
- else{cv.remove();st.remove();}
+ else{cv.remove();st.remove();hint.remove();['pointerdown','touchstart','click'].forEach(function(ev){document.removeEventListener(ev,nyInit);});if(ac){try{ac.close();}catch(e){}}try{if(navigator.vibrate)navigator.vibrate(0);}catch(e){}}
 }
 requestAnimationFrame(frame);
 }catch(e){}
