@@ -16173,5 +16173,103 @@ body.dark-mode #page-wishlist .ld-wishlist-empty-art{background:linear-gradient(
 }
 </style>
 
+<!-- Happy New Year 2027 fireworks — auto-expires after 1 Jan 2027 (Asia/Karachi) -->
+<script id="ld-newyear-2027">
+(function(){
+try{
+var qs=new URLSearchParams(location.search);
+var pkt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+if(qs.get('newyear')!=='1'&&pkt!=='2026-12-31'&&pkt!=='2027-01-01')return;
+if(qs.get('newyear')!=='1'&&sessionStorage.getItem('ld-ny2027'))return;
+sessionStorage.setItem('ld-ny2027','1');
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var css='#ld-ny-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998}'
++'#ld-ny-text{position:fixed;left:50%;top:29%;transform:translate(-50%,-50%);z-index:9999;pointer-events:none;text-align:center;width:96vw;max-width:900px;font-family:Georgia,"Times New Roman",serif;opacity:0;transition:opacity 1.2s ease}'
++'#ld-ny-text:before{content:"";position:absolute;left:50%;top:50%;width:118%;height:195%;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(8,12,22,.34) 0%,rgba(8,12,22,.16) 45%,rgba(8,12,22,0) 70%);z-index:-1}'
++'#ld-ny-text .ny-small{display:flex;align-items:center;justify-content:center;gap:14px;font-family:Arial,sans-serif;font-size:clamp(11px,2.4vw,14px);font-weight:700;letter-spacing:6px;color:#bfe9ff;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.8),0 0 16px rgba(59,180,236,.9)}'
++'#ld-ny-text .ny-small:before,#ld-ny-text .ny-small:after{content:"";height:1px;width:min(90px,18vw);background:linear-gradient(90deg,transparent,#ffd76a)}'
++'#ld-ny-text .ny-small:after{background:linear-gradient(90deg,#ffd76a,transparent)}'
++'#ld-ny-text .ny-big{display:block;margin-top:6px;font-size:clamp(44px,10.5vw,96px);line-height:1.04;font-weight:700;letter-spacing:.5px;filter:drop-shadow(0 2px 2px rgba(60,35,0,.6)) drop-shadow(0 0 20px rgba(255,196,64,.7)) drop-shadow(0 10px 32px rgba(10,14,24,.5))}'
++'#ld-ny-text .ny-big .ny-l{display:inline-block;opacity:0;transform:translateY(26px) scale(.8);background:linear-gradient(180deg,#fffbe9 0%,#ffd76a 38%,#e8a93d 68%,#fff0bc 100%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:ld-ny-rise .7s cubic-bezier(.2,.9,.3,1.35) forwards}'
++'#ld-ny-text .ny-year{display:block;font-size:clamp(52px,13vw,120px);line-height:1.02;font-weight:700;letter-spacing:10px;background:linear-gradient(100deg,#ffe9a8 0%,#ffb52e 25%,#fffbe9 45%,#ffd76a 65%,#c9932b 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ld-ny-shine 2.8s ease-in-out infinite .35s;filter:drop-shadow(0 2px 2px rgba(60,35,0,.65)) drop-shadow(0 0 28px rgba(255,180,40,.85)) drop-shadow(0 12px 38px rgba(10,14,24,.55))}'
++'#ld-ny-text .ny-sub{display:block;margin-top:12px;font-family:Arial,sans-serif;font-size:clamp(14px,3vw,19px);font-weight:600;color:#ffffff;letter-spacing:.6px;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 18px rgba(59,180,236,.95),0 4px 22px rgba(0,0,0,.6);opacity:0;animation:ld-ny-fade 1s ease 1.15s forwards}'
++'@keyframes ld-ny-shine{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}'
++'@keyframes ld-ny-rise{to{opacity:1;transform:translateY(0) scale(1)}}'
++'@keyframes ld-ny-fade{to{opacity:1}}'
++'@media(max-width:600px){#ld-ny-text{top:26%}}';
+var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+var cv=document.createElement('canvas');cv.id='ld-ny-canvas';document.body.appendChild(cv);
+var tx=document.createElement('div');tx.id='ld-ny-text';
+var word='Happy New Year',letters='';
+for(var i=0;i<word.length;i++){var ch=word[i];letters+=ch===' '?' ':'<span class="ny-l" style="animation-delay:'+(0.12+i*0.055)+'s">'+ch+'</span>';}
+tx.innerHTML='<span class="ny-small">✦ Luma Deals ✦</span><span class="ny-big">'+letters+'</span><span class="ny-year">2027</span><span class="ny-sub">Wishing you a year of happiness, success and great deals!</span>';
+document.body.appendChild(tx);
+requestAnimationFrame(function(){tx.style.opacity='1';});
+setTimeout(function(){tx.style.opacity='0';},6000);
+setTimeout(function(){tx.remove();},7400);
+var ctx=cv.getContext('2d'),W,H,DPR=Math.min(devicePixelRatio||1,2);
+function rs(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+rs();addEventListener('resize',rs);
+var COLORS=['#ffd76a','#3BB4EC','#ffffff','#ff7eb6','#b18cff','#7dffce','#ffb35c','#ff5c7a','#5ce1ff'];
+var rockets=[],parts=[],sparks=[],start=performance.now(),last=0,finale=false;
+for(var s=0;s<90;s++)sparks.push({x:Math.random(),y:Math.random()*0.75,r:.6+Math.random()*1.5,ph:Math.random()*6.28,sp:.6+Math.random()*1.6});
+function launch(big){
+ var x=W*(0.06+Math.random()*0.88),ty=H*(0.07+Math.random()*0.4);
+ rockets.push({x:x,y:H+10,ty:ty,vy:-(H-ty)/32-Math.random()*2.4,vx:(Math.random()-.5)*1.4,c:COLORS[Math.random()*COLORS.length|0],c2:COLORS[Math.random()*COLORS.length|0],big:big,type:Math.random()});
+}
+function explode(r){
+ var kind=r.type<.45?'sphere':(r.type<.65?'ring':(r.type<.85?'willow':'crackle'));
+ var n=r.big?210:125;
+ for(var i=0;i<n;i++){
+  var a,sp,z=.35+Math.random()*1.2,decay=.005+Math.random()*.01,grav=.045;
+  if(kind==='ring'){a=(i/n)*Math.PI*2+(Math.random()-.5)*.05;sp=(r.big?8.6:6.6)+Math.random()*.5;z=.95+Math.random()*.25;}
+  else if(kind==='willow'){a=Math.random()*Math.PI*2;sp=(0.3+Math.pow(Math.random(),.7)*0.8)*(r.big?8:6);decay=.0028+Math.random()*.004;grav=.028;}
+  else{a=Math.random()*Math.PI*2;sp=(0.35+Math.pow(Math.random(),.55)*0.9)*(r.big?10.5:7.8);}
+  parts.push({x:r.x,y:r.ty,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:z,life:1,decay:decay,grav:grav,kind:kind,c:Math.random()<.3?r.c2:(Math.random()<.18?'#ffffff':r.c),trail:[]});
+ }
+ /* bright core flash */
+ parts.push({x:r.x,y:r.ty,vx:0,vy:0,z:2.6,life:1,decay:.09,grav:0,kind:'flash',c:r.c,trail:[]});
+}
+for(var i=0;i<7;i++)(function(i){setTimeout(function(){launch(true);},i*200);})(i);
+for(var k=0;k<5;k++)(function(k){setTimeout(function(){explode({x:W*(.12+Math.random()*.76),ty:H*(.09+Math.random()*.3),c:COLORS[Math.random()*COLORS.length|0],c2:COLORS[Math.random()*COLORS.length|0],big:true,type:Math.random()});},120+k*420);})(k);
+function frame(t){
+ var el=t-start;
+ ctx.clearRect(0,0,W,H);
+ ctx.globalCompositeOperation='source-over';
+ if(el<14500){for(var si=0;si<sparks.length;si++){var sk=sparks[si],tw=.35+.65*Math.abs(Math.sin(t*.001*sk.sp+sk.ph));ctx.globalAlpha=tw*.8*(el>12000?(14500-el)/2500:1);ctx.beginPath();ctx.arc(sk.x*W,sk.y*H,sk.r,0,7);ctx.fillStyle='#fff3c4';ctx.shadowColor='#ffd76a';ctx.shadowBlur=8;ctx.fill();}ctx.shadowBlur=0;ctx.globalAlpha=1;}
+ if(el<5200&&t-last>(el<3000?330:560)){launch(Math.random()<.55);last=t;}
+ else if(el>=5200&&el<12500&&t-last>1250){launch(Math.random()<.35);last=t;}
+ if(!finale&&el>5400){finale=true;for(var f=0;f<8;f++)(function(f){setTimeout(function(){launch(true);},f*130);})(f);}
+ rockets=rockets.filter(function(r){
+  r.x+=r.vx;r.y+=r.vy;
+  ctx.globalCompositeOperation='source-over';
+  ctx.beginPath();ctx.arc(r.x,r.y,2.6,0,7);ctx.fillStyle=r.c;ctx.shadowColor=r.c;ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0;
+  if(Math.random()<.8)parts.push({x:r.x+(Math.random()-.5)*3,y:r.y+4,vx:(Math.random()-.5)*.5,vy:1+Math.random(),z:.7,life:.7,decay:.05,grav:0,kind:'spark',c:'#ffe9a8',trail:[]});
+  if(r.y<=r.ty){explode(r);return false;}return true;
+ });
+ if(parts.length>3200)parts.splice(0,parts.length-3200);
+ parts=parts.filter(function(p){
+  p.trail.push([p.x,p.y]);if(p.trail.length>(p.kind==='willow'?13:8))p.trail.shift();
+  p.x+=p.vx*p.z;p.y+=p.vy*p.z;p.vy+=p.grav;p.vx*=.992;p.vy*=.994;p.life-=p.decay;
+  if(p.life<=0)return false;
+  ctx.globalCompositeOperation='source-over';
+  for(var j=0;j<p.trail.length;j++){
+   var tp=p.trail[j],f=j/p.trail.length;
+   ctx.beginPath();ctx.arc(tp[0],tp[1],2.2*p.z*f,0,7);
+   ctx.globalAlpha=p.life*f*.55;ctx.fillStyle=p.c;ctx.fill();
+  }
+  var tw2=p.kind==='crackle'?(Math.random()<.35?1.9:.45):1;
+  ctx.globalAlpha=Math.min(1,p.life*tw2);ctx.beginPath();ctx.arc(p.x,p.y,(p.kind==='flash'?9:2.1*p.z)*tw2,0,7);
+  ctx.fillStyle=p.c;ctx.shadowColor=p.c;ctx.shadowBlur=(p.kind==='flash'?42:8*p.z);ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1;
+  return true;
+ });
+ if(el<16000||rockets.length||parts.length)requestAnimationFrame(frame);
+ else{cv.remove();st.remove();}
+}
+requestAnimationFrame(frame);
+}catch(e){}
+})();
+</script>
+
 </body>
 </html>
