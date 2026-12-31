@@ -16205,86 +16205,161 @@ var word='Happy New Year',letters='';
 for(var i=0;i<word.length;i++){var ch=word[i];letters+=ch===' '?' ':'<span class="ny-l" style="animation-delay:'+(0.12+i*0.055)+'s">'+ch+'</span>';}
 tx.innerHTML='<span class="ny-small">✦ Luma Deals ✦</span><span class="ny-big">'+letters+'</span><span class="ny-year">2027</span><span class="ny-sub">Wishing you a year of happiness, success and great deals!</span>';
 document.body.appendChild(tx);
-/* Sound + vibration: browsers block autoplay audio, so both start on first tap */
-var nyOn=false,ac=null,master=null,noiseBuf=null,lastPop=0,lastVib=0;
-var boomURI=null;
-function nyMakeBoom(){
- /* Build a firework boom WAV at runtime (no external file, tiny code) */
- try{
-  var sr=22050,dur=1.1,n=Math.floor(sr*dur),pcm=new Int16Array(n);
-  for(var i=0;i<n;i++){
-   var t=i/sr,env=Math.exp(-t*4.2);
-   var boom=Math.sin(2*Math.PI*(95-55*t)*t)*Math.exp(-t*5.5);
-   var pop=(Math.random()*2-1)*Math.exp(-t*22);
-   var crackle=(Math.random()<.012?(Math.random()*2-1)*.9:0)*Math.exp(-t*2.2)*(t>.12?1:0);
-   var v=(boom*.95+pop*.85+crackle*.7)*env;
-   v=Math.max(-1,Math.min(1,v*1.25));
-   pcm[i]=v*32767;
-  }
-  var buf=new ArrayBuffer(44+n*2),dv=new DataView(buf);
-  function ws(o,str){for(var j=0;j<str.length;j++)dv.setUint8(o+j,str.charCodeAt(j));}
-  ws(0,'RIFF');dv.setUint32(4,36+n*2,true);ws(8,'WAVEfmt ');dv.setUint32(16,16,true);
-  dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);
-  dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,n*2,true);
-  for(var k=0;k<n;k++)dv.setInt16(44+k*2,pcm[k],true);
-  var bytes=new Uint8Array(buf),bin='';
-  for(var c=0;c<bytes.length;c+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(c,c+8192));
-  boomURI='data:audio/wav;base64,'+btoa(bin);
- }catch(e){boomURI=null;}
+/* Sound + vibration: browsers block autoplay audio, so both start on first tap.
+   Realistic firework acoustics synthesized at runtime (no external files):
+   launch whoosh/whistle, deep boom + crack transient, crackle tail, echo,
+   near/mid/far distance variants with stereo pan baked into generated WAVs.
+   HTMLAudioElement playback = most reliable route on Android Chrome. */
+var nyOn=false,ac=null,master=null,noiseBuf=null,lastPop=0,lastVib=0,lastWhoosh=0;
+var nyCache={};
+function nyWavURI(L,R,sr){
+ var n=L.length,buf=new ArrayBuffer(44+n*4),dv=new DataView(buf);
+ function ws(o,str){for(var j=0;j<str.length;j++)dv.setUint8(o+j,str.charCodeAt(j));}
+ ws(0,'RIFF');dv.setUint32(4,36+n*4,true);ws(8,'WAVEfmt ');dv.setUint32(16,16,true);
+ dv.setUint16(20,1,true);dv.setUint16(22,2,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*4,true);
+ dv.setUint16(32,4,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,n*4,true);
+ for(var i=0;i<n;i++){
+  var l=Math.max(-1,Math.min(1,L[i])),r=Math.max(-1,Math.min(1,R[i]));
+  dv.setInt16(44+i*4,l*32767,true);dv.setInt16(46+i*4,r*32767,true);
+ }
+ var bytes=new Uint8Array(buf),bin='';
+ for(var c=0;c<bytes.length;c+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(c,c+8192));
+ return 'data:audio/wav;base64,'+btoa(bin);
 }
-function nyBoom(vol){
- /* HTMLAudioElement: most reliable playback route on Android Chrome */
- if(!boomURI)nyMakeBoom();
- if(!boomURI)return;
- try{var a=new Audio(boomURI);a.volume=vol||1;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
+function nyPanGains(pan){ /* equal-power stereo pan, pan -1..1 */
+ var a=(pan+1)*Math.PI/4;return [Math.cos(a),Math.sin(a)];
+}
+function nyBoomURI(dist,pan){
+ /* dist: 0 near (loud, sharp), 1 mid, 2 far (soft, muffled, longer echo) */
+ var key='b'+dist+'_'+pan;
+ if(nyCache[key])return nyCache[key];
+ try{
+  var sr=22050,dur=[2.4,2.9,3.4][dist],n=Math.floor(sr*dur);
+  var dry=new Float32Array(n);
+  var f0=[130,100,78][dist],f1=[34,30,27][dist];
+  var lp=0,lpA=[.55,.34,.16][dist]; /* one-pole lowpass amount by distance */
+  var prevNoise=0;
+  for(var i=0;i<n;i++){
+   var t=i/sr;
+   /* deep boom: pitch-dropping sine + sub harmonic */
+   var fr=f1+(f0-f1)*Math.exp(-t*7);
+   var ph=2*Math.PI*(f1*t+(f0-f1)*(1-Math.exp(-t*7))/7);
+   var boom=Math.sin(ph)*Math.exp(-t*[3.4,2.9,2.4][dist]);
+   var sub=Math.sin(ph*.5)*.6*Math.exp(-t*2.2);
+   /* sharp crack transient: differentiated noise, fast decay (far = softened) */
+   var nz=Math.random()*2-1;
+   var crack=(nz-prevNoise)*Math.exp(-t*[60,42,24][dist])*[.9,.65,.32][dist];
+   prevNoise=nz;
+   /* body: lowpassed noise rumble */
+   lp+=lpA*(nz-lp);
+   var body=lp*Math.exp(-t*[4.5,3.6,2.8][dist])*[1.5,1.25,1.0][dist];
+   dry[i]=boom*.95+sub+body+crack;
+  }
+  /* crackle / sizzle tail: random tiny pops, density + level decaying */
+  var pops=[90,70,45][dist];
+  for(var p=0;p<pops;p++){
+   var pt=.12+Math.pow(Math.random(),1.6)*[1.7,2.0,2.4][dist];
+   var pi=Math.floor(pt*sr),amp=(.12+Math.random()*.5)*Math.exp(-pt*1.1)*[1,.8,.55][dist];
+   var plen=Math.floor(sr*(.004+Math.random()*.012));
+   for(var j=0;j<plen&&pi+j<n;j++){
+    dry[pi+j]+=(Math.random()*2-1)*amp*Math.exp(-j/(plen*.35));
+   }
+  }
+  /* echo tail: delayed, progressively muffled copies (open-sky reflections) */
+  var out=new Float32Array(n);
+  var echoes=[[0,1,1],[.27,.34,.5],[.54,.2,.34],[.92,.11,.22],[1.45,.05,.15]];
+  for(var e=0;e<echoes.length;e++){
+   var off=Math.floor(echoes[e][0]*sr),gain=echoes[e][1]*[0.7,1,1.35][dist],a2=echoes[e][2],s=0;
+   for(var k=0;k+off<n;k++){s+=a2*(dry[k]-s);out[k+off]+=s*gain;}
+  }
+  /* soft-clip + normalize */
+  var peak=0;for(var m=0;m<n;m++){out[m]=Math.tanh(out[m]*1.15);if(Math.abs(out[m])>peak)peak=Math.abs(out[m]);}
+  var norm=peak>0?([.98,.9,.8][dist]/peak):1;
+  var g=nyPanGains(pan),L=new Float32Array(n),R=new Float32Array(n);
+  for(var q=0;q<n;q++){var v=out[q]*norm;L[q]=v*g[0]*1.414;R[q]=v*g[1]*1.414;}
+  nyCache[key]=nyWavURI(L,R,sr);
+ }catch(e){nyCache[key]=null;}
+ return nyCache[key];
+}
+function nyWhooshURI(pan){
+ var key='w_'+pan;
+ if(nyCache[key])return nyCache[key];
+ try{
+  var sr=22050,dur=.85,n=Math.floor(sr*dur),dry=new Float32Array(n);
+  var lp=0,ph=0;
+  for(var i=0;i<n;i++){
+   var t=i/sr,u=t/dur;
+   var env=Math.sin(Math.PI*Math.min(1,u*1.06));env*=env;
+   /* rising whistle with slight vibrato */
+   var fr=750+1750*u*u+60*Math.sin(t*38);
+   ph+=2*Math.PI*fr/sr;
+   var whistle=Math.sin(ph)*.16*env*(1-u*.55);
+   /* air whoosh: noise through sweeping lowpass */
+   var nz=Math.random()*2-1;
+   lp+=(.06+.5*u)*(nz-lp);
+   var air=lp*.85*env;
+   dry[i]=air+whistle;
+  }
+  var g=nyPanGains(pan),L=new Float32Array(n),R=new Float32Array(n);
+  for(var q=0;q<n;q++){var v=Math.tanh(dry[q]*1.3)*.8;L[q]=v*g[0]*1.414;R[q]=v*g[1]*1.414;}
+  nyCache[key]=nyWavURI(L,R,sr);
+ }catch(e){nyCache[key]=null;}
+ return nyCache[key];
+}
+function nyPlay(uri,vol,rate){
+ if(!uri)return;
+ try{
+  var a=new Audio(uri);a.volume=vol;
+  try{a.playbackRate=rate||1;}catch(e){}
+  var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});
+ }catch(e){}
+}
+function nyPanBucket(xRatio){ /* burst x position -> pan -0.8..0.8 in 5 steps */
+ if(xRatio==null)return 0;
+ return Math.round((xRatio*2-1)*5)/5*.8;
+}
+function nyBoom(dist,pan,vol){
+ nyPlay(nyBoomURI(dist,pan),vol,.88+Math.random()*.26);
+}
+function nyWhoosh(xRatio){
+ if(!nyOn)return;
+ var now=performance.now();if(now-lastWhoosh<170)return;lastWhoosh=now;
+ nyPlay(nyWhooshURI(nyPanBucket(xRatio)),.5+Math.random()*.25,.92+Math.random()*.18);
 }
 function nyInit(){
  if(nyOn)return;nyOn=true;
  try{if(navigator.vibrate)navigator.vibrate([30,40,60]);}catch(e){}
- /* 1) immediate audible boom via media element, inside the tap gesture */
- nyBoom(1);
- setTimeout(function(){nyBoom(.95);},420);
- setTimeout(function(){nyBoom(.9);},860);
- /* 2) WebAudio as second layer, scheduled ONLY after resume() resolves */
+ /* immediate realistic volley inside the tap gesture: near boom, then mid/far */
+ nyBoom(0,0,1);
+ setTimeout(function(){nyBoom(1,-.48,.95);},430);
+ setTimeout(function(){nyBoom(0,.48,.92);},880);
+ setTimeout(function(){nyBoom(2,0,.85);},1400);
+ /* WebAudio second layer: quiet crackle sparkle + reverb-ish tail,
+    scheduled ONLY after resume() resolves */
  try{
   ac=new (window.AudioContext||window.webkitAudioContext)();
-  master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);
+  master=ac.createGain();master.gain.value=.35;master.connect(ac.destination);
   noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);
   var d=noiseBuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,1.6);
-  var go=function(){lastPop=0;nyPop(true);};
-  if(ac.state==='running')go();
-  else{ac.onstatechange=function(){if(ac.state==='running')go();};var rp=ac.resume();if(rp&&rp.then)rp.then(go).catch(function(){});}
  }catch(e){ac=null;}
  try{for(var v=0;v<6;v++)(function(v){setTimeout(function(){if(window.__nyLaunch)window.__nyLaunch(true);},v*180);})(v);}catch(e){}
 }
 ['pointerdown','touchstart','click'].forEach(function(ev){document.addEventListener(ev,nyInit,{passive:true});});
-function nyPop(big){
- var now=performance.now();if(now-lastPop<(big?260:420))return;lastPop=now;
- if(nyOn)nyBoom(big?1:.75);
+function nyPop(big,xRatio){
+ if(!nyOn)return;
+ var now=performance.now();if(now-lastPop<(big?200:340))return;lastPop=now;
+ var pan=nyPanBucket(xRatio);
+ var dist=big?(Math.random()<.65?0:1):(Math.random()<.4?1:2);
+ nyBoom(dist,pan,big?1:.8);
+ /* WebAudio crackle sparkle layer */
  if(!ac||ac.state!=='running')return;
  try{
   var t=ac.currentTime;
-  /* deep boom */
-  var o=ac.createOscillator(),og=ac.createGain();
-  o.type='sine';o.frequency.setValueAtTime(big?110:90,t);o.frequency.exponentialRampToValueAtTime(38,t+.45);
-  og.gain.setValueAtTime(big?.9:.55,t);og.gain.exponentialRampToValueAtTime(.001,t+.5);
-  o.connect(og);og.connect(master);o.start(t);o.stop(t+.55);
-  /* burst noise */
-  var src=ac.createBufferSource();src.buffer=noiseBuf;
-  var f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=big?1600:1100;
-  var g=ac.createGain();g.gain.setValueAtTime(big?.8:.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);
-  src.connect(f);f.connect(g);g.connect(master);src.start(t);src.stop(t+.65);
-  /* midrange pop body (phone-speaker audible) */
-  var ms=ac.createBufferSource();ms.buffer=noiseBuf;
-  var mf=ac.createBiquadFilter();mf.type='bandpass';mf.frequency.value=1400;mf.Q.value=.7;
-  var mg=ac.createGain();mg.gain.setValueAtTime(big?1.1:.8,t);mg.gain.exponentialRampToValueAtTime(.001,t+.28);
-  ms.connect(mf);mf.connect(mg);mg.connect(master);ms.start(t);ms.stop(t+.32);
-  /* crackles */
-  for(var c=0;c<(big?7:4);c++)(function(c){
-   var ct=t+.18+Math.random()*.7,cs=ac.createBufferSource();cs.buffer=noiseBuf;
-   var cf=ac.createBiquadFilter();cf.type='highpass';cf.frequency.value=2800;
-   var cg=ac.createGain();cg.gain.setValueAtTime(.5,ct);cg.gain.exponentialRampToValueAtTime(.001,ct+.07);
-   cs.connect(cf);cf.connect(cg);cg.connect(master);cs.start(ct,Math.random()*.3);cs.stop(ct+.1);
+  for(var c=0;c<(big?9:5);c++)(function(c){
+   var ct=t+.15+Math.random()*1.1,cs=ac.createBufferSource();cs.buffer=noiseBuf;
+   var cf=ac.createBiquadFilter();cf.type='highpass';cf.frequency.value=3200;
+   var cg=ac.createGain();cg.gain.setValueAtTime(.32,ct);cg.gain.exponentialRampToValueAtTime(.001,ct+.06);
+   cs.connect(cf);cf.connect(cg);cg.connect(master);cs.start(ct,Math.random()*.3);cs.stop(ct+.09);
   })(c);
  }catch(e){}
 }
@@ -16304,7 +16379,7 @@ var rockets=[],parts=[],sparks=[],start=performance.now(),last=0,finale=false;
 for(var s=0;s<90;s++)sparks.push({x:Math.random(),y:Math.random()*0.75,r:.6+Math.random()*1.5,ph:Math.random()*6.28,sp:.6+Math.random()*1.6});
 function launch(big){
  var x=W*(0.06+Math.random()*0.88),ty=H*(0.07+Math.random()*0.4);
- rockets.push({x:x,y:H+10,ty:ty,vy:-(H-ty)/32-Math.random()*2.4,vx:(Math.random()-.5)*1.4,c:COLORS[Math.random()*COLORS.length|0],c2:COLORS[Math.random()*COLORS.length|0],big:big,type:Math.random()});
+ nyWhoosh(x/W);rockets.push({x:x,y:H+10,ty:ty,vy:-(H-ty)/32-Math.random()*2.4,vx:(Math.random()-.5)*1.4,c:COLORS[Math.random()*COLORS.length|0],c2:COLORS[Math.random()*COLORS.length|0],big:big,type:Math.random()});
 }
 function explode(r){
  var kind=r.type<.45?'sphere':(r.type<.65?'ring':(r.type<.85?'willow':'crackle'));
@@ -16316,7 +16391,7 @@ function explode(r){
   else{a=Math.random()*Math.PI*2;sp=(0.35+Math.pow(Math.random(),.55)*0.9)*(r.big?10.5:7.8);}
   parts.push({x:r.x,y:r.ty,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:z,life:1,decay:decay,grav:grav,kind:kind,c:Math.random()<.3?r.c2:(Math.random()<.18?'#ffffff':r.c),trail:[]});
  }
- nyPop(r.big);nyVibrate(r.big);
+ nyPop(r.big,r.x/W);nyVibrate(r.big);
  /* bright core flash */
  parts.push({x:r.x,y:r.ty,vx:0,vy:0,z:2.6,life:1,decay:.09,grav:0,kind:'flash',c:r.c,trail:[]});
 }
